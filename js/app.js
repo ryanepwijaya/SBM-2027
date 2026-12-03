@@ -30,9 +30,9 @@ const NAV = [
 const SIDE_MAIN = [
   { k: 'beranda', h: '#/', t: 'Beranda', i: 'house' },
   { k: 'tersimpan', h: '#/tersimpan', t: 'Favorit', i: 'star' },
+  { k: 'masukan', h: '#/lainnya/masukan', t: 'Beri Masukan', i: 'megaphone', hot: true },
 ];
 const SIDE_APP = [
-  { k: 'masukan', h: '#/lainnya/masukan', t: 'Masukan', i: 'megaphone', hot: true },
   { k: 'pengaturan', h: '#/lainnya', t: 'Pengaturan', i: 'settings' },
   { k: 'aplikasi', h: '#/lainnya/aplikasi', t: 'Tentang aplikasi', i: 'info' },
 ];
@@ -282,7 +282,7 @@ function shell() {
 
 /* ---------------- Sidebar (PC) ---------------- */
 function sideHtml() {
-  const main = SIDE_MAIN.map((n) => `<a class="side-link" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span></a>`).join('');
+  const main = SIDE_MAIN.map((n) => `<a class="side-link${n.hot ? ' side-hot' : ''}" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.hot ? fbDot() : ''}</a>`).join('');
   const acc = (key, name, icon, badge, body, cls = '') => `
     <div class="acc${cls}" data-acc="${key}">
       <button class="acc-h" type="button" aria-expanded="false" aria-controls="acc-${key}" data-tip="${esc(name)}">
@@ -318,7 +318,7 @@ function sideHtml() {
     <div class="side-label">Referensi</div>
     <nav class="side-main side-ref">${REF_LINKS.map((r) => `<a class="side-link" href="${r.h}" data-item="ref:${r.h}" data-tip="${esc(refName(r))}">${ic(r.icon)}<span>${esc(refName(r))}</span></a>`).join('')}</nav>
     <div class="side-label">Aplikasi</div>
-    <nav class="side-main side-app">${SIDE_APP.map((n) => `<a class="side-link${n.hot ? ' side-hot' : ''}" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.hot ? fbDot() : ''}</a>`).join('')}</nav>`;
+    <nav class="side-main side-app">${SIDE_APP.map((n) => `<a class="side-link" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span></a>`).join('')}</nav>`;
 }
 
 let openAcc = null;
@@ -491,7 +491,7 @@ function renderPalette(q) {
     const nq = norm(q);
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
     if (nq.length >= 3 && norm('pmk 113 119 2012 2023 perjalanan dinas dalam negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK 113/PMK.05/2012 dan PMK 119/2023 (PDF dan pasal yang dipakai)', i: 'scale' });
-    if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
+    if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Beri Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
     if (tools.length) secs.push({ t: 'Alat bantu', items: tools.slice(0, 4).map((t) => item({ href: t.h, t: t.t, d: t.d, i: t.i, k: 'Alat' })) });
     if (r.best.length) secs.push({ t: 'Langsung ke', items: r.best.slice(0, 6).map((x) => item({ ...x, i: x.kind === 'Rute' ? 'route' : x.kind === 'Daerah' ? 'map' : x.kind === 'Bab' ? 'plane' : 'corner-down-left', k: x.kind })) });
     if (r.menus.length) secs.push({ t: 'Jenis satuan biaya', items: r.menus.slice(0, 6).map((x) => item({ ...x, i: babIconOf(x.ref.id), k: lampShort(x.ref) })) });
@@ -643,7 +643,7 @@ function route() {
         const ref = REF_LINKS.find((r) => r.h === '#/lainnya/' + parts[1]);
         if (ref) { setNav('jelajah'); cr.push(REF_CRUMB, { t: refName(ref) }); side = [null, 'ref:' + ref.h, null]; }
         else if (parts[1] === 'aplikasi') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Tentang aplikasi' }); side = ['aplikasi']; }
-        else if (parts[1] === 'masukan') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Masukan' }); side = ['masukan']; ({ html, after } = viewFeedback(params)); break; }
+        else if (parts[1] === 'masukan') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Beri Masukan' }); side = ['masukan']; ({ html, after } = viewFeedback(params)); break; }
         else { setNav('lainnya'); cr.push({ t: 'Lainnya' }); side = ['pengaturan']; }
         ({ html, after } = viewMore(ref || parts[1] === 'aplikasi' ? parts[1] : ''));
         if (toPd) { const a0 = after; after = () => { a0 && a0(); requestAnimationFrame(() => document.getElementById('pd')?.scrollIntoView({ block: 'start' })); }; }
@@ -1602,7 +1602,7 @@ function viewFeedback(params) {
   const fld = (id, label, ph, val = '', area = false) => `<label class="fb-f${area ? ' fb-wide' : ''}" data-f="${id}"><span>${label}</span>${area
     ? `<textarea class="fb-in" id="fb_${id}" rows="5" placeholder="${esc(ph)}">${esc(val)}</textarea>`
     : `<input class="fb-in" id="fb_${id}" type="text" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off">`}</label>`;
-  const html = `<div class="page-head"><div class="crumb"><a href="#/lainnya">Lainnya</a></div><h1 class="title">Masukan</h1>
+  const html = `<div class="page-head"><div class="crumb"><a href="#/lainnya">Lainnya</a></div><h1 class="title">Beri Masukan</h1>
     <p class="subtitle">Cek SBM disusun dari PMK dan KMK yang berlaku dan dikembangkan sendiri di waktu luang. Masukanmu membantu menjaga ketepatannya untuk semua pengguna.</p></div>
   <h2 class="group-title sec-h">${ic('megaphone')} Masukanmu sangat penting</h2>
   <div class="card card-pad fb-form">
@@ -1811,10 +1811,10 @@ function viewMore(sub) {
   const nFav = saved().length;
   const html = `
   <div class="page-head"><h1 class="title">Lainnya</h1></div>
-  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini.</small></span>${ic('chev', 'chev')}</a>
   <div class="card list">
     <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${nFav ? `${nFav} jenis satuan biaya` : 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
   </div>
+  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Beri Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini.</small></span>${ic('chev', 'chev')}</a>
   <h2 class="group-title">Pengaturan</h2>
   <div class="card set-list">
     <div class="set-row"><div class="set-h"><b>Tahun anggaran</b><small>TA 2027: PMK 54/2026 dan KMK 296/2026. TA 2026: PMK 32/2025. Pilihan disimpan di perangkat ini.</small></div>${yearSwitch('more')}</div>

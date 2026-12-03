@@ -2376,14 +2376,16 @@ body.calc-pasting .main input, body.calc-pasting .main textarea { cursor: copy !
 .new-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(244, 190, 22, .28); flex: none; animation: newdot 2.4s ease-in-out infinite; }
 @keyframes newdot { 50% { box-shadow: 0 0 0 6px rgba(244, 190, 22, .08); } }
 @media (prefers-reduced-motion: reduce) { .new-dot { animation: none; } }
-.side-link.side-hot svg { color: #B98700; }
-[data-theme="dark"] .side-link.side-hot svg { color: var(--gold-2); }
+.side-link.side-hot { background: linear-gradient(90deg, rgba(244, 190, 22, .24), rgba(244, 190, 22, .07)); box-shadow: inset 0 0 0 1px rgba(244, 190, 22, .5); color: #FFE48A; font-weight: 700; }
+.side-link.side-hot svg { color: var(--gold-2); opacity: 1; }
+.side-link.side-hot:hover { background: linear-gradient(90deg, rgba(244, 190, 22, .32), rgba(244, 190, 22, .12)); color: #fff; }
+.side-link.side-hot.on { background: rgba(244, 190, 22, .3); color: var(--gold-2); }
 .side-link .new-dot { margin-left: auto; }
 html[data-rail="1"] .side-link .new-dot { position: absolute; top: 7px; right: 9px; margin: 0; }
 .side-link { position: relative; }
 .bottomnav a { position: relative; }
 .bottomnav a .new-dot { position: absolute; top: 7px; left: calc(50% + 7px); }
-.fb-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: var(--radius); background: linear-gradient(135deg, #FFF8E1, #FFFDF5); border: 1.5px solid var(--gold); color: var(--text); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.fb-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 12px 0 4px; border-radius: var(--radius); background: linear-gradient(135deg, #FFF8E1, #FFFDF5); border: 1.5px solid var(--gold); color: var(--text); text-decoration: none; transition: transform .15s, box-shadow .15s; }
 .fb-card:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -14px rgba(122, 90, 0, .55); }
 .fb-card .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fb-card b { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
