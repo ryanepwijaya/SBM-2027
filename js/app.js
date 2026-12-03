@@ -1596,6 +1596,8 @@ const FB_TYPES = [
   { k: 'lain', t: 'Hal lain', d: 'Tampilan, bahasa, kemudahan pakai, atau apa pun yang ingin kamu sampaikan.', i: 'megaphone', ph: 'Tulis masukanmu di sini.' },
 ];
 const SITE_URL = 'https://cek-sbm.vercel.app';
+// Dukungan sukarela lewat Saweria (pembayaran, termasuk QRIS, diurus Saweria). Set false untuk menyembunyikan.
+const SUPPORT = { on: true, url: 'https://saweria.co/ryanepwijaya' };
 function viewFeedback(params) {
   const jenis0 = FB_TYPES.some((x) => x.k === params.jenis) ? params.jenis : 'koreksi';
   const ta0 = params.ta || String(Y.y);
@@ -1639,6 +1641,13 @@ function viewFeedback(params) {
       ${navigator.share ? `<button class="btn" id="fbShare" type="button">${ic('share-2')} Bagikan…</button>` : ''}
     </div>
   </div>
+  ${SUPPORT.on ? `<h2 class="group-title sec-h" id="dukung">${ic('hand-heart')} Dukung Cek SBM</h2>
+  <div class="card card-pad fb-sup">
+    <p class="fb-lead">Cek SBM gratis, tanpa iklan, dan tanpa login. Biaya terbesarnya ada di alat kerja, seperti langganan Claude dan hosting. Kalau aplikasi ini membantu pekerjaanmu, kamu bisa mentraktir secangkir kopi. Sepenuhnya sukarela: semua fitur tetap terbuka untuk siapa pun.</p>
+    <a class="btn fb-gold" href="${SUPPORT.url}" target="_blank" rel="noopener">${ic('coffee')} Traktir lewat Saweria ${ic('external-link')}</a>
+    <p class="fb-how">Nominal dan cara bayar (termasuk QRIS) dipilih di halaman Saweria.</p>
+    <p class="fb-note">Dukungan bersifat pribadi kepada pengembang, tidak terkait instansi mana pun, dan tidak memberi akses atau perlakuan khusus apa pun.</p>
+  </div>` : ''}
   <h2 class="group-title sec-h">${ic('newspaper')} Ikuti pembaruan</h2>
   <div class="card card-pad">
     <p class="fb-lead">Pembaruan dan cerita pengembangan Cek SBM dibagikan di Threads.</p>
@@ -1814,7 +1823,7 @@ function viewMore(sub) {
   <div class="card list">
     <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${nFav ? `${nFav} jenis satuan biaya` : 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
   </div>
-  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Beri Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini.</small></span>${ic('chev', 'chev')}</a>
+  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Beri Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</small></span>${ic('chev', 'chev')}</a>
   <h2 class="group-title">Pengaturan</h2>
   <div class="card set-list">
     <div class="set-row"><div class="set-h"><b>Tahun anggaran</b><small>TA 2027: PMK 54/2026 dan KMK 296/2026. TA 2026: PMK 32/2025. Pilihan disimpan di perangkat ini.</small></div>${yearSwitch('more')}</div>
