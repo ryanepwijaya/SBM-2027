@@ -1600,12 +1600,18 @@ const SITE_URL = 'https://cek-sbm.vercel.app';
 const SUPPORT = { on: true, url: 'https://saweria.co/ryanepwijaya' };
 function viewFeedback(params) {
   const jenis0 = FB_TYPES.some((x) => x.k === params.jenis) ? params.jenis : 'koreksi';
+  const tab0 = params.tab === 'dukung' ? 'dukung' : 'masukan';
   const ta0 = params.ta || String(Y.y);
   const fld = (id, label, ph, val = '', area = false) => `<label class="fb-f${area ? ' fb-wide' : ''}" data-f="${id}"><span>${label}</span>${area
     ? `<textarea class="fb-in" id="fb_${id}" rows="5" placeholder="${esc(ph)}">${esc(val)}</textarea>`
     : `<input class="fb-in" id="fb_${id}" type="text" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off">`}</label>`;
   const html = `<div class="page-head"><div class="crumb"><a href="#/lainnya">Lainnya</a></div><h1 class="title">Beri Masukan</h1>
-    <p class="subtitle">Cek SBM disusun dari PMK dan KMK yang berlaku dan dikembangkan sendiri di waktu luang. Masukanmu membantu menjaga ketepatannya untuk semua pengguna.</p></div>
+    <p class="subtitle">Cek SBM disusun dari PMK dan KMK yang berlaku dan dikembangkan sendiri di waktu luang. Masukanmu membantu menjaga ketepatannya untuk semua pengguna, dan dukunganmu membantu aplikasi ini terus berjalan.</p></div>
+  <div class="seg fb-seg" role="tablist" aria-label="Bagian halaman">
+    <a href="#/lainnya/masukan" role="tab" data-fbtab="masukan" class="${tab0 === 'masukan' ? 'on' : ''}" aria-selected="${tab0 === 'masukan'}">${ic('megaphone')} Masukan</a>
+    <a href="#/lainnya/masukan?tab=dukung" role="tab" data-fbtab="dukung" class="${tab0 === 'dukung' ? 'on' : ''}" aria-selected="${tab0 === 'dukung'}">${ic('hand-heart')} Dukungan</a>
+  </div>
+  <div data-fbp="masukan" role="tabpanel"${tab0 === 'masukan' ? '' : ' hidden'}>
   <h2 class="group-title sec-h">${ic('megaphone')} Masukanmu sangat penting</h2>
   <div class="card card-pad fb-form">
     <p class="fb-lead">Kalau menemukan angka yang tidak sesuai, fitur yang keliru, atau punya ide yang memudahkan banyak orang, sampaikan di sini. Pilih jenisnya dulu.</p>
@@ -1632,6 +1638,15 @@ function viewFeedback(params) {
     <li>Jangan kirim data pribadi atau dokumen kantor: nama pegawai, NIP, nomor rekening, atau SPD dan kuitansi asli. Tangkapan layar boleh, asal data pribadinya ditutup.</li>
     <li>Semua masukan dibaca, tetapi tidak semuanya bisa dibalas atau langsung diterapkan.</li>
   </ul></div></div>
+  </div>
+  <div data-fbp="dukung" role="tabpanel"${tab0 === 'dukung' ? '' : ' hidden'}>
+  ${SUPPORT.on ? `<h2 class="group-title sec-h">${ic('hand-heart')} Dukung Cek SBM</h2>
+  <div class="card card-pad fb-sup fb-sup-hero">
+    <p class="fb-lead">Cek SBM gratis, tanpa iklan, dan tanpa login. Biaya terbesarnya ada di alat kerja, seperti langganan Claude dan hosting. Kalau aplikasi ini membantu pekerjaanmu, kamu bisa mentraktir secangkir kopi. Sepenuhnya sukarela: semua fitur tetap terbuka untuk siapa pun.</p>
+    <a class="btn fb-gold" href="${SUPPORT.url}" target="_blank" rel="noopener">${ic('coffee')} Traktir lewat Saweria ${ic('external-link')}</a>
+    <p class="fb-how">Nominal dan cara bayar (termasuk QRIS) dipilih di halaman Saweria.</p>
+    <p class="fb-note">Dukungan bersifat pribadi kepada pengembang, tidak terkait instansi mana pun, dan tidak memberi akses atau perlakuan khusus apa pun.</p>
+  </div>` : ''}
   <h2 class="group-title sec-h">${ic('share-2')} Bantu sebarkan</h2>
   <div class="card card-pad">
     <p class="fb-lead">Cara paling sederhana mendukung Cek SBM: bagikan ke rekan yang mengurus perjalanan dinas, penganggaran, dan pengujian tagihan.</p>
@@ -1641,13 +1656,6 @@ function viewFeedback(params) {
       ${navigator.share ? `<button class="btn" id="fbShare" type="button">${ic('share-2')} Bagikan…</button>` : ''}
     </div>
   </div>
-  ${SUPPORT.on ? `<h2 class="group-title sec-h" id="dukung">${ic('hand-heart')} Dukung Cek SBM</h2>
-  <div class="card card-pad fb-sup">
-    <p class="fb-lead">Cek SBM gratis, tanpa iklan, dan tanpa login. Biaya terbesarnya ada di alat kerja, seperti langganan Claude dan hosting. Kalau aplikasi ini membantu pekerjaanmu, kamu bisa mentraktir secangkir kopi. Sepenuhnya sukarela: semua fitur tetap terbuka untuk siapa pun.</p>
-    <a class="btn fb-gold" href="${SUPPORT.url}" target="_blank" rel="noopener">${ic('coffee')} Traktir lewat Saweria ${ic('external-link')}</a>
-    <p class="fb-how">Nominal dan cara bayar (termasuk QRIS) dipilih di halaman Saweria.</p>
-    <p class="fb-note">Dukungan bersifat pribadi kepada pengembang, tidak terkait instansi mana pun, dan tidak memberi akses atau perlakuan khusus apa pun.</p>
-  </div>` : ''}
   <h2 class="group-title sec-h">${ic('newspaper')} Ikuti pembaruan</h2>
   <div class="card card-pad">
     <p class="fb-lead">Pembaruan dan cerita pengembangan Cek SBM dibagikan di Threads.</p>
@@ -1659,10 +1667,19 @@ function viewFeedback(params) {
     <div class="card card-pad"><span class="fb-pi">${ic('landmark')}</span><b>Independen</b><small>Dikembangkan perorangan, bukan aplikasi resmi Kementerian Keuangan atau instansi mana pun.</small></div>
     <div class="card card-pad"><span class="fb-pi">${ic('lock')}</span><b>Tidak menyimpan isian</b><small>Isian alat bantu hilang saat halaman dimuat ulang. Tidak ada yang dikirim ke server.</small></div>
     <div class="card card-pad"><span class="fb-pi">${ic('sparkles')}</span><b>Gratis</b><small>Tanpa iklan dan tanpa login.</small></div>
+  </div>
   </div>`;
   const after = () => {
     if (!store.get('seenfb', 0)) { store.set('seenfb', 1); $$('[data-fbdot]').forEach((d) => d.remove()); }
     let jenis = jenis0, ver = '';
+    // Pindah tab tanpa memuat ulang halaman, supaya isian formulir tidak hilang
+    $$('[data-fbtab]').forEach((a) => a.onclick = (ev) => {
+      ev.preventDefault();
+      const t = a.dataset.fbtab;
+      $$('[data-fbtab]').forEach((x) => { const on = x === a; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+      $$('[data-fbp]').forEach((p) => { p.hidden = p.dataset.fbp !== t; });
+      history.replaceState(null, '', a.getAttribute('href'));
+    });
     fetch('sw.js').then((r) => r.text()).then((t) => { const m = (t.match(/VERSION = '([^']+)'/) || [])[1]?.match(/-v(\d+)-/); if (m) { ver = 'v' + m[1]; draw(); } }).catch(() => {});
     const val = (id) => ($('#fb_' + id)?.value || '').trim();
     const msg = () => {

@@ -2440,3 +2440,10 @@ textarea.fb-in { height: auto; min-height: 120px; padding: 10px 12px; resize: ve
 .btn.fb-gold svg:last-child { width: 15px; height: 15px; opacity: .8; }
 .fb-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 @media (max-width: 600px) { .btn.fb-gold { width: 100%; justify-content: center; } }
+.fb-seg a { display: inline-flex; align-items: center; gap: 7px; }
+.fb-seg a svg { width: 16px; height: 16px; }
+.fb-seg + [data-fbp] > .sec-h:first-child, [data-fbp] > .sec-h:first-child { margin-top: 4px; }
+[data-fbp][hidden] { display: none; }
+.fb-sup-hero { background: linear-gradient(135deg, #FFF8E1, #FFFDF5); border: 1.5px solid var(--gold); }
+[data-theme="dark"] .fb-sup-hero { background: linear-gradient(135deg, rgba(244, 190, 22, .14), rgba(244, 190, 22, .04)); }
+.fb-sup-hero .fb-lead { color: var(--text); }
