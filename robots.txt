@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cek-sbm.vercel.app/sitemap.xml

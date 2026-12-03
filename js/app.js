@@ -676,7 +676,7 @@ function footer() {
     : 'PMK Nomor 54 Tahun 2026 tentang Standar Biaya Masukan dan KMK Nomor 296 Tahun 2026 tentang Rincian Besaran Standar Biaya Masukan (TA 2027).';
   return `<footer class="foot">
     <div class="foot-row">
-      <p class="foot-disc">${ic('info')}<span>Aplikasi ini alat bantu baca, bukan dokumen resmi. Selalu cek ulang ke ketentuan aslinya, dan konsultasikan kebijakan internal satker dengan pejabat perbendaharaan di satker Anda. <a href="#/lainnya/aplikasi">Selengkapnya</a> · Ada angka yang keliru? <a href="#/lainnya/masukan?jenis=koreksi">Laporkan</a></span></p>
+      <p class="foot-disc">${ic('info')}<span>Aplikasi ini alat bantu baca, bukan dokumen resmi. Selalu cek ulang ke ketentuan aslinya, dan konsultasikan kebijakan internal satker dengan pejabat perbendaharaan di satker Anda. <a href="#/lainnya/aplikasi">Selengkapnya</a> · Ada angka yang keliru? <a href="#/lainnya/masukan?jenis=koreksi">Laporkan</a> · Versi teks: <a href="/sbm-2027/">SBM 2027</a>, <a href="/sbm-2026/">SBM 2026</a></span></p>
       <div class="foot-meta"><span>Sumber: ${Y.sources} ${tip(about)}</span><span>© 2026 Dibuat oleh ${authorLink()}</span></div>
     </div>
   </footer>`;
@@ -1928,7 +1928,7 @@ function initTips() {
 /* ---------------- Mulai ---------------- */
 async function start() {
   applyYear(initYear());
-  document.title = 'Standar Biaya Masukan · Cek SBM';
+  document.title = 'Cek SBM · Standar Biaya Masukan (SBM) 2027 & 2026';
   shell();
   initTips();
   initGlide();

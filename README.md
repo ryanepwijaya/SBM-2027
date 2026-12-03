@@ -119,3 +119,7 @@ Semua PDF memakai `pdfHead` dan `pdfFooter` (`js/hitung.js`): kaki halaman beris
 1. Entri Perjalanan Dinas ada di `js/catalog.js`; bab lain di `js/entries-more.js` (nama, sinonim pencarian, poin penting dari Penjelasan).
 2. Struktur sidebar dan halaman bab ada di `js/bab.js`.
 3. Naikkan `VERSION` di `sw.js`.
+
+## SEO: halaman teks statis
+
+Aplikasi memakai alamat `#/…`, yang dianggap Google sebagai satu halaman. Supaya tiap satuan biaya bisa muncul di pencarian ("sbm hotel 2027", "uang harian sbm 2026"), `node scripts/build_seo.mjs` membuat halaman HTML statis tanpa JavaScript dari data yang sama: `sbm-2027/` dan `sbm-2026/` (daftar per tahun), `sbm-<tahun>/<slug>/` (satu entri `ENTRIES` di `js/catalog.js`: tabel lengkap, pengertian, ketentuan, rujukan, tombol ke aplikasi), plus `sitemap.xml` dan `robots.txt`. Gaya di `css/seo.css` (mandiri, tidak memakai `app.css`). **Jalankan ulang skrip ini setiap kali `data/sbm*.json` atau `js/catalog.js` berubah**, lalu commit hasilnya. `index.html` memuat data terstruktur `WebSite` (`name: Cek SBM`) agar Google menampilkan nama situs "Cek SBM", bukan "Vercel".
