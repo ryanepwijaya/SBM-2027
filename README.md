@@ -85,7 +85,7 @@ Bawaan tema terang (`store.get('theme', 'light')` dan skrip awal di `index.html`
 
 ## Penyimpanan
 
-`store` di `js/store.js` hanya menulis ke localStorage untuk pilihan pengguna: `year`, `theme`, `rail`, `saved` (favorit), `recent`, `qhist` (daftar `KEEP`). Semua kunci lain (draf alat bantu, kurs, simulasi persentase dibayar `eff:*`, filter Perubahan SBM) disimpan di `Map` memori: tetap ada saat pindah halaman di dalam aplikasi, kosong lagi saat halaman dimuat ulang atau ditutup. Saat modul dimuat, sisa kunci `sbm27:*` di luar `KEEP` dari versi lama dihapus. Menambah kunci yang memang perlu bertahan = tambahkan ke `KEEP`.
+`store` di `js/store.js` hanya menulis ke localStorage untuk pilihan pengguna: `year`, `theme`, `rail`, `saved` (favorit), `recent`, `qhist`, `seenfb` (halaman Masukan sudah pernah dibuka) (daftar `KEEP`). Semua kunci lain (draf alat bantu, kurs, simulasi persentase dibayar `eff:*`, filter Perubahan SBM) disimpan di `Map` memori: tetap ada saat pindah halaman di dalam aplikasi, kosong lagi saat halaman dimuat ulang atau ditutup. Saat modul dimuat, sisa kunci `sbm27:*` di luar `KEEP` dari versi lama dihapus. Menambah kunci yang memang perlu bertahan = tambahkan ke `KEEP`.
 
 ## Struktur menu
 
@@ -93,8 +93,12 @@ Satu tab, satu peran. Satu halaman memakai satu nama yang sama di menu, sidebar,
 
 - **Jelajah**: bacaan. Bab satuan biaya + Referensi (`REF_LINKS` di `js/bab.js`): Dasar Hukum & PDF (`#/lainnya/tentang`, seksi SBM tahun berjalan dan seksi PMK Perjalanan Dinas `#pd`), Catatan Umum KMK/PMK, Singkatan Satuan, Catatan atas Dokumen. Breadcrumb: Referensi → `#/jelajah`.
 - **Alat Bantu**: semua yang dihitung, diisi, atau diunduh. Grup Belanja Kegiatan berisi Invoice, Kalkulator Pajak, Honorarium, Paket Kegiatan, Lembur, Pemeliharaan; termasuk juga grup Data SBM (Perubahan SBM `#/perubahan`, Unduh Tabel Biaya `#/unduh`).
-- **Lainnya**: Favorit, Pengaturan (tahun anggaran, tampilan, pasang aplikasi), dan Tentang aplikasi (`#/lainnya/aplikasi`: penafian, sumber data dan lisensi, versi yang dibaca dari `VERSION` di `sw.js`). Link "Selengkapnya" di footer menuju Tentang aplikasi.
-- Sidebar PC: Beranda, Favorit, Alat bantu, Bab satuan biaya, Referensi (tautan langsung), Aplikasi (Pengaturan, Tentang aplikasi).
+- **Lainnya**: kartu Masukan (bingkai emas), Favorit, Pengaturan (tahun anggaran, tampilan, pasang aplikasi), dan Tentang aplikasi (`#/lainnya/aplikasi`: penafian, sumber data dan lisensi, versi yang dibaca dari `VERSION` di `sw.js`). Link "Selengkapnya" di footer menuju Tentang aplikasi.
+- Sidebar PC: Beranda, Favorit, Alat bantu, Bab satuan biaya, Referensi (tautan langsung), Aplikasi (Masukan, Pengaturan, Tentang aplikasi).
+
+## Masukan
+
+`#/lainnya/masukan` (`viewFeedback` di `js/app.js`). Tidak ada server: formulir (jenis a/b/c, tahun anggaran, halaman, angka di aplikasi vs peraturan, rujukan, uraian) menyusun pesan teks, lalu tombol "Salin & buka Threads" menyalinnya dan membuka profil `AUTHOR.url` untuk dikirim lewat DM. Parameter `jenis`, `ta`, `hal`, `ruj` mengisi formulir lebih dulu; tombol "Laporkan angka" di detail butir memakainya (rujukan butir dan kode baris yang dibuka). Titik emas (`fbDot()`) tampil di sidebar, tab Lainnya, dan kartu Lainnya sampai halaman dibuka sekali (`seenfb`). Halaman juga memuat ketentuan masukan (hanya ketentuan nasional berbasis PMK/KMK, tanpa kebijakan internal kantor), Bantu sebarkan, Ikuti pembaruan, dan Prinsip Cek SBM. Bagian dukungan finansial sengaja belum ada.
 
 ## Paragraf rata kiri-kanan
 

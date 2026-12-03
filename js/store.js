@@ -207,7 +207,7 @@ export function pdfLink(b, page) {
 // Yang disimpan di perangkat hanya pilihan pengguna: tahun anggaran, tampilan, sidebar, favorit, terakhir dilihat,
 // dan riwayat pencarian. Semua isian alat bantu (draf, kurs, simulasi persentase dibayar, filter) hanya hidup
 // selama halaman terbuka: dimuat ulang atau ditutup = kosong lagi. Pindah halaman di dalam aplikasi tetap aman.
-const KEEP = new Set(['year', 'theme', 'rail', 'saved', 'recent', 'qhist']);
+const KEEP = new Set(['year', 'theme', 'rail', 'saved', 'recent', 'qhist', 'seenfb']);
 const MEM = new Map();
 const copy = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 // Bersihkan sisa isian yang tersimpan oleh versi lama

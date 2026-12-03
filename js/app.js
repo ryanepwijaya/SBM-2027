@@ -32,6 +32,7 @@ const SIDE_MAIN = [
   { k: 'tersimpan', h: '#/tersimpan', t: 'Favorit', i: 'star' },
 ];
 const SIDE_APP = [
+  { k: 'masukan', h: '#/lainnya/masukan', t: 'Masukan', i: 'megaphone', hot: true },
   { k: 'pengaturan', h: '#/lainnya', t: 'Pengaturan', i: 'settings' },
   { k: 'aplikasi', h: '#/lainnya/aplikasi', t: 'Tentang aplikasi', i: 'info' },
 ];
@@ -98,6 +99,8 @@ function toggleTheme() {
 }
 
 /* ---------------- Util UI ---------------- */
+// Titik emas penanda menu Masukan sampai halamannya pernah dibuka sekali
+const fbDot = () => (store.get('seenfb', 0) ? '' : '<i class="new-dot" data-fbdot aria-label="Baru"></i>');
 function toast(msg) {
   const el = $('#toast');
   el.textContent = msg;
@@ -223,7 +226,7 @@ function pushRecent(k) {
 function shell() {
   const bottom = NAV.map((n) => n.k === 'cari'
     ? `<a href="${n.h}" data-nav="${n.k}" class="search-fab"><span class="fab">${ic('search')}</span><span class="lbl">${n.t}</span></a>`
-    : `<a href="${n.h}" data-nav="${n.k}">${ic(n.i)}<span>${n.t}</span></a>`).join('');
+    : `<a href="${n.h}" data-nav="${n.k}">${ic(n.i)}<span>${n.t}</span>${n.k === 'lainnya' ? fbDot() : ''}</a>`).join('');
   const brand = `<a class="brand" href="#/"><span class="brand-mark"><span>SBM</span></span><span class="brand-text"><b>Standar Biaya Masukan</b><small>${Y.sources}</small></span></a>`;
   $('#app').innerHTML = `
   <aside class="sidebar" aria-label="Navigasi">
@@ -315,7 +318,7 @@ function sideHtml() {
     <div class="side-label">Referensi</div>
     <nav class="side-main side-ref">${REF_LINKS.map((r) => `<a class="side-link" href="${r.h}" data-item="ref:${r.h}" data-tip="${esc(refName(r))}">${ic(r.icon)}<span>${esc(refName(r))}</span></a>`).join('')}</nav>
     <div class="side-label">Aplikasi</div>
-    <nav class="side-main side-app">${SIDE_APP.map((n) => `<a class="side-link" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span></a>`).join('')}</nav>`;
+    <nav class="side-main side-app">${SIDE_APP.map((n) => `<a class="side-link${n.hot ? ' side-hot' : ''}" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.hot ? fbDot() : ''}</a>`).join('')}</nav>`;
 }
 
 let openAcc = null;
@@ -488,6 +491,7 @@ function renderPalette(q) {
     const nq = norm(q);
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
     if (nq.length >= 3 && norm('pmk 113 119 2012 2023 perjalanan dinas dalam negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK 113/PMK.05/2012 dan PMK 119/2023 (PDF dan pasal yang dipakai)', i: 'scale' });
+    if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
     if (tools.length) secs.push({ t: 'Alat bantu', items: tools.slice(0, 4).map((t) => item({ href: t.h, t: t.t, d: t.d, i: t.i, k: 'Alat' })) });
     if (r.best.length) secs.push({ t: 'Langsung ke', items: r.best.slice(0, 6).map((x) => item({ ...x, i: x.kind === 'Rute' ? 'route' : x.kind === 'Daerah' ? 'map' : x.kind === 'Bab' ? 'plane' : 'corner-down-left', k: x.kind })) });
     if (r.menus.length) secs.push({ t: 'Jenis satuan biaya', items: r.menus.slice(0, 6).map((x) => item({ ...x, i: babIconOf(x.ref.id), k: lampShort(x.ref) })) });
@@ -639,6 +643,7 @@ function route() {
         const ref = REF_LINKS.find((r) => r.h === '#/lainnya/' + parts[1]);
         if (ref) { setNav('jelajah'); cr.push(REF_CRUMB, { t: refName(ref) }); side = [null, 'ref:' + ref.h, null]; }
         else if (parts[1] === 'aplikasi') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Tentang aplikasi' }); side = ['aplikasi']; }
+        else if (parts[1] === 'masukan') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Masukan' }); side = ['masukan']; ({ html, after } = viewFeedback(params)); break; }
         else { setNav('lainnya'); cr.push({ t: 'Lainnya' }); side = ['pengaturan']; }
         ({ html, after } = viewMore(ref || parts[1] === 'aplikasi' ? parts[1] : ''));
         if (toPd) { const a0 = after; after = () => { a0 && a0(); requestAnimationFrame(() => document.getElementById('pd')?.scrollIntoView({ block: 'start' })); }; }
@@ -671,7 +676,7 @@ function footer() {
     : 'PMK Nomor 54 Tahun 2026 tentang Standar Biaya Masukan dan KMK Nomor 296 Tahun 2026 tentang Rincian Besaran Standar Biaya Masukan (TA 2027).';
   return `<footer class="foot">
     <div class="foot-row">
-      <p class="foot-disc">${ic('info')}<span>Aplikasi ini alat bantu baca, bukan dokumen resmi. Selalu cek ulang ke ketentuan aslinya, dan konsultasikan kebijakan internal satker dengan pejabat perbendaharaan di satker Anda. <a href="#/lainnya/aplikasi">Selengkapnya</a></span></p>
+      <p class="foot-disc">${ic('info')}<span>Aplikasi ini alat bantu baca, bukan dokumen resmi. Selalu cek ulang ke ketentuan aslinya, dan konsultasikan kebijakan internal satker dengan pejabat perbendaharaan di satker Anda. <a href="#/lainnya/aplikasi">Selengkapnya</a> · Ada angka yang keliru? <a href="#/lainnya/masukan?jenis=koreksi">Laporkan</a></span></p>
       <div class="foot-meta"><span>Sumber: ${Y.sources} ${tip(about)}</span><span>© 2026 Dibuat oleh ${authorLink()}</span></div>
     </div>
   </footer>`;
@@ -1042,6 +1047,7 @@ function viewButir(id, params, anchor) {
       ${pdfBtn(b)}
       <button class="btn sm${isSaved(e.key) ? ' on' : ''}" id="saveBtn">${ic('star')} <span>${isSaved(e.key) ? 'Favorit' : 'Jadikan favorit'}</span></button>
       <button class="btn sm" id="refBtn">${ic('copy')} Salin rujukan</button>
+      <a class="btn sm" id="fbBtn" href="#/lainnya/masukan">${ic('flag')} Laporkan angka</a>
       ${navigator.share ? `<button class="btn sm" id="shareBtn">${ic('share')} Bagikan</button>` : ''}
     </div>
   </div>
@@ -1098,6 +1104,10 @@ function viewButir(id, params, anchor) {
       $('#saveBtn span').textContent = on ? 'Favorit' : 'Jadikan favorit';
       toast(on ? 'Ditambahkan ke favorit' : 'Dihapus dari favorit');
     };
+    { // Laporkan angka: buka halaman Masukan dengan rujukan butir & tabel yang sedang dibuka sudah terisi
+      const rc = (params.r && b.tables[ti]?.rows.find((x) => x.c === params.r)?.v?.[0]) || params.r || b.no;
+      $('#fbBtn').href = '#/lainnya/masukan?' + new URLSearchParams({ jenis: 'koreksi', hal: e.name, ruj: ref(b, { code: rc }) }).toString();
+    }
     $('#refBtn').onclick = () => copy(`${ref(b, { code: (params.r && b.tables[ti]?.rows.find((x) => x.c === params.r)?.v?.[0]) || params.r || b.no })} (${e.name})`, 'Rujukan disalin');
     const sh = $('#shareBtn');
     if (sh) sh.onclick = () => navigator.share({ title: `${e.name} · SBM ${Y.y}`, url: location.href }).catch(() => {});
@@ -1579,6 +1589,112 @@ function tolPara(x) {
   const body = (m ? m[2] : x).replace(/sebagai berikut:\s*$/, 'sebagai berikut (lihat tabel di bawah).');
   return `<p class="blk l1"><span class="m">${m ? m[1] : ''}</span>${esc(body)}</p>`;
 }
+/* ---------------- Masukan ---------------- */
+const FB_TYPES = [
+  { k: 'koreksi', t: 'Koreksi angka atau perbaikan fitur', d: 'Angka berbeda dengan lampiran PMK/KMK, hitungan tidak sesuai pasal, atau tombol dan halaman tidak berjalan.', i: 'flag', ph: 'Jelaskan apa yang keliru. Contoh: uang harian luar kota Provinsi X di aplikasi Rp…, sedangkan di lampiran KMK tertulis Rp….' },
+  { k: 'fitur', t: 'Permintaan fitur baru', d: 'Alat bantu atau tampilan yang memudahkan pekerjaan, selama bersandar pada ketentuan yang berlaku nasional.', i: 'sparkles', ph: 'Ceritakan fitur yang kamu butuhkan, untuk pekerjaan apa, dan ketentuan PMK/KMK yang menjadi dasarnya (kalau ada).' },
+  { k: 'lain', t: 'Hal lain', d: 'Tampilan, bahasa, kemudahan pakai, atau apa pun yang ingin kamu sampaikan.', i: 'megaphone', ph: 'Tulis masukanmu di sini.' },
+];
+const SITE_URL = 'https://cek-sbm.vercel.app';
+function viewFeedback(params) {
+  const jenis0 = FB_TYPES.some((x) => x.k === params.jenis) ? params.jenis : 'koreksi';
+  const ta0 = params.ta || String(Y.y);
+  const fld = (id, label, ph, val = '', area = false) => `<label class="fb-f${area ? ' fb-wide' : ''}" data-f="${id}"><span>${label}</span>${area
+    ? `<textarea class="fb-in" id="fb_${id}" rows="5" placeholder="${esc(ph)}">${esc(val)}</textarea>`
+    : `<input class="fb-in" id="fb_${id}" type="text" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off">`}</label>`;
+  const html = `<div class="page-head"><div class="crumb"><a href="#/lainnya">Lainnya</a></div><h1 class="title">Masukan</h1>
+    <p class="subtitle">Cek SBM disusun dari PMK dan KMK yang berlaku dan dikembangkan sendiri di waktu luang. Masukanmu membantu menjaga ketepatannya untuk semua pengguna.</p></div>
+  <h2 class="group-title sec-h">${ic('megaphone')} Masukanmu sangat penting</h2>
+  <div class="card card-pad fb-form">
+    <p class="fb-lead">Kalau menemukan angka yang tidak sesuai, fitur yang keliru, atau punya ide yang memudahkan banyak orang, sampaikan di sini. Pilih jenisnya dulu.</p>
+    <div class="fb-types" role="radiogroup" aria-label="Jenis masukan">${FB_TYPES.map((x, n) => `<button type="button" class="fb-type${x.k === jenis0 ? ' on' : ''}" role="radio" aria-checked="${x.k === jenis0}" data-fbt="${x.k}"><span class="fb-tk">${String.fromCharCode(97 + n)}</span><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join('')}</div>
+    <div class="fb-grid">
+      <label class="fb-f"><span>Tahun anggaran</span><select class="sel fb-in" id="fb_ta"><option value="2027"${ta0 === '2027' ? ' selected' : ''}>TA 2027</option><option value="2026"${ta0 === '2026' ? ' selected' : ''}>TA 2026</option><option value="-"${ta0 === '-' ? ' selected' : ''}>Tidak terkait tahun tertentu</option></select></label>
+      ${fld('hal', 'Halaman atau menu', 'mis. Uang Harian Perjalanan Dinas Dalam Negeri', params.hal || '')}
+      ${fld('app', 'Angka di aplikasi', 'mis. Rp530.000')}
+      ${fld('reg', 'Angka menurut peraturan', 'mis. Rp580.000')}
+      ${fld('ruj', 'Rujukan peraturan', 'mis. KMK 296/2026 Lampiran I angka 27, halaman 85', params.ruj || '', false).replace('class="fb-f"', 'class="fb-f fb-wide"')}
+      ${fld('isi', 'Uraian', '', '', true)}
+    </div>
+    <div class="fb-prev"><div class="fb-prev-h">${ic('file-text')} Pratinjau pesan</div><pre id="fbPrev"></pre></div>
+    <div class="fb-acts">
+      <button class="btn primary" id="fbSend" type="button">${ic('external-link')} Salin &amp; buka Threads</button>
+      <button class="btn" id="fbCopy" type="button">${ic('copy')} Salin pesan saja</button>
+    </div>
+    <p class="fb-how">Pesan dikirim lewat DM Threads ${authorLink()}. Tombol di atas menyalin pesan lalu membuka profilnya: ketuk <b>Kirim pesan</b>, lalu tempel.</p>
+  </div>
+  <div class="callout fb-rules">${ic('info')}<div><b>Supaya masukan bisa ditindaklanjuti</b><ul>
+    <li>Cek SBM hanya memuat ketentuan yang berlaku secara nasional, yaitu PMK tentang Standar Biaya Masukan dan peraturan terkaitnya.</li>
+    <li>Kebijakan internal kantor tertentu tidak dijadikan aturan di aplikasi, misalnya persentase pembayaran, format surat, atau batas yang ditetapkan pimpinan satker. Kalau berguna bagi banyak kantor, bisa dipertimbangkan sebagai pengaturan opsional yang diisi sendiri, seperti "% SBM dibayar" di Uji Perjalanan.</li>
+    <li>Usulan yang butuh tafsir di luar teks peraturan akan dicatat, tetapi tidak dijadikan hitungan sampai ada dasar tertulisnya.</li>
+    <li>Jangan kirim data pribadi atau dokumen kantor: nama pegawai, NIP, nomor rekening, atau SPD dan kuitansi asli. Tangkapan layar boleh, asal data pribadinya ditutup.</li>
+    <li>Semua masukan dibaca, tetapi tidak semuanya bisa dibalas atau langsung diterapkan.</li>
+  </ul></div></div>
+  <h2 class="group-title sec-h">${ic('share-2')} Bantu sebarkan</h2>
+  <div class="card card-pad">
+    <p class="fb-lead">Cara paling sederhana mendukung Cek SBM: bagikan ke rekan yang mengurus perjalanan dinas, penganggaran, dan pengujian tagihan.</p>
+    <div class="fb-acts">
+      <button class="btn" id="fbLink" type="button">${ic('copy')} Salin tautan</button>
+      <a class="btn" href="https://wa.me/?text=${encodeURIComponent('Cek SBM: cari dan hitung Standar Biaya Masukan TA 2026 & 2027, lengkap dengan PDF PMK/KMK-nya. Gratis, tanpa login. ' + SITE_URL)}" target="_blank" rel="noopener">${ic('external-link')} Bagikan ke WhatsApp</a>
+      ${navigator.share ? `<button class="btn" id="fbShare" type="button">${ic('share-2')} Bagikan…</button>` : ''}
+    </div>
+  </div>
+  <h2 class="group-title sec-h">${ic('newspaper')} Ikuti pembaruan</h2>
+  <div class="card card-pad">
+    <p class="fb-lead">Pembaruan dan cerita pengembangan Cek SBM dibagikan di Threads.</p>
+    <div class="fb-acts"><a class="btn" href="${AUTHOR.url}" target="_blank" rel="noopener">${ic('external-link')} Buka Threads ${AUTHOR.handle}</a></div>
+  </div>
+  <h2 class="group-title sec-h">${ic('shield')} Prinsip Cek SBM</h2>
+  <div class="fb-prin">
+    <div class="card card-pad"><span class="fb-pi">${ic('scale')}</span><b>Berlandaskan PMK dan KMK</b><small>Angka dan hitungan diambil dari peraturan yang berlaku, tanpa kebijakan buatan sendiri.</small></div>
+    <div class="card card-pad"><span class="fb-pi">${ic('landmark')}</span><b>Independen</b><small>Dikembangkan perorangan, bukan aplikasi resmi Kementerian Keuangan atau instansi mana pun.</small></div>
+    <div class="card card-pad"><span class="fb-pi">${ic('lock')}</span><b>Tidak menyimpan isian</b><small>Isian alat bantu hilang saat halaman dimuat ulang. Tidak ada yang dikirim ke server.</small></div>
+    <div class="card card-pad"><span class="fb-pi">${ic('sparkles')}</span><b>Gratis</b><small>Tanpa iklan dan tanpa login.</small></div>
+  </div>`;
+  const after = () => {
+    if (!store.get('seenfb', 0)) { store.set('seenfb', 1); $$('[data-fbdot]').forEach((d) => d.remove()); }
+    let jenis = jenis0, ver = '';
+    fetch('sw.js').then((r) => r.text()).then((t) => { const m = (t.match(/VERSION = '([^']+)'/) || [])[1]?.match(/-v(\d+)-/); if (m) { ver = 'v' + m[1]; draw(); } }).catch(() => {});
+    const val = (id) => ($('#fb_' + id)?.value || '').trim();
+    const msg = () => {
+      const T = FB_TYPES.find((x) => x.k === jenis);
+      const ta = val('ta');
+      const L = ['[Masukan Cek SBM]', `Jenis: ${T.t}`];
+      if (ta && ta !== '-') L.push(`Tahun anggaran: TA ${ta}`);
+      if (val('hal')) L.push(`Halaman/menu: ${val('hal')}`);
+      if (jenis === 'koreksi') {
+        if (val('app')) L.push(`Angka di aplikasi: ${val('app')}`);
+        if (val('reg')) L.push(`Angka menurut peraturan: ${val('reg')}`);
+      }
+      if (val('ruj')) L.push(`Rujukan: ${val('ruj')}`);
+      L.push('', 'Uraian:', val('isi') || '(belum diisi)', '', `Dikirim dari ${SITE_URL.replace('https://', '')}${ver ? ' · ' + ver : ''}`);
+      return L.join('\n');
+    };
+    const draw = () => {
+      const T = FB_TYPES.find((x) => x.k === jenis);
+      $$('[data-fbt]').forEach((b) => { const on = b.dataset.fbt === jenis; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+      ['app', 'reg'].forEach((f) => { $(`[data-f="${f}"]`).hidden = jenis !== 'koreksi'; });
+      $('#fb_isi').placeholder = T.ph;
+      $('#fbPrev').textContent = msg();
+    };
+    $$('[data-fbt]').forEach((b) => b.onclick = () => { jenis = b.dataset.fbt; draw(); });
+    $$('.fb-in').forEach((el) => el.addEventListener('input', draw));
+    const ready = () => { if (val('isi')) return true; toast('Tulis uraian masukan dulu'); $('#fb_isi').focus(); return false; };
+    $('#fbCopy').onclick = () => { if (ready()) copy(msg(), 'Pesan disalin'); };
+    $('#fbSend').onclick = () => {
+      if (!ready()) return;
+      // Salin dulu selagi halaman masih fokus, lalu buka Threads di tab baru
+      copy(msg(), 'Pesan disalin. Tempel di DM Threads.');
+      window.open(AUTHOR.url, '_blank', 'noopener');
+    };
+    $('#fbLink').onclick = () => copy(SITE_URL, 'Tautan disalin');
+    const sh = $('#fbShare');
+    if (sh) sh.onclick = () => navigator.share({ title: 'Cek SBM', text: 'Cari dan hitung Standar Biaya Masukan TA 2026 & 2027.', url: SITE_URL }).catch(() => {});
+    draw();
+  };
+  return { html, after };
+}
+
 function viewMore(sub) {
   const M = S.data.meta;
   const back = (h, t) => `<div class="crumb"><a href="${h}">${t}</a></div>`;
@@ -1695,6 +1811,7 @@ function viewMore(sub) {
   const nFav = saved().length;
   const html = `
   <div class="page-head"><h1 class="title">Lainnya</h1></div>
+  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini.</small></span>${ic('chev', 'chev')}</a>
   <div class="card list">
     <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${nFav ? `${nFav} jenis satuan biaya` : 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
   </div>
