@@ -197,14 +197,30 @@ export function viewInvoice(ui) {
 }
 
 /* ---------------- Hitung Honorarium ---------------- */
-// Tarif PPh 21: PNS/PPPK final sesuai golongan; Non-PNS 50% × tarif Pasal 17 lapisan pertama = 2,5%
+// Tarif PPh 21: PNS/PPPK final sesuai golongan.
+// Non-PNS (bukan pegawai): PMK 168/2023 Pasal 12 ayat (3) dan Lampiran, PPh 21 = tarif Pasal 17 ayat (1) huruf a UU PPh
+// × 50% penghasilan bruto per pembayaran, tidak dikumulatifkan. Tarif progresif, jadi dihitung per orang.
+export const P17 = [[60e6, 0.05], [250e6, 0.15], [500e6, 0.25], [5e9, 0.30], [Infinity, 0.35]];
+export function pph17(pkp) {
+  let rest = Math.max(0, pkp), lo = 0, t = 0;
+  for (const [hi, r] of P17) { const s = Math.min(rest, hi - lo); if (s <= 0) break; t += s * r; rest -= s; lo = hi; }
+  return t;
+}
+export const pphBP = (bruto) => Math.round(pph17(Math.max(0, bruto) * 0.5));
+// Dari netto ke bruto: cari bruto terkecil B dengan B − PPh(B) = netto (B − PPh(B) naik 0 atau 1 rupiah per rupiah).
+export function brutoBP(net) {
+  let lo = Math.max(0, net), hi = Math.ceil(net / 0.825) + 10;
+  while (lo < hi) { const m = Math.floor((lo + hi) / 2); if (m - pphBP(m) < net) lo = m + 1; else hi = m; }
+  return lo;
+}
 export const STATUS = {
-  np: { n: 'Non-PNS', r: 0.025, fin: false },
+  np: { n: 'Non-PNS', r: 0.025, fin: false, prog: true },
   g12: { n: 'PNS/PPPK gol. I/II', r: 0, fin: true },
   g3: { n: 'PNS/PPPK gol. III', r: 0.05, fin: true },
   g4: { n: 'PNS/PPPK gol. IV/pejabat negara', r: 0.15, fin: true },
 };
 const pctS = (r) => String(Math.round(r * 1000) / 10).replace('.', ',') + '%';
+const rateS = (st) => (st.prog ? 'tarif progresif' : pctS(st.r) + (st.fin ? ' final' : ''));
 const HON_KEY = 'honor';
 const newHon = (st = 'np') => ({ st, o: '1', v: '', t: '' });
 function loadHon() {
@@ -221,7 +237,10 @@ function honRow(r, netto, H) {
   const o = Math.max(0, Math.round(parseDec(r.o || '1')));
   const base = Math.round(volOf(r, H) * parseRp(r.t));
   let bruto1, pph1, net1;
-  if (netto) { net1 = base; bruto1 = st.r ? Math.round(base / (1 - st.r)) : base; pph1 = bruto1 - net1; }
+  if (st.prog) {
+    if (netto) { net1 = base; bruto1 = brutoBP(base); pph1 = bruto1 - net1; }
+    else { bruto1 = base; pph1 = pphBP(base); net1 = bruto1 - pph1; }
+  } else if (netto) { net1 = base; bruto1 = st.r ? Math.round(base / (1 - st.r)) : base; pph1 = bruto1 - net1; }
   else { bruto1 = base; pph1 = Math.round(base * st.r); net1 = bruto1 - pph1; }
   return { st, o, bruto: bruto1 * o, pph: pph1 * o, netto: net1 * o };
 }
@@ -234,7 +253,7 @@ export function honorTotals(H = loadHon()) {
 
 export function viewHonor(ui) {
   const H = loadHon();
-  const html = `<div class="page-head"><h1 class="title">Hitung Honorarium</h1><p class="subtitle">Honorarium narasumber, moderator, panitia, dan kegiatan lain. Satu baris bisa satu orang atau beberapa orang dengan status yang sama. PPh 21 dihitung otomatis dari status: PNS/PPPK final sesuai golongan (0%, 5%, 15%), Non-PNS 2,5%. Bisa diisi tanpa mouse dengan Tab. Isian tidak disimpan: muat ulang atau tutup halaman untuk mulai dari kosong.</p>${resetBtn('hnReset')}</div>
+  const html = `<div class="page-head"><h1 class="title">Hitung Honorarium</h1><p class="subtitle">Honorarium narasumber, moderator, panitia, dan kegiatan lain. Satu baris bisa satu orang atau beberapa orang dengan status yang sama. PPh 21 dihitung otomatis dari status: PNS/PPPK final sesuai golongan (0%, 5%, 15%); Non-PNS memakai tarif progresif Pasal 17 ayat (1) huruf a UU PPh × 50% bruto, per orang per pembayaran (PMK 168/2023), yaitu 2,5% sampai bruto Rp120 juta per orang lalu naik berlapis. Bisa diisi tanpa mouse dengan Tab. Isian tidak disimpan: muat ulang atau tutup halaman untuk mulai dari kosong.</p>${resetBtn('hnReset')}</div>
   <div class="card iv hn">
     <div class="iv-bar">
       <div class="pb-opts"><label class="iv-lock"><input type="checkbox" id="hnNet"${H.netto ? ' checked' : ''}><span>Tarif yang diisi adalah netto <small>(dihitung balik ke bruto)</small></span></label>
@@ -252,12 +271,13 @@ export function viewHonor(ui) {
     </div>
   </div>`;
   const { $, $$, toast } = ui;
-  const resCell = (x) => `<span class="hn-x"><b>${fmt(x.bruto)}</b><small>PPh ${fmt(x.pph)} <em>${pctS(x.st.r)}${x.st.fin ? ' final' : ''}</em></small><small>Netto ${fmt(x.netto)}</small></span>`;
+  const effS = (x) => (x.st.prog ? (x.bruto ? pctS(x.pph / x.bruto) + ' efektif' : 'progresif') : pctS(x.st.r) + (x.st.fin ? ' final' : ''));
+  const resCell = (x) => `<span class="hn-x"><b>${fmt(x.bruto)}</b><small>PPh ${fmt(x.pph)} <em>${effS(x)}</em></small><small>Netto ${fmt(x.netto)}</small></span>`;
   const rowHtml = (r, i) => {
     const x = honRow(r, H.netto, H);
     return `<div class="iv-r hn-r" role="row" data-i="${i}">
       <span class="iv-no c-no" role="cell">${i + 1}</span>
-      <span class="c-st" role="cell" data-l="Status"><select class="sel iv-in hn-st" data-f="st" aria-label="Status baris ${i + 1}">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}"${k === r.st ? ' selected' : ''}>${s.n} · ${pctS(s.r)}</option>`).join('')}</select></span>
+      <span class="c-st" role="cell" data-l="Status"><select class="sel iv-in hn-st" data-f="st" aria-label="Status baris ${i + 1}">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}"${k === r.st ? ' selected' : ''}>${s.n} · ${s.prog ? 'progresif' : pctS(s.r)}</option>`).join('')}</select></span>
       <span class="c-o" role="cell" data-l="Orang"><input class="iv-in" data-f="o" inputmode="numeric" autocomplete="off" value="${esc(r.o)}" aria-label="Jumlah orang baris ${i + 1}"></span>
       <span class="c-v" role="cell" data-l="Vol"><input class="iv-in" data-f="v" inputmode="decimal" autocomplete="off" value="${esc(H.lock ? H.lockV : r.v)}" placeholder="0" aria-label="Volume baris ${i + 1}"${H.lock ? ' tabindex="-1" readonly' : ''}></span>
       <span class="c-t" role="cell" data-l="${H.netto ? 'Tarif netto' : 'Tarif'}"><span class="iv-rp"><b>Rp</b><input class="iv-in" data-f="t" inputmode="numeric" autocomplete="off" value="${esc(r.t)}" placeholder="0" aria-label="Tarif baris ${i + 1}"></span></span>
@@ -267,7 +287,7 @@ export function viewHonor(ui) {
   };
   function totals() {
     const T = honorTotals(H);
-    $('#hnRek').innerHTML = `<div class="hn-rek-h">Rekap per status</div><div class="hn-rek-t">${Object.entries(STATUS).map(([k, s]) => { const b = T.by[k]; return `<div class="hn-rr${b.o ? '' : ' nil'}"><span class="hn-rn">${s.n} <em>${pctS(s.r)}${s.fin ? ' final' : ''}</em></span><span>${b.o} orang</span><span class="n">${fmt(b.bruto)}</span><span class="n">PPh ${fmt(b.pph)}</span><span class="n">Netto ${fmt(b.netto)}</span></div>`; }).join('')}</div>`;
+    $('#hnRek').innerHTML = `<div class="hn-rek-h">Rekap per status</div><div class="hn-rek-t">${Object.entries(STATUS).map(([k, s]) => { const b = T.by[k]; return `<div class="hn-rr${b.o ? '' : ' nil'}"><span class="hn-rn">${s.n} <em>${rateS(s)}</em></span><span>${b.o} orang</span><span class="n">${fmt(b.bruto)}</span><span class="n">PPh ${fmt(b.pph)}</span><span class="n">Netto ${fmt(b.netto)}</span></div>`; }).join('')}</div>`;
     $('#hnSum').innerHTML = `<div class="hn-sk"><span>Total bruto</span><b class="iv-tot-v">${fmt(T.bruto)}</b></div><div class="hn-sk"><span>PPh 21 final (PNS/PPPK)</span><b>${fmt(T.fin)}</b></div><div class="hn-sk"><span>PPh 21 tidak final (Non-PNS)</span><b>${fmt(T.nonfin)}</b></div><div class="hn-sk"><span>Total netto diterima</span><b>${fmt(T.netto)}</b></div>`;
   }
   const refreshRow = (i) => {
@@ -323,8 +343,8 @@ export function viewHonor(ui) {
       const T = honorTotals(H);
       if (!T.bruto) throw new Error('kosong');
       const rows = H.rows.filter((r) => volOf(r, H) && parseRp(r.t));
-      const body = rows.map((r, n) => { const x = honRow(r, H.netto, H); return [String(n + 1), `${x.st.n} (${pctS(x.st.r)}${x.st.fin ? ' final' : ''})`, String(x.o), fmtDec(volOf(r, H)), fmt(parseRp(r.t)), fmt(x.bruto), fmt(x.pph), fmt(x.netto)]; });
-      const rek = Object.entries(STATUS).filter(([k]) => T.by[k].o).map(([k, st]) => { const b = T.by[k]; return [`${st.n} (${pctS(st.r)}${st.fin ? ' final' : ''})`, String(b.o), fmt(b.bruto), fmt(b.pph), fmt(b.netto)]; });
+      const body = rows.map((r, n) => { const x = honRow(r, H.netto, H); return [String(n + 1), `${x.st.n} (${x.st.prog ? `progresif, ${pctS(x.bruto ? x.pph / x.bruto : 0)} efektif` : rateS(x.st)})`, String(x.o), fmtDec(volOf(r, H)), fmt(parseRp(r.t)), fmt(x.bruto), fmt(x.pph), fmt(x.netto)]; });
+      const rek = Object.entries(STATUS).filter(([k]) => T.by[k].o).map(([k, st]) => { const b = T.by[k]; return [`${st.n} (${rateS(st)})`, String(b.o), fmt(b.bruto), fmt(b.pph), fmt(b.netto)]; });
       return buildTablePdf({
         title: 'Rincian Honorarium', sub: 'Hitung Honorarium: bruto, PPh 21, dan netto per baris',
         info: [['Tarif diisi', H.netto ? 'Netto (dihitung balik ke bruto)' : 'Bruto'], ['Vol', H.lock ? `Dikunci ${H.lockV} untuk semua baris` : 'Per baris'], ['Jumlah orang', `${T.o} orang`]],
@@ -332,7 +352,7 @@ export function viewHonor(ui) {
           { head: ['No', 'Status', 'Orang', 'Vol', H.netto ? 'Tarif netto' : 'Tarif', 'Bruto', 'PPh 21', 'Netto'], body, foot: [[{ content: 'Total', colSpan: 5 }, fmt(T.bruto), fmt(T.pph), fmt(T.netto)]], right: [2, 3, 4, 5, 6, 7], cols: { 0: { cellWidth: 10 }, 1: { cellWidth: 46 } } },
           { title: 'Rekap per status', head: ['Status', 'Orang', 'Bruto', 'PPh 21', 'Netto'], body: rek, right: [1, 2, 3, 4] },
         ],
-        notes: [`PPh 21 final PNS/PPPK ${fmt(T.fin)}; PPh 21 tidak final Non-PNS ${fmt(T.nonfin)}.`, 'Tarif PPh 21: PNS/PPPK golongan I/II 0%, III 5%, IV/pejabat negara 15% (final); Non-PNS 2,5% (50% x tarif Pasal 17 lapisan pertama). Cek ketentuan perpajakan yang berlaku.', 'Tarif diisi pengguna; besaran honorarium tetap mengikuti batas SBM yang berlaku.'],
+        notes: [`PPh 21 final PNS/PPPK ${fmt(T.fin)}; PPh 21 tidak final Non-PNS ${fmt(T.nonfin)}.`, 'Tarif PPh 21: PNS/PPPK golongan I/II 0%, III 5%, IV/pejabat negara 15% (final).', 'Non-PNS (bukan pegawai): tarif Pasal 17 ayat (1) huruf a UU PPh x 50% bruto per orang per pembayaran, tidak kumulatif (PMK 168/2023 Pasal 12 ayat (3)). Lapisan DPP: s.d. Rp60 juta 5%, >Rp60-250 juta 15%, >Rp250-500 juta 25%, >Rp500 juta-5 miliar 30%, >Rp5 miliar 35%. Dihitung untuk penerima yang memiliki NPWP/NIK valid. Cek ketentuan perpajakan yang berlaku.', 'Tarif diisi pengguna; besaran honorarium tetap mengikuti batas SBM yang berlaku.'],
         file: `Rincian-Honorarium-${today()}.pdf`,
       });
     }, (m) => toast(m === 'PDF gagal dibuat' && !honorTotals(H).bruto ? 'Isi minimal satu baris dulu' : m));
