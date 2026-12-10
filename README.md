@@ -12,7 +12,7 @@ Ada pilihan tahun: **TA 2027** (bawaan) dan **TA 2026** (PMK Nomor 32 Tahun 2025
 - `data/sbm.json`: TA 2027 — semua tabel, Penjelasan KMK, dan definisi PMK
 - `data/sbm-2026.json`: TA 2026 — tabel dan Penjelasan PMK 32/2025, dengan kode butir yang sama dengan TA 2027 (nomor asli tetap di `lamp`/`no` dan kolom No)
 - `docs/`: PDF asli PMK 54/2026, KMK 296/2026, dan PMK 32/2025 (dikompresi tanpa mengubah isi), serta PMK 113/PMK.05/2012 (lengkap dengan lampiran) dan PMK 119/2023 tentang perjalanan dinas dalam negeri (seksi Perjalanan Dinas di `#/lainnya/tentang`; `#/lainnya/perjadin` diarahkan ke sana)
-- `sw.js`, `manifest.webmanifest`, `icons/`: PWA dan offline
+- `sw.js`, `manifest.webmanifest`, `icons/`: PWA dan offline. Saat pertama dibuka (https), `sw.js` menyimpan tampilan, data TA 2027 dan 2026, serta pustaka `vendor/` (Unduh PDF dan Excel), jadi semuanya jalan tanpa internet. PDF asli di `docs/` baru tersimpan setelah dibuka sekali. Permintaan non-navigasi yang gagal saat offline tidak lagi dijawab dengan `index.html`.
 - `data/wilayah.json`: 38 provinsi + 514 kab/kota (idn-area-data v4.0.1, ODbL, sumber Kemendagri) dipetakan ke baris KMK untuk fitur Rute
 - `scripts/`: pipeline ekstraksi dari PDF
 
