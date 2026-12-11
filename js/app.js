@@ -1670,7 +1670,7 @@ function viewFeedback(params) {
   <div class="fb-prin">
     <div class="card card-pad"><span class="fb-pi">${ic('scale')}</span><b>Berlandaskan PMK dan KMK</b><small>Angka dan hitungan diambil dari peraturan yang berlaku, tanpa kebijakan buatan sendiri.</small></div>
     <div class="card card-pad"><span class="fb-pi">${ic('landmark')}</span><b>Independen</b><small>Dikembangkan perorangan, bukan aplikasi resmi Kementerian Keuangan atau instansi mana pun.</small></div>
-    <div class="card card-pad"><span class="fb-pi">${ic('lock')}</span><b>Tidak menyimpan isian</b><small>Isian alat bantu hilang saat halaman dimuat ulang. Tidak ada yang dikirim ke server.</small></div>
+    <div class="card card-pad"><span class="fb-pi">${ic('lock')}</span><b>Tidak menyimpan isian</b><small>Isian alat bantu hilang saat halaman dimuat ulang dan tidak dikirim ke mana pun.</small></div>
     <div class="card card-pad"><span class="fb-pi">${ic('sparkles')}</span><b>Gratis</b><small>Tanpa iklan dan tanpa login.</small></div>
   </div>
   </div>`;
@@ -1810,7 +1810,8 @@ function viewMore(sub) {
         <tr><td>Versi aplikasi</td><td><b>${APP_VER}</b> · ${tgl(APP_DATE)}</td></tr>
         <tr><td>Riwayat versi</td><td><a href="#/lainnya/versi">Lihat perubahan di setiap pembaruan ›</a></td></tr>
         <tr><td>Data aktif</td><td>TA ${Y.y} · ${esc(Y.sources)}</td></tr>
-        <tr><td>Penyimpanan</td><td>Isian alat bantu tidak disimpan: muat ulang atau tutup halaman, semuanya kosong lagi. Yang disimpan di perangkat ini hanya tahun anggaran, tampilan, favorit, terakhir dilihat, dan riwayat pencarian. Tidak ada yang dikirim ke server.</td></tr>
+        <tr><td>Penyimpanan</td><td>Isian alat bantu tidak disimpan: muat ulang atau tutup halaman, semuanya kosong lagi. Yang disimpan di perangkat ini hanya tahun anggaran, tampilan, favorit, terakhir dilihat, dan riwayat pencarian. Isian tidak pernah dikirim ke server.</td></tr>
+        <tr><td>Statistik kunjungan</td><td>Jumlah kunjungan dicatat secara anonim lewat Vercel Web Analytics, tanpa cookie, untuk memahami pemakaian aplikasi. Isian alat bantu tidak ikut tercatat.</td></tr>
         <tr><td>Pembaruan</td><td>Otomatis saat online; tetap bisa dipakai tanpa internet setelah pernah dibuka.</td></tr>
       </tbody></table></div>
     </div>`;

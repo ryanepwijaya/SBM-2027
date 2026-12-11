@@ -114,6 +114,10 @@ PDF Hitung Perjalanan, Perjadin (banyak tujuan), dan Dinas Pindah selalu memuat 
 
 Semua PDF memakai `pdfHead` dan `pdfFooter` (`js/hitung.js`): kaki halaman berisi disclaimer dengan bagian tebal (bukan dokumen resmi; keputusan pembayaran dan pertanggungjawaban wajib dicek ke PMK/KMK aslinya) dan tautan cek-sbm.vercel.app, tanpa nama akun.
 
+## Statistik kunjungan
+
+Vercel Web Analytics (anonim, tanpa cookie) lewat `<script defer src="/_vercel/insights/script.js">` di `index.html` dan template `scripts/build_seo.mjs`. Diaktifkan di dashboard Vercel (Analytics). Versi HTML tidak punya dukungan rute: perpindahan `#/...` tidak tercatat sebagai halaman terpisah. Tanpa script inline, jadi hash CSP tidak berubah; `connect-src 'self'` sudah mencakup `/_vercel/insights/*`. Teks Tentang aplikasi (Penyimpanan, Statistik kunjungan) harus tetap sesuai bila ini diubah.
+
 ## Riwayat Versi
 
 `#/lainnya/versi` (`viewVersi` di `js/app.js`, data di `js/versi.js`). Tidak punya menu sendiri: dibuka dari Tentang aplikasi (baris Riwayat versi), tidak muncul di sidebar, kartu Lainnya, maupun pencarian. Nomor versi untuk pengguna memakai **MAYOR.MINOR.PERBAIKAN**: mayor = tahun anggaran baru atau perubahan besar (TA 2028 → 2.0.0), minor = fitur/menu baru, perbaikan = koreksi angka, rumus, atau tampilan. `APP_VER` = entri pertama `RILIS`; tampil di Tentang aplikasi, kaki halaman (teks biasa), dan pesan Beri Masukan. `VERSION` di `sw.js` tetap kode cache. **Setiap deploy yang terlihat pengguna: tambah entri di `RILIS` dan naikkan `VERSION`.**

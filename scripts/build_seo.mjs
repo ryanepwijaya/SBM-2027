@@ -54,6 +54,7 @@ function page({ y, title, desc, canon, crumbs, body, alt }) {
 <link rel="icon" type="image/png" href="/icons/favicon-64.png">
 <link rel="stylesheet" href="/css/seo.css">
 <script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">

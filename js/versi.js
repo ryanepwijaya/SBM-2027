@@ -4,9 +4,13 @@
 //   minor  = fitur atau menu baru
 //   perbaikan = koreksi angka/rumus atau perbaikan tampilan
 // Setiap deploy yang terlihat pengguna: tambah entri di sini (dan naikkan VERSION di sw.js).
-// kind: 'fitur' | 'perbaikan' | 'rilis' | 'awal'. Teks boleh memuat <b>; konten statis, bukan isian pengguna.
+// kind: 'fitur' | 'perbaikan' | 'rilis' | 'awal' | 'lain'. Teks boleh memuat <b>; konten statis, bukan isian pengguna.
 
 export const RILIS = [
+  {
+    v: '1.5.2', d: '2026-12-11', kind: 'lain',
+    items: ['Statistik kunjungan anonim tanpa cookie (Vercel Web Analytics) untuk memahami pemakaian aplikasi. Isian alat bantu tetap tidak dikirim ke mana pun; rinciannya ada di Tentang aplikasi.'],
+  },
   {
     v: '1.5.1', d: '2026-12-11', kind: 'perbaikan',
     items: [
@@ -88,6 +92,7 @@ export const KIND = {
   perbaikan: 'Perbaikan',
   rilis: 'Rilis publik',
   awal: 'Sebelum rilis',
+  lain: 'Pembaruan',
 };
 
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
