@@ -16,7 +16,7 @@ export const RILIS = [
   {
     v: '1.5.0', d: '2026-12-11', kind: 'fitur',
     items: [
-      'Menu baru <b>Riwayat Versi</b> di Lainnya: daftar perubahan di setiap pembaruan, lengkap dengan nomor versi.',
+      '<b>Riwayat Versi</b> di Tentang aplikasi: daftar perubahan di setiap pembaruan, lengkap dengan nomor versi.',
       'Nomor versi tampil di Tentang aplikasi dan di kaki halaman.',
     ],
   },

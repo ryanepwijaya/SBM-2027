@@ -116,7 +116,7 @@ Semua PDF memakai `pdfHead` dan `pdfFooter` (`js/hitung.js`): kaki halaman beris
 
 ## Riwayat Versi
 
-`#/lainnya/versi` (`viewVersi` di `js/app.js`, data di `js/versi.js`). Nomor versi untuk pengguna memakai **MAYOR.MINOR.PERBAIKAN**: mayor = tahun anggaran baru atau perubahan besar (TA 2028 → 2.0.0), minor = fitur/menu baru, perbaikan = koreksi angka, rumus, atau tampilan. `APP_VER` = entri pertama `RILIS`; tampil di Tentang aplikasi, kaki halaman, dan pesan Beri Masukan. `VERSION` di `sw.js` tetap kode cache (ditampilkan kecil sebagai "build"). Titik emas tampil di menu Riwayat Versi (sidebar, kartu Lainnya, tab Lainnya) sampai halamannya dibuka sejak versi terakhir (`seenver` di `KEEP`). **Setiap deploy yang terlihat pengguna: tambah entri di `RILIS` dan naikkan `VERSION`.**
+`#/lainnya/versi` (`viewVersi` di `js/app.js`, data di `js/versi.js`). Tidak punya menu sendiri: dibuka dari Tentang aplikasi (baris Riwayat versi), tidak muncul di sidebar, kartu Lainnya, maupun pencarian. Nomor versi untuk pengguna memakai **MAYOR.MINOR.PERBAIKAN**: mayor = tahun anggaran baru atau perubahan besar (TA 2028 → 2.0.0), minor = fitur/menu baru, perbaikan = koreksi angka, rumus, atau tampilan. `APP_VER` = entri pertama `RILIS`; tampil di Tentang aplikasi, kaki halaman (teks biasa), dan pesan Beri Masukan. `VERSION` di `sw.js` tetap kode cache. **Setiap deploy yang terlihat pengguna: tambah entri di `RILIS` dan naikkan `VERSION`.**
 
 ## Menambah atau mengubah entri
 
