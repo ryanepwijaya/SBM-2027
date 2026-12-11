@@ -8,6 +8,12 @@
 
 export const RILIS = [
   {
+    v: '1.5.1', d: '2026-12-11', kind: 'perbaikan',
+    items: [
+      'Teks penjelasan di beberapa halaman dirapikan agar lebih ringkas.',
+    ],
+  },
+  {
     v: '1.5.0', d: '2026-12-11', kind: 'fitur',
     items: [
       'Menu baru <b>Riwayat Versi</b> di Lainnya: daftar perubahan di setiap pembaruan, lengkap dengan nomor versi.',

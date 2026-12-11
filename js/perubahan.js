@@ -106,7 +106,7 @@ export function viewPerubahan(ui) {
   }
   const st = { kind: 'ubah', bab: '', q: '', sort: 'bab', limit: 300, ...store.get('perubahan', {}) };
   st.limit = 300;
-  const html = `<div class="page-head"><h1 class="title">Perubahan SBM</h1><p class="subtitle">Bandingkan besaran ${esc(YEARS[prev].src)} (TA ${prev}) dengan ${esc(Y.src)} (TA ${Y.y}): mana yang naik, turun, baru, atau dihapus, lengkap dengan selisih rupiah dan persentasenya. Baris dicocokkan per provinsi atau uraian; bila uraian berubah redaksi, baris tetap dipasangkan.</p></div>
+  const html = `<div class="page-head"><h1 class="title">Perubahan SBM</h1><p class="subtitle">Bandingkan besaran ${esc(YEARS[prev].src)} (TA ${prev}) dengan ${esc(Y.src)} (TA ${Y.y}): mana yang naik, turun, baru, atau dihapus, lengkap dengan selisih rupiah dan persentasenya.</p></div>
   <div id="pbHost"><div class="empty small">Memuat data dua tahun anggaran…</div></div>`;
   const save = () => store.set('perubahan', { kind: st.kind, bab: st.bab, sort: st.sort });
   const after = async () => {
@@ -125,7 +125,7 @@ export function viewPerubahan(ui) {
         </div>
         <div id="pbList"></div>
       </div>
-      <div class="kp-foot muted small pb-foot">Perbandingan dari data yang diekstrak aplikasi ini; cek angka resminya di PMK/KMK. Selisih dihitung dari besaran SBM, bukan dari persentase dibayar.</div>`;
+      <div class="kp-foot muted small pb-foot">Perbandingan disusun dari angka di aplikasi ini; cek angka resminya di PMK/KMK. Selisih dihitung dari besaran SBM, bukan dari persentase dibayar.</div>`;
     const order = Object.fromEntries(BABS.map((b, i) => [b.key, i]));
     const filtered = () => {
       const q = norm(st.q).split(' ').filter(Boolean);

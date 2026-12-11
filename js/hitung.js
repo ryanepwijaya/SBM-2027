@@ -326,7 +326,7 @@ export function formHtml(ui) {
     const negs = negList();
     tujuan = `<label class="kp-fld"><span>Dari (ibu kota provinsi)</span><select class="sel" id="lnAsal">${lnCapitals().map((c) => `<option value="${esc(c.id)}"${c.id === KP.lnAsal ? ' selected' : ''}>${esc(c.n)} · ${esc(c.prov)}</option>`).join('')}</select></label>
       <div class="route-form">${ui.placeField('lnQ', 'Ke (kota atau negara)', KP.lnKota || KP.lnNeg || '', 'Ketik kota atau negara, mis. Tokyo, Belanda…')}</div>
-      <label class="kp-fld"><span>Negara untuk uang harian ${tip('Terisi otomatis dari kota tujuan (pemetaan dibuat aplikasi ini karena tabel tiket tidak mencantumkan negara). Bisa diganti.')}</span><select class="sel" id="lnNeg"><option value="">Pilih negara…</option>${negs.map((n) => `<option${n === KP.lnNeg ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="kp-fld"><span>Negara untuk uang harian ${tip('Terisi otomatis dari kota tujuan. Tabel tiket tidak mencantumkan negara, jadi periksa dan ganti bila perlu.')}</span><select class="sel" id="lnNeg"><option value="">Pilih negara…</option>${negs.map((n) => `<option${n === KP.lnNeg ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <label class="kp-fld"><span>Kurs (Rp per US$) ${tip('Opsional. Angka SBM luar negeri dalam dolar AS. Isi kurs yang dipakai satker untuk melihat perkiraan total dalam Rupiah. Berlaku selama halaman terbuka.')}</span><span class="kp-kurs"><b>Rp</b><input id="lnKurs" type="text" inputmode="decimal" autocomplete="off" placeholder="Kosongkan bila cukup US$" value="${esc(kursTxt(KP.kurs))}"></span></label>`;
   }
   const kelasCell = (t) => L === 'ln'

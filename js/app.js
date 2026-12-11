@@ -700,7 +700,7 @@ function disclaimerCard() {
   return `<section class="card card-pad disc-card" id="penafian"><h2 class="disc-h">${ic('triangle-alert')} Penafian</h2>
     <ol class="disc-list">
       <li>Aplikasi ini adalah alat bantu baca yang disusun secara mandiri, <b>bukan dokumen atau publikasi resmi</b> Kementerian Keuangan.</li>
-      <li>Angka dan teks diambil dari ${esc(Y.src)}${Y.y === 2027 ? ' dan PMK 54/2026' : ''} dan sudah dicek silang, tetapi kesalahan ekstraksi tetap mungkin terjadi. <b>Selalu cek ulang ke ketentuan aslinya</b> sebelum dipakai untuk penyusunan anggaran, pengujian tagihan, atau pertanggungjawaban. Tombol PDF di setiap halaman membuka halaman dokumen yang dirujuk.</li>
+      <li>Angka dan teks diambil dari ${esc(Y.src)}${Y.y === 2027 ? ' dan PMK 54/2026' : ''} dan sudah diperiksa ulang, tetapi kesalahan tetap mungkin terjadi. <b>Selalu cek ulang ke ketentuan aslinya</b> sebelum dipakai untuk penyusunan anggaran, pengujian tagihan, atau pertanggungjawaban. Tombol PDF di setiap halaman membuka halaman dokumen yang dirujuk.</li>
       <li>Hasil alat bantu (perkiraan biaya, kertas kerja uji, simulasi persentase dibayar, dan dokumen draf yang diunduh) adalah <b>perkiraan</b>, bukan dasar pembayaran.</li>
       <li>Satker dapat menetapkan kebijakan internal, misalnya efisiensi atau pembatasan tertentu. <b>Konsultasikan dengan pejabat perbendaharaan di satker Anda</b> (PPK, PPSPM, atau bendahara) untuk kebijakan yang berlaku di satker.</li>
     </ol>
@@ -751,7 +751,7 @@ function viewHome() {
   <section class="hero hero-u hero-x">
     <div class="hx-bg" aria-hidden="true"><span class="hx-grid"></span><span class="hx-glow g1"></span><span class="hx-glow g2"></span><span class="hx-glow g3"></span></div>
     <div class="hx-in">
-      <h1>Cari satuan biaya ${tip(`Baca ${Y.y === 2026 ? 'PMK 32/2025' : 'PMK 54/2026 dan KMK 296/2026'} tanpa membuka PDF. Semua angka diambil dari tabel ${Y.srcKind} dan dicek silang.`)}</h1>
+      <h1>Cari satuan biaya ${tip(`Baca ${Y.y === 2026 ? 'PMK 32/2025' : 'PMK 54/2026 dan KMK 296/2026'} tanpa membuka PDF. Semua angka diambil dari tabel ${Y.srcKind} dan sudah diperiksa ulang.`)}</h1>
       <p class="hx-sub">Honorarium, perjalanan dinas, konsumsi, sewa, dan lainnya, langsung dari tabel ${Y.srcKind} TA ${Y.y}.</p>
       <label class="hero-search" for="hq">${ic('search')}<input id="hq" type="search" placeholder="Cari satuan biaya, provinsi, kota, atau aturan…" autocomplete="off" enterkeyhint="search"><kbd class="hide-sm">${isMac ? '⌘' : 'Ctrl'} K</kbd></label>
       <div class="hero-tags"><span class="hx-try">Coba:</span>${HOME_HINTS.map((h) => `<a href="#/cari?q=${encodeURIComponent(h)}" data-q="${esc(h)}">${esc(h)}</a>`).join('')}</div>
@@ -1750,8 +1750,8 @@ function viewMore(sub) {
         <tr><td>Digunakan</td><td>${esc(M.pmk.berlaku)} (Pasal 1)</td></tr>
         <tr><td>Isi</td><td>Satu dokumen memuat norma, besaran rupiah, dan Penjelasan: Lampiran I (batas tertinggi, 39 butir) dan Lampiran II (dapat dilampaui, 19 butir). ${M.pmk.halaman} halaman. Untuk TA 2026 tidak ada KMK rincian besaran terpisah seperti TA 2027.</td></tr>
       </tbody></table><div class="actions"><a class="btn" href="${Y.doc}" target="_blank" rel="noopener">${ic('download')} PDF PMK 32/2025</a></div></div>
-      <div class="card card-pad"><table class="plain"><tbody><tr><th colspan="2">Penomoran butir</th></tr><tr><td colspan="2">Urutan butir PMK 32/2025 berbeda dengan TA 2027 (misalnya penginapan: angka 30 di TA 2026, angka 27 di TA 2027). Aplikasi memakai menu yang sama untuk kedua tahun; nomor yang tampil di tabel, rujukan, dan tombol PDF adalah nomor asli PMK 32/2025.</td></tr></tbody></table></div>
-      <div class="callout">${ic('info')}<div>Seluruh angka diambil langsung dari tabel PDF PMK 32/2025 dan dicek silang dengan ekstraksi teks kedua (${Y.rows} baris data; semua nominal rupiah di tabel cocok dengan teks). Aplikasi ini alat bantu baca; untuk keperluan formal, rujuk dokumen aslinya.</div></div>`
+      <div class="card card-pad"><table class="plain"><tbody><tr><th colspan="2">Penomoran butir</th></tr><tr><td colspan="2">Urutan butir PMK 32/2025 berbeda dengan TA 2027 (misalnya penginapan: angka 30 di TA 2026, angka 27 di TA 2027). Nomor yang tampil di aplikasi selalu nomor asli PMK 32/2025.</td></tr></tbody></table></div>
+      <div class="callout">${ic('info')}<div>Seluruh angka diambil langsung dari tabel PDF PMK 32/2025 dan sudah diperiksa ulang. Aplikasi ini alat bantu baca; untuk keperluan formal, rujuk dokumen aslinya.</div></div>`
       : `<div class="card card-pad"><table class="plain"><tbody>
         <tr><th colspan="2">${esc(M.pmk.nomor)}</th></tr>
         <tr><td>Tentang</td><td>${esc(M.pmk.tentang)}</td></tr>
@@ -1767,7 +1767,7 @@ function viewMore(sub) {
         <tr><td>Berlaku</td><td>${esc(M.kmk.berlaku)} (Diktum KEEMPAT); digunakan dalam penyusunan RKA-K/L TA 2027 (Diktum KETIGA)</td></tr>
         <tr><td>Isi</td><td>Lampiran I (batas tertinggi) beserta Penjelasan, Lampiran II (dapat dilampaui) beserta Penjelasan. ${M.kmk.halaman} halaman.</td></tr>
       </tbody></table><div class="actions"><a class="btn" href="docs/kmk-296-2026.pdf" target="_blank" rel="noopener">${ic('download')} PDF KMK 296/2026</a></div></div>
-      <div class="callout">${ic('info')}<div>Seluruh angka diambil langsung dari tabel PDF KMK 296/2026 dan dicek silang dengan ekstraksi teks kedua (3.168 baris bernomor cocok). Aplikasi ini alat bantu baca; untuk keperluan formal, rujuk dokumen aslinya.</div></div>`;
+      <div class="callout">${ic('info')}<div>Seluruh angka diambil langsung dari tabel PDF KMK 296/2026 dan sudah diperiksa ulang. Aplikasi ini alat bantu baca; untuk keperluan formal, rujuk dokumen aslinya.</div></div>`;
     const used = [
       ['lumpsum', 'Cara bayar komponen perjalanan dinas jabatan: uang harian dan representasi lumpsum; transpor dan penginapan biaya riil. Ditampilkan sebagai label Lumpsum/Biaya riil di hasil hitung.'],
       ['transpor', 'Biaya transpor mencakup keberangkatan dan kepulangan, termasuk ke terminal/stasiun/bandara. Dasar taksi dan transport darat dihitung 2 kali di Hitung Perjalanan.'],
@@ -1808,24 +1808,21 @@ function viewMore(sub) {
     const html = `<div class="page-head">${back('#/lainnya', 'Lainnya')}<h1 class="title">Tentang aplikasi</h1><p class="subtitle">Penafian, sumber data dan lisensi, serta versi aplikasi.</p></div>
     <div class="grid">${disclaimerCard()}
       <h2 class="group-title sec-h">${ic('library')} Sumber data dan lisensi</h2>
-      <div class="card card-pad"><table class="plain"><tbody><tr><th colspan="2">Data wilayah (fitur Rute)</th></tr><tr><td>Sumber</td><td>idn-area-data v4.0.1 oleh Fityan Nugroho, dari data wilayah administrasi Kemendagri. Dilisensikan dengan Open Database License (ODbL).</td></tr><tr><td>Isi</td><td>38 provinsi dan 514 kabupaten/kota, dipetakan ke baris ${Y.srcKind} (transport darat, Bodetabek) dan kota tiket. Pemetaan nama yang berbeda dicatat di Catatan atas Dokumen.</td></tr></tbody></table></div>
-      <div class="card card-pad"><table class="plain"><tbody><tr><th colspan="2">Pembuat PDF dan Word</th></tr><tr><td>PDF</td><td>jsPDF v2.5.2 dan jspdf-autotable v3.8.4, dilisensikan dengan MIT License. Disematkan di aplikasi untuk fitur Unduh PDF di alat bantu.</td></tr><tr><td>Word</td><td>Penulis .docx bawaan aplikasi (tanpa pustaka pihak ketiga), untuk draf dokumen di Uji Perjalanan.</td></tr></tbody></table></div>
-      <div class="card card-pad"><table class="plain"><tbody><tr><th colspan="2">Ikon</th></tr><tr><td>Sumber</td><td>Lucide (lucide.dev), lucide-static v1.75.0. Dilisensikan dengan ISC License, © Lucide Contributors. Disematkan di aplikasi agar berfungsi tanpa internet.</td></tr></tbody></table></div>
+      <div class="card card-pad"><table class="plain"><tbody>
+        <tr><td>Data wilayah</td><td>idn-area-data oleh Fityan Nugroho, dari data wilayah administrasi Kemendagri. Open Database License (ODbL).</td></tr>
+        <tr><td>PDF</td><td>jsPDF dan jspdf-autotable. MIT License.</td></tr>
+        <tr><td>Excel</td><td>SheetJS. Apache License 2.0.</td></tr>
+        <tr><td>Ikon</td><td>Lucide (lucide.dev), © Lucide Contributors. ISC License.</td></tr>
+      </tbody></table></div>
       <h2 class="group-title sec-h">${ic('smartphone')} Versi</h2>
       <div class="card card-pad"><table class="plain"><tbody>
-        <tr><td>Versi aplikasi</td><td><b>${APP_VER}</b> · ${tgl(APP_DATE)} · <a href="#/lainnya/versi">Riwayat versi</a> <small class="muted" id="appBuild"></small></td></tr>
+        <tr><td>Versi aplikasi</td><td><b>${APP_VER}</b> · ${tgl(APP_DATE)} · <a href="#/lainnya/versi">Riwayat versi</a></td></tr>
         <tr><td>Data aktif</td><td>TA ${Y.y} · ${esc(Y.sources)}</td></tr>
         <tr><td>Penyimpanan</td><td>Isian alat bantu tidak disimpan: muat ulang atau tutup halaman, semuanya kosong lagi. Yang disimpan di perangkat ini hanya tahun anggaran, tampilan, favorit, terakhir dilihat, dan riwayat pencarian. Tidak ada yang dikirim ke server.</td></tr>
         <tr><td>Pembaruan</td><td>Otomatis saat online; tetap bisa dipakai tanpa internet setelah pernah dibuka.</td></tr>
       </tbody></table></div>
     </div>`;
-    const after = () => {
-      // Versi dibaca dari sw.js (satu sumber, ikut naik setiap deploy)
-      const show = (v) => { const m = v && v.match(/-v(\d+)-/); if (m && $('#appBuild')) $('#appBuild').textContent = `(build ${m[1]})`; };
-      fetch('sw.js').then((r) => r.text()).then((t) => show((t.match(/VERSION = '([^']+)'/) || [])[1]))
-        .catch(() => ('caches' in window ? caches.keys().then((ks) => show(ks.find((x) => x.startsWith('sbm27-')))) : null));
-    };
-    return { html, after };
+    return { html };
   }
   if (sub === 'catatan') {
     const CU = S.data.catatan_umum;
@@ -1897,7 +1894,6 @@ function viewVersi() {
       <span class="rv-hero-ico">${ic('history')}</span>
       <div class="grow"><small>Versi yang sedang dipakai</small><b class="rv-hero-v">${cur.v}</b><span class="rv-hero-d">${tgl(cur.d)} · Data TA ${Y.y} (${esc(Y.sources)})</span></div>
     </div>
-    ${fold('Cara membaca nomor versi', `<div class="reg"><p>Nomor versi ditulis <b>MAYOR.MINOR.PERBAIKAN</b>, misalnya 1.4.1.</p><ul class="rv-scheme"><li><b>Mayor</b> naik saat ada tahun anggaran baru atau perubahan besar. Contoh: TA 2028 masuk menjadi versi 2.0.0.</li><li><b>Minor</b> naik saat ada fitur atau menu baru, misalnya 1.4.0 ke 1.5.0.</li><li><b>Perbaikan</b> naik saat ada koreksi angka, perbaikan rumus, atau perbaikan tampilan, misalnya 1.4.0 ke 1.4.1.</li></ul><p class="muted small">Ada angka yang keliru? <a href="#/lainnya/masukan?jenis=koreksi">Laporkan lewat Beri Masukan</a>; perbaikannya akan tercatat di sini.</p></div>`)}
     <ol class="rv-list">${RILIS.map(card).join('')}</ol>
   </div>`;
   const after = () => { if (verNew()) { store.set('seenver', APP_VER); syncDots(); } };
