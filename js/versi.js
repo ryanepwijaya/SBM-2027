@@ -1,0 +1,95 @@
+// Riwayat versi Cek SBM. Entri terbaru paling atas; APP_VER diambil dari entri pertama.
+// Penomoran MAYOR.MINOR.PERBAIKAN:
+//   mayor  = tahun anggaran baru atau perubahan besar (TA 2028 → 2.0.0)
+//   minor  = fitur atau menu baru
+//   perbaikan = koreksi angka/rumus atau perbaikan tampilan
+// Setiap deploy yang terlihat pengguna: tambah entri di sini (dan naikkan VERSION di sw.js).
+// kind: 'fitur' | 'perbaikan' | 'rilis' | 'awal'. Teks boleh memuat <b>; konten statis, bukan isian pengguna.
+
+export const RILIS = [
+  {
+    v: '1.5.0', d: '2026-12-11', kind: 'fitur',
+    items: [
+      'Menu baru <b>Riwayat Versi</b> di Lainnya: daftar perubahan di setiap pembaruan, lengkap dengan nomor versi.',
+      'Nomor versi tampil di Tentang aplikasi dan di kaki halaman.',
+    ],
+  },
+  {
+    v: '1.4.1', d: '2026-12-10', kind: 'perbaikan',
+    items: [
+      '<b>Hitung Honorarium:</b> PPh 21 Non-PNS kini memakai tarif progresif Pasal 17 UU PPh × 50% bruto, sesuai PMK 168/2023 Pasal 12 ayat (3). Sebelumnya flat 2,5%.',
+      'Unduh PDF dan Excel tetap bisa dipakai tanpa internet setelah aplikasi dipasang.',
+    ],
+  },
+  {
+    v: '1.4.0', d: '2026-12-03', kind: 'fitur',
+    items: [
+      'Menu <b>Beri Masukan</b> dengan tab Masukan (laporkan angka keliru, usulan fitur, hal lain) dan Dukungan.',
+      'Tombol <b>Laporkan angka</b> di setiap satuan biaya.',
+      'Setiap satuan biaya TA 2027 dan TA 2026 punya halaman sendiri yang bisa ditemukan lewat Google.',
+    ],
+  },
+  {
+    v: '1.3.0', d: '2026-11-24', kind: 'fitur',
+    items: [
+      '<b>Kalkulator melayang</b> di semua halaman: bisa digeser, diperkecil, mengambil angka dari halaman, dan menempelkan hasil ke kotak isian.',
+      '<b>Uji Perjalanan:</b> pilihan cepat komponen lain (kereta, kapal, bus, BBM, tol, parkir, sewa kendaraan, bagasi), persentase SBM yang dibayar, serta total dan selisih di bilah bawah.',
+      '<b>Biaya Per Wilayah</b> dikelompokkan per pulau, dengan ilustrasi 38 provinsi.',
+      'Grup Pengadaan Barang/Jasa berganti nama menjadi <b>Belanja Kegiatan</b>.',
+      'Isian alat bantu tidak lagi disimpan di perangkat: muat ulang halaman, isian kosong lagi.',
+      'Tema bawaan: terang.',
+    ],
+  },
+  {
+    v: '1.2.0', d: '2026-11-23', kind: 'fitur',
+    items: [
+      'Fitur baru <b>Uji Perjalanan</b>: kertas kerja penyandingan SBM dan riil per komponen dengan status otomatis, serta tiga draf Word (Kuitansi, Rincian Biaya, Daftar Pengeluaran Riil).',
+      'Peringatan draf wajib dibaca sebelum setiap unduhan dokumen.',
+      'Tombol Reset seragam di kepala setiap alat bantu.',
+      'Struktur menu dirapikan: Jelajah, Alat Bantu, dan Lainnya.',
+    ],
+  },
+  {
+    v: '1.1.0', d: '2026-11-23', kind: 'fitur',
+    items: [
+      '<b>Hitung Perjalanan</b> memakai ketentuan PMK 113/PMK.05/2012 s.t.d.d. PMK 119/2023 dengan rujukan pasal: kelas pesawat per tingkat, label lumpsum/biaya riil, penginapan tidak di hotel 30%, Tempat Sah, serta biaya layanan dan bagasi.',
+      '<b>Dinas Pindah</b> sesuai Pasal 17, 20, dan 23 serta Lampiran VI.',
+      'PDF perjalanan dinas punya halaman Rincian per Orang.',
+      'Unduh PDF untuk Invoice, Kalkulator Pajak, Honorarium, dan Paket Kegiatan.',
+      'PDF PMK perjalanan dinas dilampirkan di Dasar Hukum & PDF.',
+    ],
+  },
+  {
+    v: '1.0.0', d: '2026-11-21', kind: 'rilis',
+    items: [
+      'Seluruh 58 butir SBM dalam 6 bab, TA 2027 dan TA 2026, dengan pencarian.',
+      'Alat bantu perjalanan dinas: SBM Perjalanan, Hitung Perjalanan, Perjadin banyak asal dan banyak tujuan, Dinas Pindah.',
+      'Biaya Per Wilayah, Invoice, Kalkulator Pajak, Honorarium, Lembur, Pemeliharaan, Paket Kegiatan, Perubahan SBM, dan Unduh Tabel Biaya.',
+      'Bisa dipasang sebagai aplikasi di HP dan PC.',
+    ],
+  },
+  {
+    v: '0.x', d: '2026-11-18', d2: '2026-11-20', kind: 'awal',
+    items: ['Pengembangan awal: dari perjalanan dinas TA 2027 sampai semua bab dan TA 2026.'],
+  },
+];
+
+export const APP_VER = RILIS[0].v;
+export const APP_DATE = RILIS[0].d;
+
+export const KIND = {
+  fitur: 'Fitur baru',
+  perbaikan: 'Perbaikan',
+  rilis: 'Rilis publik',
+  awal: 'Sebelum rilis',
+};
+
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+export function tgl(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${BLN[m - 1]} ${y}`;
+}
+export function tglRentang(a, b) {
+  const [ya, ma, da] = a.split('-').map(Number), [yb, mb, db] = b.split('-').map(Number);
+  return ya === yb && ma === mb ? `${da}–${db} ${BLN[mb - 1]} ${yb}` : `${tgl(a)} – ${tgl(b)}`;
+}

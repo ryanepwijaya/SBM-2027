@@ -114,11 +114,15 @@ PDF Hitung Perjalanan, Perjadin (banyak tujuan), dan Dinas Pindah selalu memuat 
 
 Semua PDF memakai `pdfHead` dan `pdfFooter` (`js/hitung.js`): kaki halaman berisi disclaimer dengan bagian tebal (bukan dokumen resmi; keputusan pembayaran dan pertanggungjawaban wajib dicek ke PMK/KMK aslinya) dan tautan cek-sbm.vercel.app, tanpa nama akun.
 
+## Riwayat Versi
+
+`#/lainnya/versi` (`viewVersi` di `js/app.js`, data di `js/versi.js`). Nomor versi untuk pengguna memakai **MAYOR.MINOR.PERBAIKAN**: mayor = tahun anggaran baru atau perubahan besar (TA 2028 → 2.0.0), minor = fitur/menu baru, perbaikan = koreksi angka, rumus, atau tampilan. `APP_VER` = entri pertama `RILIS`; tampil di Tentang aplikasi, kaki halaman, dan pesan Beri Masukan. `VERSION` di `sw.js` tetap kode cache (ditampilkan kecil sebagai "build"). Titik emas tampil di menu Riwayat Versi (sidebar, kartu Lainnya, tab Lainnya) sampai halamannya dibuka sejak versi terakhir (`seenver` di `KEEP`). **Setiap deploy yang terlihat pengguna: tambah entri di `RILIS` dan naikkan `VERSION`.**
+
 ## Menambah atau mengubah entri
 
 1. Entri Perjalanan Dinas ada di `js/catalog.js`; bab lain di `js/entries-more.js` (nama, sinonim pencarian, poin penting dari Penjelasan).
 2. Struktur sidebar dan halaman bab ada di `js/bab.js`.
-3. Naikkan `VERSION` di `sw.js`.
+3. Naikkan `VERSION` di `sw.js` dan tambah entri di `js/versi.js`.
 
 ## SEO: halaman teks statis
 

@@ -10,6 +10,7 @@ import { viewInvoice, viewPajak, viewHonor } from './pbj.js';
 import { viewPerubahan, viewUnduh } from './perubahan.js';
 import { viewLembur, viewPemeliharaan, viewPaket } from './alat2.js';
 import { viewTujuan } from './tujuan.js';
+import { RILIS, APP_VER, APP_DATE, KIND, tgl, tglRentang } from './versi.js';
 import { viewUji } from './uji.js';
 import { viewPindah } from './pindah.js';
 import { BABS, REF_LINKS, babByKey, babByKel, babOfButir } from './bab.js';
@@ -35,6 +36,7 @@ const SIDE_MAIN = [
 const SIDE_APP = [
   { k: 'pengaturan', h: '#/lainnya', t: 'Pengaturan', i: 'settings' },
   { k: 'aplikasi', h: '#/lainnya/aplikasi', t: 'Tentang aplikasi', i: 'info' },
+  { k: 'versi', h: '#/lainnya/versi', t: 'Riwayat Versi', i: 'history' },
 ];
 // Alat Bantu: alat hitung cepat untuk menguji pengadaan/pembayaran
 const TOOLS = [
@@ -101,6 +103,16 @@ function toggleTheme() {
 /* ---------------- Util UI ---------------- */
 // Titik emas penanda menu Masukan sampai halamannya pernah dibuka sekali
 const fbDot = () => (store.get('seenfb', 0) ? '' : '<i class="new-dot" data-fbdot aria-label="Baru"></i>');
+// Titik emas versi baru: tampil sampai Riwayat Versi dibuka sekali sejak pembaruan terakhir
+const verNew = () => store.get('seenver', '') !== APP_VER;
+const verDot = () => (verNew() ? '<i class="new-dot" data-verdot aria-label="Versi baru"></i>' : '');
+// Tab Lainnya di menu bawah: titik bila Beri Masukan belum dibuka atau ada versi baru
+const lainDot = () => (!store.get('seenfb', 0) || verNew() ? '<i class="new-dot" data-ldot aria-label="Baru"></i>' : '');
+function syncDots() {
+  if (store.get('seenfb', 0)) $$('[data-fbdot]').forEach((d) => d.remove());
+  if (!verNew()) $$('[data-verdot]').forEach((d) => d.remove());
+  if (store.get('seenfb', 0) && !verNew()) $$('[data-ldot]').forEach((d) => d.remove());
+}
 function toast(msg) {
   const el = $('#toast');
   el.textContent = msg;
@@ -226,7 +238,7 @@ function pushRecent(k) {
 function shell() {
   const bottom = NAV.map((n) => n.k === 'cari'
     ? `<a href="${n.h}" data-nav="${n.k}" class="search-fab"><span class="fab">${ic('search')}</span><span class="lbl">${n.t}</span></a>`
-    : `<a href="${n.h}" data-nav="${n.k}">${ic(n.i)}<span>${n.t}</span>${n.k === 'lainnya' ? fbDot() : ''}</a>`).join('');
+    : `<a href="${n.h}" data-nav="${n.k}">${ic(n.i)}<span>${n.t}</span>${n.k === 'lainnya' ? lainDot() : ''}</a>`).join('');
   const brand = `<a class="brand" href="#/"><span class="brand-mark"><span>SBM</span></span><span class="brand-text"><b>Standar Biaya Masukan</b><small>${Y.sources}</small></span></a>`;
   $('#app').innerHTML = `
   <aside class="sidebar" aria-label="Navigasi">
@@ -318,7 +330,7 @@ function sideHtml() {
     <div class="side-label">Referensi</div>
     <nav class="side-main side-ref">${REF_LINKS.map((r) => `<a class="side-link" href="${r.h}" data-item="ref:${r.h}" data-tip="${esc(refName(r))}">${ic(r.icon)}<span>${esc(refName(r))}</span></a>`).join('')}</nav>
     <div class="side-label">Aplikasi</div>
-    <nav class="side-main side-app">${SIDE_APP.map((n) => `<a class="side-link" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span></a>`).join('')}</nav>`;
+    <nav class="side-main side-app">${SIDE_APP.map((n) => `<a class="side-link" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.k === 'versi' ? verDot() : ''}</a>`).join('')}</nav>`;
 }
 
 let openAcc = null;
@@ -491,6 +503,7 @@ function renderPalette(q) {
     const nq = norm(q);
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
     if (nq.length >= 3 && norm('pmk 113 119 2012 2023 perjalanan dinas dalam negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK 113/PMK.05/2012 dan PMK 119/2023 (PDF dan pasal yang dipakai)', i: 'scale' });
+    if (nq.length >= 3 && norm('riwayat versi pembaruan update changelog rilis apa yang baru perubahan aplikasi').includes(nq)) tools.unshift({ h: '#/lainnya/versi', t: 'Riwayat Versi', d: `Versi ${APP_VER}: daftar perubahan di setiap pembaruan`, i: 'history' });
     if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Beri Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
     if (tools.length) secs.push({ t: 'Alat bantu', items: tools.slice(0, 4).map((t) => item({ href: t.h, t: t.t, d: t.d, i: t.i, k: 'Alat' })) });
     if (r.best.length) secs.push({ t: 'Langsung ke', items: r.best.slice(0, 6).map((x) => item({ ...x, i: x.kind === 'Rute' ? 'route' : x.kind === 'Daerah' ? 'map' : x.kind === 'Bab' ? 'plane' : 'corner-down-left', k: x.kind })) });
@@ -643,6 +656,7 @@ function route() {
         const ref = REF_LINKS.find((r) => r.h === '#/lainnya/' + parts[1]);
         if (ref) { setNav('jelajah'); cr.push(REF_CRUMB, { t: refName(ref) }); side = [null, 'ref:' + ref.h, null]; }
         else if (parts[1] === 'aplikasi') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Tentang aplikasi' }); side = ['aplikasi']; }
+        else if (parts[1] === 'versi') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Riwayat Versi' }); side = ['versi']; ({ html, after } = viewVersi()); break; }
         else if (parts[1] === 'masukan') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Beri Masukan' }); side = ['masukan']; ({ html, after } = viewFeedback(params)); break; }
         else { setNav('lainnya'); cr.push({ t: 'Lainnya' }); side = ['pengaturan']; }
         ({ html, after } = viewMore(ref || parts[1] === 'aplikasi' ? parts[1] : ''));
@@ -677,7 +691,7 @@ function footer() {
   return `<footer class="foot">
     <div class="foot-row">
       <p class="foot-disc">${ic('info')}<span>Aplikasi ini alat bantu baca, bukan dokumen resmi. Selalu cek ulang ke ketentuan aslinya, dan konsultasikan kebijakan internal satker dengan pejabat perbendaharaan di satker Anda. <a href="#/lainnya/aplikasi">Selengkapnya</a> · Ada angka yang keliru? <a href="#/lainnya/masukan?jenis=koreksi">Laporkan</a> · Versi teks: <a href="/sbm-2027/">SBM 2027</a>, <a href="/sbm-2026/">SBM 2026</a></span></p>
-      <div class="foot-meta"><span>Sumber: ${Y.sources} ${tip(about)}</span><span>© 2026 Dibuat oleh ${authorLink()}</span></div>
+      <div class="foot-meta"><span>Sumber: ${Y.sources} ${tip(about)}</span><span>© 2026 Dibuat oleh ${authorLink()} · <a href="#/lainnya/versi">Versi ${APP_VER}</a></span></div>
     </div>
   </footer>`;
 }
@@ -1670,8 +1684,9 @@ function viewFeedback(params) {
   </div>
   </div>`;
   const after = () => {
-    if (!store.get('seenfb', 0)) { store.set('seenfb', 1); $$('[data-fbdot]').forEach((d) => d.remove()); }
-    let jenis = jenis0, ver = '';
+    if (!store.get('seenfb', 0)) { store.set('seenfb', 1); syncDots(); }
+    let jenis = jenis0;
+    const ver = 'versi ' + APP_VER;
     // Pindah tab tanpa memuat ulang halaman, supaya isian formulir tidak hilang
     $$('[data-fbtab]').forEach((a) => a.onclick = (ev) => {
       ev.preventDefault();
@@ -1680,7 +1695,6 @@ function viewFeedback(params) {
       $$('[data-fbp]').forEach((p) => { p.hidden = p.dataset.fbp !== t; });
       history.replaceState(null, '', a.getAttribute('href'));
     });
-    fetch('sw.js').then((r) => r.text()).then((t) => { const m = (t.match(/VERSION = '([^']+)'/) || [])[1]?.match(/-v(\d+)-/); if (m) { ver = 'v' + m[1]; draw(); } }).catch(() => {});
     const val = (id) => ($('#fb_' + id)?.value || '').trim();
     const msg = () => {
       const T = FB_TYPES.find((x) => x.k === jenis);
@@ -1799,7 +1813,7 @@ function viewMore(sub) {
       <div class="card card-pad"><table class="plain"><tbody><tr><th colspan="2">Ikon</th></tr><tr><td>Sumber</td><td>Lucide (lucide.dev), lucide-static v1.75.0. Dilisensikan dengan ISC License, © Lucide Contributors. Disematkan di aplikasi agar berfungsi tanpa internet.</td></tr></tbody></table></div>
       <h2 class="group-title sec-h">${ic('smartphone')} Versi</h2>
       <div class="card card-pad"><table class="plain"><tbody>
-        <tr><td>Versi aplikasi</td><td id="appVer">–</td></tr>
+        <tr><td>Versi aplikasi</td><td><b>${APP_VER}</b> · ${tgl(APP_DATE)} · <a href="#/lainnya/versi">Riwayat versi</a> <small class="muted" id="appBuild"></small></td></tr>
         <tr><td>Data aktif</td><td>TA ${Y.y} · ${esc(Y.sources)}</td></tr>
         <tr><td>Penyimpanan</td><td>Isian alat bantu tidak disimpan: muat ulang atau tutup halaman, semuanya kosong lagi. Yang disimpan di perangkat ini hanya tahun anggaran, tampilan, favorit, terakhir dilihat, dan riwayat pencarian. Tidak ada yang dikirim ke server.</td></tr>
         <tr><td>Pembaruan</td><td>Otomatis saat online; tetap bisa dipakai tanpa internet setelah pernah dibuka.</td></tr>
@@ -1807,7 +1821,7 @@ function viewMore(sub) {
     </div>`;
     const after = () => {
       // Versi dibaca dari sw.js (satu sumber, ikut naik setiap deploy)
-      const show = (v) => { const m = v && v.match(/-v(\d+)-(\d{4})(\d{2})(\d{2})/); if (m && $('#appVer')) $('#appVer').textContent = `v${m[1]} · ${m[4]}/${m[3]}/${m[2]}`; };
+      const show = (v) => { const m = v && v.match(/-v(\d+)-/); if (m && $('#appBuild')) $('#appBuild').textContent = `(build ${m[1]})`; };
       fetch('sw.js').then((r) => r.text()).then((t) => show((t.match(/VERSION = '([^']+)'/) || [])[1]))
         .catch(() => ('caches' in window ? caches.keys().then((ks) => show(ks.find((x) => x.startsWith('sbm27-')))) : null));
     };
@@ -1854,6 +1868,7 @@ function viewMore(sub) {
   <h2 class="group-title">Tentang</h2>
   <div class="card list">
     <a class="li" href="#/lainnya/aplikasi"><span class="li-ico">${ic('info')}</span><div class="grow"><div class="t">Tentang aplikasi</div><div class="d">Penafian, sumber data dan lisensi, versi</div></div>${ic('chev', 'chev')}</a>
+    <a class="li" href="#/lainnya/versi"><span class="li-ico">${ic('history')}</span><div class="grow"><div class="t">Riwayat Versi ${verDot()}</div><div class="d">Versi ${APP_VER} · apa yang baru di setiap pembaruan</div></div>${ic('chev', 'chev')}</a>
   </div>`;
   const after = () => {
     $$('[data-th]').forEach((b) => b.onclick = () => { store.set('theme', b.dataset.th); applyTheme(); $$('[data-th]').forEach((x) => x.classList.toggle('on', x === b)); });
@@ -1863,6 +1878,29 @@ function viewMore(sub) {
       else $('#installHelp').style.display = 'block';
     };
   };
+  return { html, after };
+}
+
+/* ---------------- Riwayat Versi ---------------- */
+function viewVersi() {
+  const cur = RILIS[0];
+  const back = (h, t) => `<div class="crumb"><a href="${h}">${t}</a></div>`;
+  const card = (r, i) => {
+    const when = r.d2 ? tglRentang(r.d, r.d2) : tgl(r.d);
+    const head = `<span class="rv-v">${r.v}</span><span class="rv-when">${when}</span><span class="rv-tags">${i === 0 ? '<span class="rv-tag new">Terbaru</span>' : ''}<span class="rv-tag ${r.kind}">${KIND[r.kind]}</span></span>`;
+    const body = `<ul class="rv-items">${r.items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+    return `<li class="rv rv-${r.kind}"><span class="rv-dot" aria-hidden="true"></span><details class="rv-card"${i === 0 ? ' open' : ''}><summary>${head}<small class="rv-n">${r.items.length} perubahan</small></summary>${body}</details></li>`;
+  };
+  const html = `<div class="page-head">${back('#/lainnya', 'Lainnya')}<h1 class="title">Riwayat Versi</h1><p class="subtitle">Daftar perubahan Cek SBM di setiap pembaruan. Pembaruan masuk otomatis saat aplikasi dibuka dengan internet.</p></div>
+  <div class="grid">
+    <div class="card card-pad rv-hero">
+      <span class="rv-hero-ico">${ic('history')}</span>
+      <div class="grow"><small>Versi yang sedang dipakai</small><b class="rv-hero-v">${cur.v}</b><span class="rv-hero-d">${tgl(cur.d)} · Data TA ${Y.y} (${esc(Y.sources)})</span></div>
+    </div>
+    ${fold('Cara membaca nomor versi', `<div class="reg"><p>Nomor versi ditulis <b>MAYOR.MINOR.PERBAIKAN</b>, misalnya 1.4.1.</p><ul class="rv-scheme"><li><b>Mayor</b> naik saat ada tahun anggaran baru atau perubahan besar. Contoh: TA 2028 masuk menjadi versi 2.0.0.</li><li><b>Minor</b> naik saat ada fitur atau menu baru, misalnya 1.4.0 ke 1.5.0.</li><li><b>Perbaikan</b> naik saat ada koreksi angka, perbaikan rumus, atau perbaikan tampilan, misalnya 1.4.0 ke 1.4.1.</li></ul><p class="muted small">Ada angka yang keliru? <a href="#/lainnya/masukan?jenis=koreksi">Laporkan lewat Beri Masukan</a>; perbaikannya akan tercatat di sini.</p></div>`)}
+    <ol class="rv-list">${RILIS.map(card).join('')}</ol>
+  </div>`;
+  const after = () => { if (verNew()) { store.set('seenver', APP_VER); syncDots(); } };
   return { html, after };
 }
 
