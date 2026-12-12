@@ -114,6 +114,24 @@ PDF Hitung Perjalanan, Perjadin (banyak tujuan), dan Dinas Pindah selalu memuat 
 
 Semua PDF memakai `pdfHead` dan `pdfFooter` (`js/hitung.js`): kaki halaman berisi disclaimer dengan bagian tebal (bukan dokumen resmi; keputusan pembayaran dan pertanggungjawaban wajib dicek ke PMK/KMK aslinya) dan tautan cek-sbm.vercel.app, tanpa nama akun.
 
+## Tanggal perjalanan
+
+`js/tanggal.js`: baris Tanggal (opsional) di Hitung Perjalanan, Uji Perjalanan, dan Perjadin (banyak asal). `hmOf` menghitung hari = selisih kalender + 1 dan malam = selisih kalender (maks. 365 hari); hasilnya mengisi stepper Hari/Malam dan tetap bisa diubah. Mengubah hari/malam secara manual mengosongkan tanggal. Rentang tanggal ikut di ringkasan, PDF (baris Lama), dan baris ringkas Uji.
+
+## Bagikan lewat tautan
+
+`js/bagi.js`: tombol Bagikan (`.page-share`, di sebelah Reset) pada Hitung, Uji, Perjadin banyak asal/tujuan, Dinas Pindah, Invoice, Pajak, Honorarium, Lembur, Pemeliharaan, dan Paket Kegiatan. Isian disimpan di hash `#/<alat>?bagi=<z|j><base64url>` (z = deflate-raw lewat CompressionStream, j = JSON polos), jadi tidak pernah terkirim ke server. Script inline ketiga di `<head>` memindahkan `bagi=` ke `window.__bagi` dan menghapusnya dari URL sebelum script analytics membaca alamat (hash script ini ada di CSP `vercel.json`). Muatan dari tautan dianggap tidak tepercaya: dibentuk ulang ke bentuk bawaan tiap alat (`shape`), teks dibersihkan, kunci berbahaya ditolak, ID tempat divalidasi dengan `resolve()`. Tautan > 8000 karakter ditolak.
+
+## Cari Pasal Perjalanan Dinas
+
+`#/pasal` (`js/pasal.js`), data `data/pmk-perjadin.json` dibangun oleh `scripts/build_pasal.py` dari teks PMK 113/PMK.05/2012 (teks digital) dan PMK 119/2023 (OCR, dikoreksi lewat daftar `FIX_119`; koreksi hanya untuk salah baca OCR yang sudah dicek ke gambar halaman, bukan mengubah bunyi). Pasal yang diubah (1, 2, 3, 8, 27, 32) memakai bunyi PMK 119/2023 dengan tautan ke bunyi awal; Pasal 36A–36E ditambahkan; Lampiran I–IX hanya judul + halaman PDF. Pencarian per ayat (semua kata harus ada, alias dpr/spd/up/ls/kkp), "pasal N" membuka pasal utuh. Hasil pasal juga muncul di palet Ctrl K dan halaman Cari.
+
+```
+python3 scripts/build_pasal.py   # membaca docs/pmk-113-2012.pdf dan docs/pmk-119-2023.pdf (perlu pdftotext)
+```
+
+Catatan: tanggal, Bagikan, dan Cari Pasal sudah tayang (Desember 2026) tetapi sengaja **belum** dicatat di `RILIS` atas permintaan pemilik; dicatat sekaligus bersama fitur berikutnya.
+
 ## Statistik kunjungan
 
 Vercel Web Analytics (anonim, tanpa cookie) lewat `<script defer src="/_vercel/insights/script.js">` di `index.html` dan template `scripts/build_seo.mjs`. Diaktifkan di dashboard Vercel (Analytics). Versi HTML tidak punya dukungan rute: perpindahan `#/...` tidak tercatat sebagai halaman terpisah. Tanpa script inline, jadi hash CSP tidak berubah; `connect-src 'self'` sudah mencakup `/_vercel/insights/*`. Teks Tentang aplikasi (Penyimpanan, Statistik kunjungan) harus tetap sesuai bila ini diubah.

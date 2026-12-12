@@ -11,6 +11,9 @@ import { viewPerubahan, viewUnduh } from './perubahan.js';
 import { viewLembur, viewPemeliharaan, viewPaket } from './alat2.js';
 import { viewTujuan } from './tujuan.js';
 import { RILIS, APP_VER, APP_DATE, KIND, tgl, tglRentang } from './versi.js';
+import { wireTgl, clearTgl } from './tanggal.js';
+import { shareKeyOf, shareLink, openShared, shareTitle } from './bagi.js';
+import { viewPasal, loadPasal, pasalHits, pasalReady } from './pasal.js';
 import { viewUji } from './uji.js';
 import { viewPindah } from './pindah.js';
 import { BABS, REF_LINKS, babByKey, babByKel, babOfButir } from './bab.js';
@@ -48,6 +51,7 @@ const TOOLS = [
       { k: 'massal', h: '#/massal', t: 'Perjadin (banyak asal)', i: 'users', d: 'Satu kegiatan di satu kota, peserta dari banyak kota asal; unduh PDF dan Excel' },
       { k: 'tujuan', h: '#/tujuan', t: 'Perjadin (banyak tujuan)', i: 'map-pin', d: 'Satu surat tugas, rute berantai sampai 3 kota tujuan; unduh PDF' },
       { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
+      { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', d: 'Cari ketentuan di PMK 113/2012 sebagaimana diubah PMK 119/2023: bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
     ],
   },
   {
@@ -501,8 +505,11 @@ function renderPalette(q) {
     if (r.menus.length) secs.push({ t: 'Jenis satuan biaya', items: r.menus.slice(0, 6).map((x) => item({ ...x, i: babIconOf(x.ref.id), k: lampShort(x.ref) })) });
     if (r.rows.length) secs.push({ t: 'Baris tabel', items: r.rows.slice(0, 6).map((x) => item({ ...x, d: (x.d || '') + (x.v ? ' · ' + x.v : ''), html: true, i: 'list', v: null })) });
     if (r.pens.length) secs.push({ t: 'Dalam teks aturan', items: r.pens.slice(0, 4).map((x) => item({ ...x, snip: true, i: 'file-text', k: x.src.split(' ')[0] })) });
+    if (!pasalReady()) loadPasal().then(() => { if ($('#palq')?.value === q) renderPalette(q); }).catch(() => {});
+    const ph = pasalReady() ? pasalHits(q, 3) : [];
+    if (ph.length) secs.push({ t: 'Pasal PMK Perjalanan Dinas', items: ph.map((x) => item({ ...x, snip: true, i: 'scroll-text', k: 'PMK' })) });
     if (r.soon.length) secs.push({ t: 'Belum tersedia', items: r.soon.slice(0, 4).map((b) => item({ href: `#/b/${b.id}`, t: b.title, d: `${babByKel(b.kel)?.name || ''} · ${lampShort(b)}`, i: 'lock-keyhole', k: 'Segera' })) });
-    if (r.corrected) secs.unshift({ t: `Menampilkan hasil untuk “${r.corrected}”`, items: [] });
+    if (r.corrected && (r.best.length || r.menus.length || r.rows.length || r.pens.length)) secs.unshift({ t: `Menampilkan hasil untuk “${r.corrected}”`, items: [] });
   }
   palItems = secs.flatMap((s) => s.items);
   palIdx = 0;
@@ -561,6 +568,16 @@ let lastPath = null;
 const ALAT_CRUMB = { t: 'Alat Bantu', h: '#/alat' };
 const RUTE_CRUMB = { t: 'Perjalanan Dinas', h: '#/rute', i: 'route' };
 function route() {
+  // Tautan berbagi: isian dipasang dulu, lalu alatnya dibuka
+  if (window.__bagi) {
+    const raw = window.__bagi; window.__bagi = null;
+    openShared(raw).then((h) => {
+      if (!h) { toast('Tautan berbagi tidak bisa dibuka'); route(); return; }
+      toast('Isian dari tautan dimuat. Periksa ulang sebelum dipakai.');
+      if (location.hash.split('?')[0] !== h) location.hash = h; else route();
+    });
+    return;
+  }
   const { parts, params, anchor } = parseHash();
   const main = $('#main');
   const key = parts[0] || 'beranda';
@@ -632,6 +649,7 @@ function route() {
       case 'rute': setNav('alat'); side = [null, 'tool:rute', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'SBM Perjalanan' }); ({ html, after } = viewRute(params)); break;
       case 'massal': setNav('alat'); side = [null, 'tool:massal', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin (banyak asal)' }); ({ html, after } = viewMassal({ $, $$, toast, effNotice, placeField, attachAC })); break;
       case 'tujuan': case 'pindah': case 'uji': { setNav('alat'); const rt = TOOLS.find((x) => x.k === 'rute'); const t = rt.sub.find((x) => x.k === key); side = [null, 'tool:' + key, 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: t.t }); ({ html, after } = (key === 'tujuan' ? viewTujuan : key === 'uji' ? viewUji : viewPindah)({ $, $$, toast, effNotice, placeField, attachAC })); break; }
+      case 'pasal': setNav('alat'); side = [null, 'tool:pasal', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Cari Pasal Perjalanan Dinas' }); ({ html, after } = viewPasal({ $, $$ }, params)); break;
       case 'hitung': setNav('alat'); side = [null, 'tool:hitung', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Hitung Perjalanan' }); ({ html, after } = viewHitung()); break;
       case 'bandingkan': {
         // Bandingkan Wilayah dilebur ke Biaya Per Wilayah
@@ -670,7 +688,28 @@ function route() {
   lastPath = key === 'cari' ? 'cari' : pathKey;
   setCrumbs(cr);
   sideActive(side[0], side[1], side[2]);
+  const sk = shareKeyOf(parts);
+  if (sk) addShareBtn(sk);
   if (after) after();
+}
+
+// Tombol Bagikan di kepala alat: isian ikut di dalam tautan (bagian #, tidak dikirim ke server)
+function addShareBtn(k) {
+  const rst = $('#main .page-head .page-reset');
+  if (!rst) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn sm page-share'; b.title = 'Bagikan tautan berisi isian ini. Siapa pun yang membuka tautannya akan melihat angka yang sama.';
+  b.innerHTML = `${ic('share-2')}<span>Bagikan</span>`;
+  b.onclick = async () => {
+    let link;
+    try { link = await shareLink(k); } catch (e) { console.error(e); toast('Tautan gagal dibuat'); return; }
+    if (link.length > 8000) { toast('Isian terlalu banyak untuk dibagikan lewat tautan'); return; }
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: `${shareTitle(k)} · Cek SBM`, url: link }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    copy(link, 'Tautan disalin. Isian ikut di dalam tautan, jadi penerima melihat angka yang sama.');
+  };
+  rst.before(b);
 }
 
 const AUTHOR = { handle: '@ryanepwijaya', url: 'https://www.threads.com/@ryanepwijaya' };
@@ -1171,13 +1210,17 @@ function updateResults(q) {
   const r = search(q);
   const li = (x, kind) => `<a class="li" href="${x.href}"><div class="grow"><div class="t">${x.html ? x.t : esc(x.t)}</div>${x.d ? `<div class="${x.snip ? 'res-snip' : 'd'}">${x.html || x.snip ? x.d : esc(x.d)}</div>` : ''}${x.v ? `<div class="d"><b class="tnum">${x.v}</b></div>` : ''}${kind ? `<div class="chips" style="margin-top:6px">${kind}</div>` : ''}</div>${ic('chev', 'chev')}</a>`;
   let html = '';
-  if (r.corrected) html += `<p class="muted small" style="margin:12px 2px 0">Menampilkan hasil untuk <b>${esc(r.corrected)}</b>.</p>`;
+  const anySbm = r.best.length || r.menus.length || r.rows.length || r.pens.length;
+  if (r.corrected && anySbm) html += `<p class="muted small" style="margin:12px 2px 0">Menampilkan hasil untuk <b>${esc(r.corrected)}</b>.</p>`;
   if (r.best.length) html += `<div class="res-group"><div class="res-title">Langsung ke</div><div class="card list res-best">${r.best.slice(0, 8).map((x) => li(x, x.kind ? `<span class="chip">${esc(x.kind)}</span>` : '')).join('')}</div></div>`;
   if (r.menus.length) html += `<div class="res-group"><div class="res-title">Jenis satuan biaya</div><div class="card list">${r.menus.map((x) => li(x, sifatChip(x.ref) + refChip(x.ref))).join('')}</div></div>`;
   if (r.rows.length) html += `<div class="res-group"><div class="res-title">Baris tabel <span class="count muted">(${r.rows.length >= 40 ? '40+' : r.rows.length})</span></div><div class="card list">${r.rows.slice(0, 25).map((x) => li(x)).join('')}</div></div>`;
   if (r.pens.length) html += `<div class="res-group"><div class="res-title">Dalam teks aturan</div><div class="card list">${r.pens.map((x) => li({ ...x, snip: true }, `<span class="chip">${esc(x.src)}</span>`)).join('')}</div></div>`;
+  if (!pasalReady()) loadPasal().then(() => { if (($('#q')?.value ?? '') === q) updateResults(q); }).catch(() => {});
+  const ph = pasalReady() ? pasalHits(q, 5) : [];
+  if (ph.length) html += `<div class="res-group"><div class="res-title">Pasal PMK Perjalanan Dinas</div><div class="card list">${ph.map((x) => li({ ...x, snip: true }, `<span class="chip">${esc(x.src)}</span>`)).join('')}</div><a class="small res-more" href="#/pasal?q=${encodeURIComponent(q)}">Lihat semua pasal yang memuat “${esc(q)}” ›</a></div>`;
   if (r.soon.length) html += `<div class="res-group"><div class="res-title">Belum tersedia di versi ini</div><div class="card list">${r.soon.map((b) => `<a class="li soon" href="#/b/${b.id}"><div class="grow"><div class="t">${esc(b.title)}</div><div class="d">${esc(babByKel(b.kel)?.name || '')} · ${lampShort(b)}</div></div><span class="chip soon">Segera</span></a>`).join('')}</div></div>`;
-  if (!html || (!r.best.length && !r.menus.length && !r.rows.length && !r.pens.length && !r.soon.length)) {
+  if (!html || (!r.best.length && !r.menus.length && !r.rows.length && !r.pens.length && !r.soon.length && !ph.length)) {
     html += `<div class="empty">Tidak ada hasil untuk <b>${esc(q)}</b>.<br><span class="small">Coba kata lain, mis. nama provinsi, kota, atau jenis biaya.</span></div>`;
   }
   host.innerHTML = html;
@@ -1512,7 +1555,9 @@ function viewHitung() {
       el.querySelector('[data-d="1"]').disabled = v >= max;
       return v;
     };
+    let fromTgl = false;
     const applyStp = (id, v, keepText) => {
+      if (!fromTgl && (id === 'hari' || id === 'malam') && KP.tgl[0]) { KP.tgl = ['', '']; clearTgl(root, 'kpTgl'); }
       if (id === 'hari') {
         KP.hari = setStp('hari', v, keepText);
         const m = $('[data-stp="malam"]');
@@ -1522,6 +1567,15 @@ function viewHitung() {
       else if (id.startsWith('org:')) { const k = id.slice(4); KP.org[k] = setStp(id, v, keepText); }
       draw();
     };
+    wireTgl(root, 'kpTgl', (tgl, hm) => {
+      KP.tgl = tgl;
+      if (!hm) { draw(); return; }
+      fromTgl = true;
+      applyStp('hari', hm.h);
+      if ($('[data-stp="malam"]')) applyStp('malam', hm.m); else KP.malam = hm.m;
+      fromTgl = false;
+      draw();
+    });
     $('.kp-form').addEventListener('input', (e) => {
       const inp = e.target.closest('.stp-in');
       if (!inp) return;
@@ -1970,6 +2024,8 @@ async function start() {
   buildIndex();
   window.addEventListener('hashchange', route);
   route();
+  // Teks pasal PMK perjalanan dinas dimuat belakangan untuk pencarian umum
+  setTimeout(() => loadPasal().catch(() => {}), 1200);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }

@@ -68,6 +68,22 @@
       document.documentElement.dataset.rail = JSON.parse(localStorage.getItem('sbm27:rail') || 'false') ? '1' : '0';
     } catch (e) { document.documentElement.dataset.theme = 'light'; }
   </script>
+  <script>
+    // Tautan berbagi (#…?bagi=): isian dipindah ke memori dan dihapus dari alamat sebelum skrip statistik membaca URL
+    (function () {
+      function take() {
+        try {
+          var h = location.hash, m = h.match(/[?&]bagi=([^&]*)/);
+          if (!m) return;
+          window.__bagi = m[1];
+          history.replaceState(null, '', location.pathname + location.search + h.replace(/([?&])bagi=[^&]*&?/, '$1').replace(/[?&]$/, ''));
+        } catch (e) { /* abaikan */ }
+      }
+      take();
+      window.addEventListener('popstate', take);
+      window.addEventListener('hashchange', take);
+    })();
+  </script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>

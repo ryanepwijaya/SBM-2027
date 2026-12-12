@@ -1,6 +1,7 @@
 // Perjadin (banyak asal): perkiraan biaya satu kegiatan dengan peserta dari banyak kota asal.
 // Memakai mesin hitung Hitung Perjalanan per kota asal, lalu menjumlahkan. Hanya menampilkan angka SBM × volume.
 // Isian hanya bertahan selama halaman terbuka (lihat store di store.js); tanpa akun, tanpa server.
+import { tglRow, tglTxt, cleanTgl, wireTgl, clearTgl } from './tanggal.js';
 import { S, Y, esc, fmt, store, tip, effPct, pctTxt, effMini, tableKey, pdRef, resetBtn } from './store.js';
 import { W, resolve, suggest, placeLabel } from './rute.js';
 import { ic } from './icons.js';
@@ -18,8 +19,8 @@ const zeroOrg = () => Object.fromEntries(TINGKAT.map((t) => [t.k, 0]));
 // Kota asal baru langsung berisi 1 pelaksana Eselon IV/Golongan III/II/I, sama seperti Hitung Perjalanan
 const newOrg = () => ({ ...zeroOrg(), e4: 1 });
 const sumOrg = (o) => TINGKAT.reduce((a, t) => a + (o[t.k] || 0), 0);
-const DEF = {
-  v: 1, step: 1, ke: '', jenis: 'lk', mode: 'non', hari: 1, malam: 1, malamManual: false, paket: 1, paketManual: false,
+export const DEF = {
+  v: 1, step: 1, ke: '', jenis: 'lk', mode: 'non', hari: 1, malam: 1, malamManual: false, paket: 1, paketManual: false, tgl: ['', ''],
   kelas: Object.fromEntries(TINGKAT.map((t) => [t.k, 'eko'])), kelasA: {}, asal: [], pdfBy: 'kota', single: 'e4', sort: { k: 'prov', d: 1 },
 };
 function load() {
@@ -27,11 +28,13 @@ function load() {
   const d = store.get(KEY, null);
   if (!d || d.v !== 1) return base;
   return {
-    ...base, ...d, kelas: { ...base.kelas, ...(d.kelas || {}) }, kelasA: d.kelasA && typeof d.kelasA === 'object' ? { pn: d.kelasA.pn === 'eko' ? 'eko' : 'bis', e1: d.kelasA.e1 === 'eko' ? 'eko' : 'bis' } : {}, sort: { ...base.sort, ...(d.sort || {}) },
+    ...base, ...d, tgl: cleanTgl(d.tgl), kelas: { ...base.kelas, ...(d.kelas || {}) }, kelasA: d.kelasA && typeof d.kelasA === 'object' ? { pn: d.kelasA.pn === 'eko' ? 'eko' : 'bis', e1: d.kelasA.e1 === 'eko' ? 'eko' : 'bis' } : {}, sort: { ...base.sort, ...(d.sort || {}) },
     asal: (d.asal || []).filter((a) => a && a.id).map((a) => ({ id: a.id, org: { ...zeroOrg(), ...(a.org || {}) }, dh: a.dh | 0 })),
   };
 }
 export const MS = load();
+// Muat ulang dari penyimpanan (dipakai saat membuka tautan berbagi)
+export function reloadMS() { for (const k of Object.keys(MS)) delete MS[k]; Object.assign(MS, load()); }
 let saveT;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => store.set(KEY, MS), 200); }
 function resetMS() { Object.assign(MS, clone(DEF)); store.set(KEY, MS); }
@@ -105,7 +108,7 @@ export function computeAll() {
   };
 }
 const modeTxt = () => (MS.mode === 'fb' ? 'Paket rapat fullboard' : 'Tanpa paket rapat (uang harian penuh dan penginapan)');
-const lamaTxt = () => `${MS.hari} hari, ${MS.malam} malam${MS.mode === 'fb' ? `, ${Math.min(MS.paket, MS.hari)} paket fullboard` : ''}`;
+const lamaTxt = () => `${MS.hari} hari, ${MS.malam} malam${tglTxt(MS.tgl) ? ` (${tglTxt(MS.tgl)})` : ''}${MS.mode === 'fb' ? `, ${Math.min(MS.paket, MS.hari)} paket fullboard` : ''}`;
 const lamaRow = (r) => `${r.h} h / ${r.m} m${r.p ? ` / ${r.p} pkt` : ''}`;
 
 /* ---------------- Tampilan ---------------- */
@@ -136,6 +139,7 @@ function step1(ui) {
     <div class="ms-f"><span class="kp-lbl">Uang harian</span>${seg('jenis', [{ v: 'lk', t: 'Luar kota' }, { v: 'diklat', t: 'Diklat' }], MS.jenis)}</div>
     <div class="callout ms-info">${ic('info')}<div>${fbInfo}</div></div>
     <div class="ms-days">
+      ${tglRow('msTgl', MS.tgl, 'ms-f')}
       <div class="ms-f"><span class="kp-lbl">Hari</span>${stp('hari', MS.hari, 1, 365, 'Jumlah hari')}</div>
       <div class="ms-f"><span class="kp-lbl">Malam ${tip('Bawaan 1 malam untuk 1 hari, lalu jumlah hari dikurangi satu (2 hari 1 malam, 3 hari 2 malam, dan seterusnya). Bisa 0 sampai sama dengan jumlah hari.')}</span>${stp('malam', MS.malam, 0, MS.hari, 'Jumlah malam')}</div>
       ${MS.mode === 'fb' ? `<div class="ms-f"><span class="kp-lbl">Hari paket ${tip('Jumlah paket fullboard per orang (1 paket = 1 hari dan 1 malam). Bawaan sama dengan jumlah malam.')}</span>${stp('paket', MS.paket, 0, MS.hari, 'Jumlah hari paket')}</div>` : ''}
@@ -403,8 +407,14 @@ export function viewMassal(ui) {
     $$('[data-jenis]', body).forEach((b) => b.onclick = () => { MS.jenis = b.dataset.jenis; save(); render(); });
     $$('[data-kelasa]', body).forEach((s) => s.onchange = () => { MS.kelasA[s.dataset.kelasa] = s.value; save(); });
     const el = (id) => $(`[data-stp="${id}"]`, body);
+    wireTgl(body, 'msTgl', (tgl, hm) => {
+      MS.tgl = tgl;
+      if (hm) { MS.hari = hm.h; MS.malam = hm.m; MS.malamManual = true; if (!MS.paketManual) MS.paket = hm.m; else MS.paket = Math.min(MS.paket, hm.h); }
+      save(); render();
+    });
     wireStp(body, (id) => MS[id], (stpEl, v, keep) => {
       const id = stpEl.dataset.stp;
+      if ((id === 'hari' || id === 'malam') && MS.tgl[0]) { MS.tgl = ['', '']; clearTgl(body, 'msTgl'); }
       if (id === 'hari') {
         MS.hari = setStp(stpEl, v, keep);
         el('malam').dataset.max = MS.hari;

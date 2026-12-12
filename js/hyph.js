@@ -7,7 +7,7 @@
 export const PROSE = [
   '.reg p', '.reg li', '.reg > .muted', '.def', '.points li', '.disc-list li', '.callout > div',
   '.kp-foot', '.kp-note', '.qt-note', '.tx-foot', '.pb-foot', '.tx-d', '.pd-it > span',
-  '.uj-mb p', '.uj-mb li', '.rv-items li', '.tip-body', '.eff-note > div', '.foot-disc', '.ms-card > .muted.small',
+  '.uj-mb p', '.uj-mb li', '.rv-items li', '.ps-t', '.tip-body', '.eff-note > div', '.foot-disc', '.ms-card > .muted.small',
   '.kp-sah p', '.uj-k span',
 ].join(',');
 

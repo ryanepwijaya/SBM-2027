@@ -10,9 +10,10 @@ import { ic } from './icons.js';
 import { TINGKAT, plain, adder, finish, resTable, buildPdf, kursTxt, KELAS_IV, TIER_A, kelasNm, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols } from './hitung.js';
 
 let WZ = 1; // halaman alur: 1 isi data, 2 estimasi
+export const pindahWz = { get: () => WZ, set: (n) => { WZ = n === 2 ? 2 : 1; } };
 
 const KEY = 'pindah';
-const DEF = () => ({ lingkup: 'dn', asal: 'jakarta', ke: '', tk: 'e4', kelasP: 'bis', kel: 0, tiket: 'half', transit: 0, hTransit: 0, tahan: 0, prt: false, gol: 'III', stat: 'tidak', moda: 'truk', jawa: '', dekat: '', km: '', per: '', arah: 'out', kln: 'pub' });
+export const DEF = () => ({ lingkup: 'dn', asal: 'jakarta', ke: '', tk: 'e4', kelasP: 'bis', kel: 0, tiket: 'half', transit: 0, hTransit: 0, tahan: 0, prt: false, gol: 'III', stat: 'tidak', moda: 'truk', jawa: '', dekat: '', km: '', per: '', arah: 'out', kln: 'pub' });
 // Lampiran VI: satuan volume pengepakan dan angkutan barang (m³) per status keluarga dan golongan
 const VOL6 = { anak: { IV: 25, III: 20, II: 15, I: 10 }, tanpa: { IV: 15, III: 12, II: 9, I: 6 }, tidak: { IV: 5, III: 4, II: 3, I: 2 } };
 const STAT = [['anak', 'Berkeluarga dengan anak'], ['tanpa', 'Berkeluarga tanpa anak'], ['tidak', 'Tidak berkeluarga']];

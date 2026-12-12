@@ -6,9 +6,11 @@ import { resolve, placeLabel } from './rute.js';
 import { ic } from './icons.js';
 import { TINGKAT, compute, autoMalam, plain, TIER_A, kelasCellIV, sifatChip, byrChip, wizHeadN, wizGo, wizCols, downloadBlob } from './hitung.js';
 import { P, T as Tbl, docx, terbilang } from './docx-mini.js';
+import { tglRow, tglTxt, cleanTgl, wireTgl } from './tanggal.js';
 
 const KEY = 'uji';
 let WZ = 1;
+export const ujiWz = { get: () => WZ, set: (n) => { WZ = n === 3 ? 3 : n === 2 ? 2 : 1; } };
 // Pilihan cepat komponen lain di tagihan perjalanan dinas. Uraian terisi otomatis; hanya "Lainnya" yang uraiannya bisa diubah.
 const XOPT = [
   { k: 'pesawat', l: 'Tiket pesawat', i: 'plane', only: 'noTiket' },
@@ -23,7 +25,7 @@ const XOPT = [
   { k: 'lain', l: 'Lainnya', i: 'circle-ellipsis' },
 ];
 const XK = Object.fromEntries(XOPT.map((o) => [o.k, o]));
-const DEF = () => ({ dari: 'jakarta', ke: '', jenis: 'lk', hari: 2, malam: 1, mm: false, tk: 'e4', kelasA: {}, inap: 'hotel', riil: {}, ok: {}, pct: {}, pctDef: 100, nob: {}, extra: [] });
+export const DEF = () => ({ dari: 'jakarta', ke: '', jenis: 'lk', hari: 2, malam: 1, mm: false, tgl: ['', ''], tk: 'e4', kelasA: {}, inap: 'hotel', riil: {}, ok: {}, pct: {}, pctDef: 100, nob: {}, extra: [] });
 const digits = (s) => String(s ?? '').replace(/\D/g, '');
 const rp = (s) => { const d = digits(s); return d ? Number(d) : null; };
 // Persentase SBM yang dibayar satker (1–100%), dipakai saat komponen dicentang
@@ -37,6 +39,7 @@ function load() {
     for (const k of ['dari', 'ke', 'jenis', 'tk', 'inap']) if (typeof d[k] === 'string') T[k] = d[k];
     for (const k of ['hari', 'malam']) if (Number.isFinite(d[k])) T[k] = Math.max(0, Math.min(365, Math.round(d[k])));
     T.mm = !!d.mm;
+    T.tgl = cleanTgl(d.tgl);
     if (d.kelasA && typeof d.kelasA === 'object') for (const k of TIER_A) if (d.kelasA[k] === 'eko') T.kelasA[k] = 'eko';
     if (d.riil && typeof d.riil === 'object') for (const [k, v] of Object.entries(d.riil)) if (typeof v === 'string') T.riil[String(k).slice(0, 200)] = digits(v).slice(0, 13);
     if (d.ok && typeof d.ok === 'object') for (const [k, v] of Object.entries(d.ok)) if (v === true) T.ok[String(k).slice(0, 200)] = true;
@@ -113,6 +116,7 @@ function formHtml(T, ui, ev) {
       <div class="kp-row"><span class="kp-lbl">Uang harian</span>${seg('jenis', [['lk', 'Luar kota'], ['diklat', 'Diklat']], T.jenis)}</div>
     </div>
     <div class="kp-step"><h2 class="kp-h"><span class="step">2</span>Lama dan pelaksana</h2>
+      ${tglRow('ujTgl', T.tgl)}
       <div class="kp-row"><span class="kp-lbl">Hari</span>${stp('hari', T.hari, 1, 365, 'hari')}</div>
       <div class="kp-row"><span class="kp-lbl">Malam menginap</span>${stp('malam', T.malam, 0, T.hari, 'malam')}</div>
       <label class="kp-fld"><span>Tingkat pelaksana</span><select class="sel" id="ujTk">${TINGKAT.map((x) => `<option value="${x.k}"${x.k === T.tk ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>
@@ -176,7 +180,7 @@ function summaryHtml(T, ev) {
   const anyNob = riilItems.some((x) => T.nob[x.key]);
   const pills = [['ok', 'sesuai SBM', cnt('ok')], ['ok', 'di bawah SBM', cnt('under')], ['bad', 'melebihi batas tertinggi', cnt('over')], ['warn', 'di atas acuan', cnt('dl')], ['mute', 'tidak ditagihkan', cnt('nol')], ['mute', 'tidak tercantum di SBM', cnt('na')]].filter((x) => x[2]);
   return `<div class="card kp-res uj-fin">
-    <div class="kp-res-h"><div><div class="kp-title">Ringkasan dan dokumen</div><div class="muted small">${esc(`${plain(ev.res.O.label)} – ${plain(ev.res.D.label)} · ${T.hari} hari ${T.malam} malam · ${t.n}`)}</div></div>
+    <div class="kp-res-h"><div><div class="kp-title">Ringkasan dan dokumen</div><div class="muted small">${esc(`${plain(ev.res.O.label)} – ${plain(ev.res.D.label)} · ${T.hari} hari ${T.malam} malam${tglTxt(T.tgl) ? ` (${tglTxt(T.tgl)})` : ''} · ${t.n}`)}</div></div>
       <div class="kp-actions"><button type="button" class="btn" data-wz="2">${ic('pencil-line')} Ubah kertas kerja</button></div></div>
     <div class="uj-stats">
       <div><span>Total SBM</span><b>${fmt(ev.totSbm)}</b></div>
@@ -384,6 +388,7 @@ export function viewUji(ui) {
       wizCols($('.kp-form', root));
       ui.attachAC('ujDari', (it) => { T.dari = it.id; save(); render(); });
       ui.attachAC('ujKe', (it) => { T.ke = it.id; save(); render(); });
+      wireTgl(root, 'ujTgl', (tgl, hm) => { T.tgl = tgl; if (hm) { T.hari = hm.h; T.malam = hm.m; T.mm = true; } save(); render(); });
       $$('[data-clear]', root).forEach((b) => b.onclick = () => { const inp = $('#' + b.dataset.clear); inp.value = ''; inp.focus(); inp.dispatchEvent(new Event('input')); });
       refresh();
       if (focusSel) setTimeout(() => $(focusSel, root)?.focus(), 40);
@@ -393,6 +398,7 @@ export function viewUji(ui) {
       v = Math.max(min, Math.min(max, Number.isFinite(v) ? v : min));
       if (id === 'hari') { T.hari = v; T.malam = T.mm ? Math.min(T.malam, v) : Math.min(v, autoMalam(v)); }
       else { T.malam = v; T.mm = true; }
+      T.tgl = ['', ''];
       save(); render();
     };
     root.addEventListener('click', (e) => {
@@ -428,7 +434,7 @@ export function viewUji(ui) {
         save(); refresh(); return;
       }
       if (el.dataset.xl != null) { T.extra[Number(el.dataset.xl)].l = el.value.slice(0, 120); save(); refresh(); return; }
-      if (el.classList.contains('stp-in')) { const v = parseInt(digits(el.value), 10); if (Number.isFinite(v)) { const st = el.closest('.stp'); if (st.dataset.stp === 'hari') { T.hari = Math.max(1, Math.min(365, v)); T.malam = T.mm ? Math.min(T.malam, T.hari) : Math.min(T.hari, autoMalam(T.hari)); } else { T.malam = Math.max(0, Math.min(T.hari, v)); T.mm = true; } save(); } }
+      if (el.classList.contains('stp-in')) { const v = parseInt(digits(el.value), 10); if (Number.isFinite(v)) { const st = el.closest('.stp'); T.tgl = ['', '']; if (st.dataset.stp === 'hari') { T.hari = Math.max(1, Math.min(365, v)); T.malam = T.mm ? Math.min(T.malam, T.hari) : Math.min(T.hari, autoMalam(T.hari)); } else { T.malam = Math.max(0, Math.min(T.hari, v)); T.mm = true; } save(); } }
     });
     const guard = resetGuard(toast);
     $('#ujReset').onclick = () => guard(() => { Object.assign(T, DEF()); WZ = 1; root.dataset.wz = '1'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Isian dikembalikan ke awal'); });

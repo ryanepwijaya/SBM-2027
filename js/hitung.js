@@ -1,6 +1,7 @@
 // Hitung Perjalanan: perkiraan biaya perjalanan dinas (dalam negeri luar kota, dalam kota, luar negeri).
 // Menampilkan angka SBM yang relevan dikali volume. Ketentuan PMK Perjalanan Dinas (PMK 113/PMK.05/2012 s.t.d.d.
 // PMK 119/2023) hanya dipakai bila berupa rumus atas angka SBM yang tertulis di pasal/lampirannya, dengan rujukan pasal.
+import { tglRow, tglTxt } from './tanggal.js';
 import { S, Y, esc, fmt, valueCols, money, effVal, effPct, pctTxt, fold, tip, rapatTiers, effMini, tableKey, pdRef, pdTxt } from './store.js';
 import { W, resolve, computeRoute, rowBy, capName } from './rute.js';
 import { GOL, KELAS_LN, tiketTable, uhTable, cityRow, negRow, negList } from './ln.js';
@@ -76,7 +77,7 @@ const FB_TIER_N = ['Menteri/Wamen', 'Eselon I dan II/JF Utama', 'Eselon III/JF M
 
 // Isian bertahan selama aplikasi terbuka (tidak disimpan ke perangkat)
 export const KP = {
-  lingkup: 'dn', dari: 'jakarta', ke: '', jenis: 'lk', hari: 1, malam: 1, malamManual: false, delapan: true,
+  lingkup: 'dn', dari: 'jakarta', ke: '', jenis: 'lk', hari: 1, malam: 1, malamManual: false, delapan: true, tgl: ['', ''],
   inap: 'hotel', sah: false, sahId: '', sahArah: 'both', layanan: '', kelasA: {}, wz: 1,
   lnAsal: 'jakarta', lnKota: '', lnNeg: '', kurs: 0,
   org: { pn: 0, e1: 0, pnl: 0, e2: 0, e3: 0, e4: 1 },
@@ -359,6 +360,7 @@ export function formHtml(ui) {
       ${tujuan}
     </div>
     <div class="kp-step"><h2 class="kp-h"><span class="step">2</span>Lama perjalanan</h2>
+      ${tglRow('kpTgl', KP.tgl)}
       <div class="kp-row"><span class="kp-lbl">Hari</span>${stepper('hari', KP.hari, 1, 365, 'hari')}</div>
       ${L === 'dn' ? `<div class="kp-row"><span class="kp-lbl">Malam menginap ${tip('Bawaan 1 malam untuk 1 hari, lalu jumlah hari dikurangi satu (2 hari 1 malam, 3 hari 2 malam, dan seterusnya). Bisa diubah dari 0 sampai sama dengan jumlah hari.')}</span>${stepper('malam', KP.malam, 0, KP.hari, 'malam')}</div>` : ''}
     </div>
@@ -383,10 +385,12 @@ export const byrChip = (l) => `<span class="chip byr ${l.byr}" title="${esc(`${B
 const sumsTxt = (sums) => ['IDR', 'USD'].filter((c) => sums[c]).map((c) => (c === 'USD' ? fmtUsd(sums[c]) : fmt(Math.round(sums[c])))).join(' + ') || fmt(0);
 const groupsOf = (lines) => [...new Set(lines.map((l) => l.g))];
 export function summaryTxt(res) {
-  if (res.lingkup === 'dk') return `Dalam kota · ${res.D.label} · ${KP.hari} hari${KP.delapan ? ', lebih dari 8 jam' : ''} · ${res.total} orang`;
-  if (res.lingkup === 'ln') return `${res.O.label} – ${res.city || res.neg}${res.city && res.neg ? ` (${res.neg})` : ''} · ${KP.hari} hari · ${res.total} orang`;
-  return `${res.O.label} – ${res.D.label} · ${KP.hari} hari ${KP.malam} malam · ${res.total} orang`;
+  const tg = tglTxt(KP.tgl) ? ` (${tglTxt(KP.tgl)})` : '';
+  if (res.lingkup === 'dk') return `Dalam kota · ${res.D.label} · ${KP.hari} hari${tg}${KP.delapan ? ', lebih dari 8 jam' : ''} · ${res.total} orang`;
+  if (res.lingkup === 'ln') return `${res.O.label} – ${res.city || res.neg}${res.city && res.neg ? ` (${res.neg})` : ''} · ${KP.hari} hari${tg} · ${res.total} orang`;
+  return `${res.O.label} – ${res.D.label} · ${KP.hari} hari ${KP.malam} malam${tg} · ${res.total} orang`;
 }
+const tglPdf = () => (tglTxt(KP.tgl) ? ` (${tglTxt(KP.tgl)})` : '');
 export const fmtUsd = (n) => fmt(Math.round(n * 100) / 100, 'USD');
 // Baris total: per mata uang, lalu total Rupiah bila ada kurs
 export function totalRows(res) {
@@ -658,13 +662,13 @@ export async function buildPdf(res) {
   const ppl = ['Pelaksana', res.people.map((p) => `${p.n}${L === 'ln' ? ` [Gol. ${GOL[p.k]}]` : ''} (${p.c})`).join('; ')];
   const info = C ? C.info : L === 'dk' ? [
     ['Lingkup', 'Dalam kota'], ['Tempat', `${plain(res.D.label)} (${S.prov[res.D.prov].nama})`],
-    ['Lama', `${KP.hari} hari${KP.delapan ? ', lebih dari 8 jam' : ', tidak lebih dari 8 jam'}`], ppl,
+    ['Lama', `${KP.hari} hari${KP.delapan ? ', lebih dari 8 jam' : ', tidak lebih dari 8 jam'}${tglPdf()}`], ppl,
   ] : L === 'ln' ? [
     ['Lingkup', 'Luar negeri'], ['Asal', plain(res.O.label)], ['Tujuan', `${res.city || '-'}${res.neg ? ` (uang harian: ${res.neg})` : ''}`],
-    ['Lama', `${KP.hari} hari`], ...(res.kurs ? [['Kurs', `Rp${kursTxt(res.kurs)} per US$`]] : []), ppl,
+    ['Lama', `${KP.hari} hari${tglPdf()}`], ...(res.kurs ? [['Kurs', `Rp${kursTxt(res.kurs)} per US$`]] : []), ppl,
   ] : [
     ['Asal', plain(res.O.label)], ['Tujuan', `${plain(res.D.label)} (${S.prov[res.D.prov].nama})`],
-    ['Lama', `${KP.hari} hari, ${KP.malam} malam`], ['Uang harian', KP.jenis === 'diklat' ? 'Diklat' : 'Luar kota'], ppl,
+    ['Lama', `${KP.hari} hari, ${KP.malam} malam${tglPdf()}`], ['Uang harian', KP.jenis === 'diklat' ? 'Diklat' : 'Luar kota'], ppl,
     ...(res.non ? [['Penginapan', 'Tidak menginap di hotel (30% tarif hotel)']] : []),
     ...(res.sah ? [['Tempat Sah', `${plain(res.sah.SA.label)} (${sahTxt(res).arah} Tempat Sah)`]] : []),
   ];

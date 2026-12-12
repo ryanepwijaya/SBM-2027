@@ -8,10 +8,11 @@ import { ic } from './icons.js';
 import { TINGKAT, plain, adder, finish, peopleOf, resTable, buildPdf, autoMalam, KELAS_IV, kelasOf, kelasCellIV, peopleTable, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols } from './hitung.js';
 
 let WZ = 1; // halaman alur: 1 isi data, 2 estimasi
+export const tujuanWz = { get: () => WZ, set: (n) => { WZ = n === 2 ? 2 : 1; } };
 
 export const MAX_TUJUAN = 3;
 const KEY = 'tujuan';
-const DEF = () => ({
+export const DEF = () => ({
   asal: 'jakarta', dest: [{ id: '', h: 1, m: 1, mm: false }], tiket: 'half', jenis: 'lk', inap: 'hotel',
   org: { pn: 0, e1: 0, pnl: 0, e2: 0, e3: 0, e4: 1 }, kelasA: {},
 });
