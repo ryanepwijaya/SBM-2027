@@ -5,11 +5,11 @@ import { ic } from './icons.js';
 import { loadWilayah, suggest, resolve, routeHtml, placeLabel, routeHints, W } from './rute.js';
 import { KP, compute, formHtml, resultHtml, buildPdf, resetKP, autoMalam, summaryTxt, wizHead, wizBar, wizUpdate, wizGo, wizCols } from './hitung.js';
 import { viewMassal } from './massal.js';
-import { lnSuggest, negOfCity, cityOfNeg } from './ln.js';
 import { viewInvoice, viewPajak, viewHonor } from './pbj.js';
 import { viewPerubahan, viewUnduh } from './perubahan.js';
 import { viewLembur, viewPemeliharaan, viewPaket } from './alat2.js';
 import { viewTujuan } from './tujuan.js';
+import { viewLuarNegeri } from './luarnegeri.js';
 import { RILIS, APP_VER, APP_DATE, KIND, tgl, tglRentang } from './versi.js';
 import { wireTgl, clearTgl } from './tanggal.js';
 import { shareKeyOf, shareLink, openShared, shareTitle } from './bagi.js';
@@ -50,6 +50,7 @@ const TOOLS = [
       { k: 'uji', h: '#/uji', t: 'Uji Perjalanan', i: 'clipboard-check', d: 'Kertas kerja: sandingkan angka riil tagihan perjalanan dinas dengan SBM; selisih dan status langsung tampil; unduh draf kuitansi dan rincian (Word)' },
       { k: 'massal', h: '#/massal', t: 'Perjadin (banyak asal)', i: 'users', d: 'Satu kegiatan di satu kota, peserta dari banyak kota asal; unduh PDF dan Excel' },
       { k: 'tujuan', h: '#/tujuan', t: 'Perjadin (banyak tujuan)', i: 'map-pin', d: 'Satu surat tugas, rute berantai sampai 3 kota tujuan; unduh PDF' },
+      { k: 'luarnegeri', h: '#/luarnegeri', t: 'Perjadin Luar Negeri', i: 'plane-takeoff', d: 'Perjalanan dinas jabatan ke 1 sampai 3 negara: golongan A–D, kelas pesawat, uang harian kegiatan dan waktu perjalanan; unduh PDF' },
       { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
       { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', d: 'Cari ketentuan di PMK 113/2012 sebagaimana diubah PMK 119/2023: bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
     ],
@@ -660,6 +661,7 @@ function route() {
         break;
       case 'rute': setNav('alat'); side = [null, 'tool:rute', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'SBM Perjalanan' }); ({ html, after } = viewRute(params)); break;
       case 'massal': setNav('alat'); side = [null, 'tool:massal', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin (banyak asal)' }); ({ html, after } = viewMassal({ $, $$, toast, effNotice, placeField, attachAC })); break;
+      case 'luarnegeri': setNav('alat'); side = [null, 'tool:luarnegeri', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin Luar Negeri' }); ({ html, after } = viewLuarNegeri({ $, $$, toast, effNotice, attachAC })); break;
       case 'tujuan': case 'pindah': case 'uji': { setNav('alat'); const rt = TOOLS.find((x) => x.k === 'rute'); const t = rt.sub.find((x) => x.k === key); side = [null, 'tool:' + key, 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: t.t }); ({ html, after } = (key === 'tujuan' ? viewTujuan : key === 'uji' ? viewUji : viewPindah)({ $, $$, toast, effNotice, placeField, attachAC })); break; }
       case 'pasal': setNav('alat'); side = [null, 'tool:pasal', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Cari Pasal Perjalanan Dinas' }); ({ html, after } = viewPasal({ $, $$ }, params)); break;
       case 'hitung': setNav('alat'); side = [null, 'tool:hitung', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Hitung Perjalanan' }); ({ html, after } = viewHitung()); break;
@@ -1504,15 +1506,15 @@ function viewProv(pid, params = {}) {
 /* ---------------- Favorit ---------------- */
 /* ---------------- Hitung Perjalanan ---------------- */
 function viewHitung() {
-  if (!KP.kurs) KP.kurs = Number(store.get('kurs', 0)) || 0;
-  const html = `<div class="page-head"><h1 class="title">Hitung Perjalanan</h1><p class="subtitle">Isi tujuan surat tugas, lama perjalanan, dan pelaksananya: dalam negeri luar kota, dalam kota, atau luar negeri. Perkiraan biaya muncul dari satuan biaya SBM TA ${Y.y}, lengkap dengan rujukan tabelnya. Persentase dibayar yang diatur di tiap tabel ikut dipakai.</p>${resetBtn('kpReset')}</div>
+  if (KP.lingkup !== 'dn' && KP.lingkup !== 'dk') KP.lingkup = 'dn';
+  const html = `<div class="page-head"><h1 class="title">Hitung Perjalanan</h1><p class="subtitle">Isi tujuan surat tugas, lama perjalanan, dan pelaksananya: luar kota atau dalam kota. Perjalanan dinas luar negeri ada di menu Perjadin Luar Negeri. Perkiraan biaya muncul dari satuan biaya SBM TA ${Y.y}, lengkap dengan rujukan tabelnya. Persentase dibayar yang diatur di tiap tabel ikut dipakai.</p>${resetBtn('kpReset')}</div>
   <div class="kp wz" id="kpRoot" data-wz="${KP.wz}">${wizHead(KP.wz, 'Tujuan, lama, pelaksana', 'Rincian dan PDF')}${formHtml({ routeForm, placeField, placeLabel })}${wizBar()}<div id="kpHost"></div></div>`;
   const after = () => {
     const root = $('#kpRoot');
     wizCols($('.kp-form', root));
     const missingOf = (res) => {
       const m = [], L = KP.lingkup;
-      if (L === 'ln') { if (!KP.lnKota && !KP.lnNeg) m.push('kota atau negara tujuan'); } else if (!KP.ke) m.push(L === 'dk' ? 'kabupaten/kota' : 'kota tujuan');
+      if (!KP.ke) m.push(L === 'dk' ? 'kabupaten/kota' : 'kota tujuan');
       if (!Object.values(KP.org).some((v) => v > 0)) m.push('jumlah pelaksana');
       if (L === 'dn' && KP.sah && !KP.sahId) m.push('kota Tempat Sah');
       if (res.dalamKota) m.push('kota tujuan di luar kabupaten/kota asal');
@@ -1557,23 +1559,6 @@ function viewHitung() {
       $$('[data-delapan]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
       draw();
     });
-    if ($('#lnQ')) {
-      attachAC('lnQ', (it) => {
-        if (it.kind === 'kota') { KP.lnKota = it.n; KP.lnNeg = negOfCity(it.n) || KP.lnNeg; }
-        else { KP.lnNeg = it.n; KP.lnKota = cityOfNeg(it.n) || ''; }
-        $('#lnNeg').value = KP.lnNeg;
-        draw();
-      }, lnSuggest);
-      $('#lnAsal').onchange = (e) => { KP.lnAsal = e.target.value; draw(); };
-      $('#lnNeg').onchange = (e) => { KP.lnNeg = e.target.value; draw(); };
-      const kurs = $('#lnKurs');
-      kurs.addEventListener('input', () => {
-        const v = Number(kurs.value.replace(/[^\d,]/g, '').replace(',', '.'));
-        KP.kurs = v > 0 ? v : 0; store.set('kurs', KP.kurs); draw();
-      });
-      kurs.addEventListener('blur', () => { kurs.value = KP.kurs ? KP.kurs.toLocaleString('id-ID', { maximumFractionDigits: 2 }) : ''; });
-      $$('[data-kelasln]').forEach((sel) => sel.onchange = () => { KP.kelasLn[sel.dataset.kelasln] = sel.value; draw(); });
-    }
     $$('[data-clear]').forEach((b) => b.onclick = () => { const i = $('#' + b.dataset.clear); i.value = ''; i.focus(); i.dispatchEvent(new Event('input')); });
     $$('[data-jenis]').forEach((b) => b.onclick = () => {
       KP.jenis = b.dataset.jenis;
@@ -1650,7 +1635,7 @@ function viewHitung() {
     const lay = $('#kpLay');
     if (lay) lay.addEventListener('input', () => { const d = lay.value.replace(/\D/g, ''); KP.layanan = d; lay.value = d ? Number(d).toLocaleString('id-ID') : ''; draw(); });
     draw();
-    const firstEmpty = KP.lingkup === 'ln' ? (!KP.lnKota && !KP.lnNeg && $('#lnQ')) : (!KP.ke && $('#rKe'));
+    const firstEmpty = !KP.ke && $('#rKe');
     if (firstEmpty) setTimeout(() => firstEmpty.focus(), 50);
   };
   return { html, after };
@@ -1867,7 +1852,7 @@ function viewMore(sub) {
       ['barang50', 'Dinas pindah: pengepakan dan angkutan barang darat 50% bila jarak kurang dari 100 km di Pulau Jawa/Madura atau kurang dari 50 km di luar Pulau Jawa/Madura.'],
       ['lamp6', 'Dinas pindah: volume barang per golongan dan status keluarga (25 m³ untuk golongan IV berkeluarga dengan anak, dan seterusnya).'],
     ];
-    return { html: `<div class="page-head">${backRef}<h1 class="title">Dasar Hukum &amp; PDF</h1><p class="subtitle">Regulasi yang dipakai aplikasi ini beserta salinan PDF-nya: Standar Biaya Masukan tahun anggaran yang dipilih dan PMK Perjalanan Dinas Dalam Negeri.</p></div>
+    return { html: `<div class="page-head">${backRef}<h1 class="title">Dasar Hukum &amp; PDF</h1><p class="subtitle">Regulasi yang dipakai aplikasi ini beserta salinan PDF-nya: Standar Biaya Masukan tahun anggaran yang dipilih serta PMK Perjalanan Dinas Dalam Negeri dan Luar Negeri.</p></div>
     <h2 class="group-title sec-h" id="sbm">${ic('file-text')} Standar Biaya Masukan · TA ${Y.y}</h2>
     <div class="grid">${sbm}</div>
     <h2 class="group-title sec-h" id="pd">${ic('plane')} Perjalanan Dinas Dalam Negeri · semua tahun anggaran</h2>
@@ -1886,6 +1871,31 @@ function viewMore(sub) {
       </tbody></table><div class="actions"><a class="btn" href="${PMKPD.p119.doc}" target="_blank" rel="noopener">${ic('download')} PDF PMK 119/2023</a></div></div>
       ${fold('Ketentuan yang dipakai di Alat Bantu', `<div class="reg"><p class="muted small">Hanya ketentuan yang berupa rumus atas angka SBM. Ketentuan prosedur (surat tugas, SPD, pertanggungjawaban, geotagging) tidak diterapkan; rujuk dokumennya langsung.</p></div><div class="pd-list">${used.map(([k, d]) => `<div class="pd-it">${pdRef(k)}<span>${esc(d)}</span></div>`).join('')}</div>`, { meta: `${used.length} ketentuan` })}
       <div class="callout">${ic('info')}<div>Salinan PDF PMK Perjalanan Dinas diambil dari JDIH Kementerian Keuangan. Ketentuan ini berlaku berdampingan dengan SBM tahun berjalan. Aplikasi ini alat bantu baca; untuk keputusan pembayaran dan pertanggungjawaban, rujuk dokumen aslinya.</div></div>
+    </div>
+    <h2 class="group-title sec-h" id="pdln">${ic('plane-takeoff')} Perjalanan Dinas Luar Negeri · semua tahun anggaran</h2>
+    <div class="grid">
+      ${[
+        ['l164', 'Tata Cara Pelaksanaan Perjalanan Dinas Luar Negeri', 'Ditetapkan 24 Agustus 2015; diundangkan 25 Agustus 2015 (Berita Negara 2015 Nomor 1272)', 'Batang tubuh 40 pasal dan Lampiran I–IX (surat tugas, SPD, rincian biaya, komponen biaya, golongan dan moda transportasi, asuransi, pembatalan, daftar pengeluaran riil). 42 halaman.'],
+        ['l227', 'Perubahan atas PMK Nomor 164/PMK.05/2015', 'Ditetapkan dan diundangkan 30 Desember 2016 (Berita Negara 2016 Nomor 2146)', 'Antara lain SPD bagi Pihak Lain, uang harian 100% bila perlu menginap saat transit atau setibanya (Pasal 13 ayat (5a)), pembayaran dinas pindah 31 hari sebelumnya, uang muka, dan biaya pembatalan. 25 halaman.'],
+        ['l181', 'Perubahan Kedua atas PMK Nomor 164/PMK.05/2015', 'Ditetapkan dan diundangkan 5 Desember 2019 (Berita Negara 2019 Nomor 1547)', 'Pembatalan perjalanan dinas, pertanggungjawaban, Lampiran A (komponen biaya per jenis perjalanan) dan Lampiran B (golongan Pelaksana SPD dan klasifikasi moda transportasi). 23 halaman.'],
+      ].map(([k, t, d, isi]) => `<div class="card card-pad"><table class="plain"><tbody>
+        <tr><th colspan="2">${esc(PMKPD[k].n)}</th></tr>
+        <tr><td>Tentang</td><td>${esc(t)}</td></tr>
+        <tr><td>Ditetapkan</td><td>${esc(d)}</td></tr>
+        <tr><td>Isi</td><td>${esc(isi)}</td></tr>
+      </tbody></table><div class="actions"><a class="btn" href="${PMKPD[k].doc}" target="_blank" rel="noopener">${ic('download')} PDF ${esc(PMKPD[k].s)}</a></div></div>`).join('')}
+      ${fold('Ketentuan yang dipakai di Perjadin Luar Negeri dan Dinas Pindah', `<div class="pd-list">${[
+        ['lnGol', 'Golongan Pelaksana SPD A–D dan batas tertinggi kelas pesawat (First/Eksekutif, Business, Published/Ekonomi).'],
+        ['lnKomp', 'Sembilan jenis perjalanan dinas jabatan dan jumlah hari uang harian yang dibayarkan.'],
+        ['lnKet', 'Persentase khusus: sakit 30%, suami/istri 80%, pegawai setempat 80% tarif terendah, akomodasi disediakan 30%.'],
+        ['lnJam', 'Waktu perjalanan: 1–24 jam = 1 hari, 25–48 jam = 2 hari, 49–72 jam = 3 hari.'],
+        ['lnUh40', 'Uang harian waktu perjalanan paling tinggi 40%.'],
+        ['lnUh100', 'Uang harian 100% bila perlu menginap saat transit atau setibanya di tujuan.'],
+        ['lnRomb', 'Golongan uang harian rombongan dapat dinaikkan supaya menginap di satu tempat.'],
+        ['lnPihak', 'Istri/suami disamakan dengan suami/istrinya; penyetaraan PPPK dan Pihak Lain oleh KPA.'],
+        ['lnPindah', 'Dinas pindah: tiket pegawai dan keluarga sesuai golongan, pengikut kelas terendah, uang harian 3 hari, semua lumpsum.'],
+        ['lnPengikut', 'Dinas pindah: jumlah nurse/pengasuh anak dan pengikut menurut jabatan di perwakilan.'],
+      ].map(([k, d]) => `<div class="pd-it">${pdRef(k)}<span>${esc(d)}</span></div>`).join('')}</div>`, { meta: '10 ketentuan' })}
     </div>` };
   }
   if (sub === 'aplikasi') {

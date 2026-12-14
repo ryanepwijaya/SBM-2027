@@ -8,6 +8,7 @@ import { resolve } from './rute.js';
 import { DEF as UJI_DEF, ujiWz } from './uji.js';
 import { DEF as TJ_DEF, tujuanWz } from './tujuan.js';
 import { DEF as PD_DEF, pindahWz } from './pindah.js';
+import { DEF as LN_DEF, lnjWz, fixLN } from './luarnegeri.js';
 import { DEF as MS_DEF, MS, reloadMS } from './massal.js';
 
 const BAD_KEY = /[<>"'`&\\]/;
@@ -64,6 +65,7 @@ const FIX = {
   tujuan: (v) => { fixPlace(v, 'asal', 'jakarta'); v.dest = v.dest.filter((d) => !d.id || okPlace(d.id)); if (!v.dest.length) v.dest = TJ_DEF().dest; },
   pindah: (v) => { fixPlace(v, 'asal', 'jakarta'); fixPlace(v, 'ke', ''); },
   massal: (v) => { fixPlace(v, 'ke', ''); v.asal = v.asal.filter((a) => a && okPlace(a.id)); },
+  luarnegeri: (v) => { fixLN(v); },
 };
 // Alat yang bisa dibagikan: alamat, judul, ambil/pasang isian
 const TOOLS = {
@@ -73,7 +75,7 @@ const TOOLS = {
     set: (s) => {
       const keep = { kurs: KP.kurs };
       const v = shape(KP_DEFAULT, s);
-      if (!['dn', 'dk', 'ln'].includes(v.lingkup)) v.lingkup = 'dn';
+      if (!['dn', 'dk'].includes(v.lingkup)) v.lingkup = 'dn';
       if (!['lk', 'diklat'].includes(v.jenis)) v.jenis = 'lk';
       v.hari = Math.max(1, Math.min(365, Math.round(v.hari) || 1)); v.malam = Math.max(0, Math.min(v.hari, Math.round(v.malam) || 0));
       for (const k of Object.keys(v.org)) v.org[k] = Math.max(0, Math.min(999, Math.round(v.org[k]) || 0));
@@ -90,6 +92,7 @@ const TOOLS = {
   },
   tujuan: { t: 'Perjadin (banyak tujuan)', h: '#/tujuan', key: 'tujuan', def: TJ_DEF, wz: tujuanWz },
   pindah: { t: 'Dinas Pindah', h: '#/pindah', key: 'pindah', def: PD_DEF, wz: pindahWz },
+  luarnegeri: { t: 'Perjadin Luar Negeri', h: '#/luarnegeri', key: 'luarnegeri', def: LN_DEF, wz: lnjWz },
   'alat/invoice': { t: 'Hitung Invoice', h: '#/alat/invoice', key: 'invoice', def: () => ({ rows: [{ v: '', h: '', f: '1' }], lock: false, order: ['v'] }) },
   'alat/pajak': { t: 'Kalkulator Pajak', h: '#/alat/pajak', key: 'pajak', def: () => ({ n: 0, dari: null, incl: false, pot: {} }) },
   'alat/honor': { t: 'Hitung Honorarium', h: '#/alat/honor', key: 'honor', def: () => ({ rows: [{ st: 'np', o: '1', v: '', t: '' }], netto: false, lock: false, lockV: '1' }) },

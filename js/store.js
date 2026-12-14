@@ -238,6 +238,9 @@ export function tip(html, label = 'Keterangan') {
 export const PMKPD = {
   p113: { s: 'PMK 113/2012', n: 'PMK Nomor 113/PMK.05/2012', doc: 'docs/pmk-113-2012.pdf' },
   p119: { s: 'PMK 119/2023', n: 'PMK Nomor 119 Tahun 2023', doc: 'docs/pmk-119-2023.pdf' },
+  l164: { s: 'PMK 164/2015', n: 'PMK Nomor 164/PMK.05/2015', doc: 'docs/pmk-164-2015.pdf' },
+  l227: { s: 'PMK 227/2016', n: 'PMK Nomor 227/PMK.05/2016', doc: 'docs/pmk-227-2016.pdf' },
+  l181: { s: 'PMK 181/2019', n: 'PMK Nomor 181/PMK.05/2019', doc: 'docs/pmk-181-2019.pdf' },
 };
 // [dokumen, pasal, halaman PDF]
 export const REF_PD = {
@@ -255,6 +258,28 @@ export const REF_PD = {
   lamp6: ['p113', 'Lampiran VI', 36],
   sah: ['p119', 'Pasal 8 ayat (3b)', 5],
   layanan: ['p119', 'Pasal 8 ayat (3) huruf c dan ayat (3a)', 5],
+  // Perjalanan dinas luar negeri: PMK 164/PMK.05/2015 s.t.d.t.d. PMK 181/PMK.05/2019
+  lnTujuan: ['l164', 'Pasal 5 ayat (2)', 6],
+  lnJam: ['l164', 'Pasal 8 ayat (4)', 9],
+  lnPpk: ['l227', 'Pasal 12 ayat (3)', 3],
+  lnTrans: ['l227', 'Pasal 13 ayat (3)', 3],
+  lnUh40: ['l227', 'Pasal 13 ayat (5)', 4],
+  lnUh100: ['l227', 'Pasal 13 ayat (5a)', 4],
+  lnRep: ['l227', 'Pasal 13 ayat (7)', 4],
+  lnAsur: ['l227', 'Pasal 13 ayat (8) s.d. (11)', 4],
+  lnRiil: ['l164', 'Pasal 14', 13],
+  lnPihak: ['l164', 'Pasal 15 ayat (2) dan (3)', 13],
+  lnRomb: ['l164', 'Pasal 15 ayat (4) dan (5)', 13],
+  lnTambah: ['l164', 'Pasal 17 ayat (4) s.d. (7)', 14],
+  lnRawat: ['l164', 'Pasal 18', 15],
+  lnKel: ['l164', 'Pasal 21 ayat (4)', 17],
+  lnPengikut: ['l164', 'Pasal 21 ayat (5) s.d. (7)', 17],
+  lnPindah: ['l164', 'Pasal 22', 18],
+  lnBayar: ['l227', 'Pasal 25', 6],
+  lnAsurKls: ['l164', 'Lampiran VI', 37],
+  lnKomp: ['l181', 'Lampiran A', 12],
+  lnKet: ['l181', 'Lampiran A, keterangan', 13],
+  lnGol: ['l181', 'Lampiran B', 14],
 };
 export const pdTxt = (k) => { const [d, l] = REF_PD[k]; return `${l} ${PMKPD[d].s}`; };
 export const pdRef = (k) => { const [d, l, p] = REF_PD[k]; return `<a class="chip ref pmk" href="${PMKPD[d].doc}#page=${p}" target="_blank" rel="noopener" title="${esc(`${l} ${PMKPD[d].n}`)} (buka PDF)">${esc(`${l} ${PMKPD[d].s}`)}</a>`; };

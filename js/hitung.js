@@ -1,10 +1,9 @@
-// Hitung Perjalanan: perkiraan biaya perjalanan dinas (dalam negeri luar kota, dalam kota, luar negeri).
+// Hitung Perjalanan: perkiraan biaya perjalanan dinas dalam negeri (luar kota, dalam kota). Luar negeri: js/luarnegeri.js.
 // Menampilkan angka SBM yang relevan dikali volume. Ketentuan PMK Perjalanan Dinas (PMK 113/PMK.05/2012 s.t.d.d.
 // PMK 119/2023) hanya dipakai bila berupa rumus atas angka SBM yang tertulis di pasal/lampirannya, dengan rujukan pasal.
 import { tglRow, tglTxt } from './tanggal.js';
 import { S, Y, esc, fmt, valueCols, money, effVal, effPct, pctTxt, fold, tip, rapatTiers, effMini, tableKey, pdRef, pdTxt } from './store.js';
 import { W, resolve, computeRoute, rowBy, capName } from './rute.js';
-import { GOL, KELAS_LN, tiketTable, uhTable, cityRow, negRow, negList } from './ln.js';
 import { ic } from './icons.js';
 
 // Tingkat pelaksana mengikuti kolom tabel penginapan; rep = baris tabel uang representasi
@@ -79,9 +78,8 @@ const FB_TIER_N = ['Menteri/Wamen', 'Eselon I dan II/JF Utama', 'Eselon III/JF M
 export const KP = {
   lingkup: 'dn', dari: 'jakarta', ke: '', jenis: 'lk', hari: 1, malam: 1, malamManual: false, delapan: true, tgl: ['', ''],
   inap: 'hotel', sah: false, sahId: '', sahArah: 'both', layanan: '', kelasA: {}, wz: 1,
-  lnAsal: 'jakarta', lnKota: '', lnNeg: '', kurs: 0,
+  kurs: 0,
   org: { pn: 0, e1: 0, pnl: 0, e2: 0, e3: 0, e4: 1 },
-  kelasLn: { pn: 'eko', e1: 'eko', pnl: 'eko', e2: 'eko', e3: 'eko', e4: 'eko' },
 };
 
 export const refOf = (bid, ti, code) => {
@@ -108,8 +106,8 @@ export function finish(o, lines, people, kurs = 0) {
   const perPerson = people.map((p) => {
     const sums = {};
     for (const l of lines) {
-      if (l.unit == null || l.manual) continue;
-      const q = l.perAll ? l.perAll : l.per === p.k ? (l.perQty || 1) : 0;
+      if (l.unit == null || (l.manual && !l.perAll && !l.per)) continue;
+      const q = l.perAll ? (l.only && !l.only.includes(p.k) ? 0 : l.perAll) : l.per === p.k ? (l.perQty || 1) : 0;
       if (q) sums[l.cur] = (sums[l.cur] || 0) + l.unit * q;
     }
     return { ...p, sum: sums.IDR || 0, sums };
@@ -123,7 +121,6 @@ export function finish(o, lines, people, kurs = 0) {
 // Hitung semua baris biaya sesuai lingkup perjalanan
 export function compute(state = KP) {
   if (state.lingkup === 'dk') return computeDK(state);
-  if (state.lingkup === 'ln') return computeLN(state);
   return computeDN(state);
 }
 
@@ -264,45 +261,6 @@ function computeDK(state) {
 
 // Luar negeri: dari ibu kota provinsi ke Jakarta (tiket/transport dalam negeri), tiket PP Jakarta–kota tujuan, uang harian per negara
 export const lnCapitals = () => S.provList.map((p) => ({ id: p.id === 'dki' ? 'jakarta' : W.data.capital[p.id] || 'p-' + p.id, n: p.id === 'dki' ? 'Jakarta' : capName(p.id), prov: p.nama }));
-function computeLN(state) {
-  const O = resolve(state.lnAsal || 'jakarta');
-  if (!O || (!state.lnKota && !state.lnNeg)) return { ready: false };
-  const people = peopleOf(state);
-  const total = people.reduce((a, t) => a + t.c, 0);
-  const lines = [];
-  const add = adder(lines);
-  const h = state.hari;
-  const alt = [];
-  const G1 = 'Transportasi ke/dari Jakarta';
-  if (O.dki) {
-    const tT = S.butir['L2-5'].tables[0];
-    const row = tT.rows.find((x) => x.p === 'dki');
-    add({ g: G1, cat: 'taksi', bid: 'L2-5', ti: 0, code: row?.c, label: 'Taksi di kota asal · DKI Jakarta', n: row ? row.n[3] : null, qty: 2 * total, vol: `2 kali × ${total} orang`, perAll: 2, missing: !row });
-  } else {
-    const dnKelas = Object.fromEntries(TINGKAT.map((t) => [t.k, state.kelasLn[t.k] === 'eko' ? 'eko' : 'bis']));
-    const dn = computeDN({ dari: O.id, ke: 'jakarta', jenis: 'lk', hari: 1, malam: 0, org: state.org, kelas: dnKelas });
-    for (const l of dn.lines || []) if (l.g === 'Transportasi' && l.sec !== 'Kedatangan') lines.push({ ...l, g: G1, byr: null });
-    alt.push(...(dn.alt || []));
-  }
-  const tL = tiketTable();
-  const kcol = Object.fromEntries(KELAS_LN.map(([k, n]) => [k, tL.cols.findIndex((c) => c.toLowerCase().includes(n.toLowerCase()))]));
-  const cr = state.lnKota ? cityRow(state.lnKota) : null;
-  for (const p of people) {
-    const kel = state.kelasLn[p.k] || 'eko';
-    const nm = KELAS_LN.find((x) => x[0] === kel)[1];
-    const n = cr ? cr.n[kcol[kel]] : null;
-    add({ g: 'Tiket luar negeri', cat: 'tiketln', bid: 'L2-7', ti: 0, code: cr?.c, label: state.lnKota ? `Tiket pesawat Jakarta – ${state.lnKota} PP · ${nm}` : `Tiket pesawat ke ${state.lnNeg} · ${nm}`, sub: p.n, n, qty: p.c, vol: `${p.c} orang`, per: p.k, missing: n == null });
-  }
-  const tU = uhTable();
-  const nr = state.lnNeg ? negRow(state.lnNeg) : null;
-  for (const p of people) {
-    const g = GOL[p.k];
-    const col = tU.cols.findIndex((c) => c.replace(/\s/g, '') === 'Gol.' + g);
-    add({ g: 'Selama di luar negeri', cat: 'uhln', bid: 'L1-26', ti: 0, code: nr?.c, label: `Uang harian · ${state.lnNeg || 'negara belum dipilih'}`, sub: `${p.n} · Gol. ${g}`, n: nr ? nr.n[col] : null, qty: h * p.c, vol: `${h} hari × ${p.c} orang`, per: p.k, perQty: h, missing: !nr });
-  }
-  return finish({ lingkup: 'ln', O, D: null, alt, hasTiket: true, city: state.lnKota, neg: state.lnNeg }, lines, people, state.kurs);
-}
-
 const stepper = (id, val, min, max, label) => `<div class="stp" data-stp="${id}" data-min="${min}" data-max="${max}"><button type="button" data-d="-1" aria-label="Kurangi ${esc(label)}"${val <= min ? ' disabled' : ''}>−</button><input class="stp-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${val}" aria-label="Jumlah ${esc(label)}"><button type="button" data-d="1" aria-label="Tambah ${esc(label)}"${val >= max ? ' disabled' : ''}>+</button></div>`;
 // Malam bawaan mengikuti hari: 1 hari 1 malam, selebihnya hari dikurangi satu
 export const autoMalam = (h) => Math.max(1, h - 1);
@@ -323,20 +281,9 @@ export function formHtml(ui) {
   } else if (L === 'dk') {
     tujuan = `<div class="route-form">${ui.placeField('rKe', 'Kabupaten/kota', KP.ke ? ui.placeLabel(KP.ke) : '', 'Ketik kabupaten/kota, mis. Kota Surabaya, Kab. Bogor…')}</div>
       <div class="kp-row"><span class="kp-lbl">Lebih dari 8 jam ${tip('Uang harian dan uang representasi dalam kota hanya tersedia untuk perjalanan dinas dalam kota lebih dari 8 jam. Bila Tidak, yang dihitung hanya transpor kegiatan.')}</span>${seg('delapan', [{ v: '1', t: 'Ya' }, { v: '0', t: 'Tidak' }], KP.delapan ? '1' : '0')}</div>`;
-  } else {
-    const negs = negList();
-    tujuan = `<label class="kp-fld"><span>Dari (ibu kota provinsi)</span><select class="sel" id="lnAsal">${lnCapitals().map((c) => `<option value="${esc(c.id)}"${c.id === KP.lnAsal ? ' selected' : ''}>${esc(c.n)} · ${esc(c.prov)}</option>`).join('')}</select></label>
-      <div class="route-form">${ui.placeField('lnQ', 'Ke (kota atau negara)', KP.lnKota || KP.lnNeg || '', 'Ketik kota atau negara, mis. Tokyo, Belanda…')}</div>
-      <label class="kp-fld"><span>Negara untuk uang harian ${tip('Terisi otomatis dari kota tujuan. Tabel tiket tidak mencantumkan negara, jadi periksa dan ganti bila perlu.')}</span><select class="sel" id="lnNeg"><option value="">Pilih negara…</option>${negs.map((n) => `<option${n === KP.lnNeg ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
-      <label class="kp-fld"><span>Kurs (Rp per US$) ${tip('Opsional. Angka SBM luar negeri dalam dolar AS. Isi kurs yang dipakai satker untuk melihat perkiraan total dalam Rupiah. Berlaku selama halaman terbuka.')}</span><span class="kp-kurs"><b>Rp</b><input id="lnKurs" type="text" inputmode="decimal" autocomplete="off" placeholder="Kosongkan bila cukup US$" value="${esc(kursTxt(KP.kurs))}"></span></label>`;
   }
-  const kelasCell = (t) => L === 'ln'
-    ? `<select class="sel kp-kelas" data-kelasln="${t.k}" aria-label="Kelas tiket ${esc(t.n)}">${KELAS_LN.map(([k, n]) => `<option value="${k}"${KP.kelasLn[t.k] === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`
-    : kelasCellIV(t, KP.kelasA);
-  const note = L === 'ln'
-    ? 'Golongan uang harian: Pejabat Negara/Wamen A, Eselon I dan Pejabat Negara Lainnya B, Eselon II C, lainnya D.'
-    : L === 'dk' ? ''
-      : `Kelas pesawat sesuai ${pdRef('lamp4')}.`;
+  const kelasCell = (t) => kelasCellIV(t, KP.kelasA);
+  const note = L === 'dk' ? '' : `Kelas pesawat sesuai ${pdRef('lamp4')}.`;
   const segP = (name, opts, cur) => `<div class="kp-seg" role="radiogroup">${opts.map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}" data-${name}="${v}">${esc(t)}</button>`).join('')}</div>`;
   const extra = L !== 'dn' ? '' : `<div class="kp-step"><h2 class="kp-h"><span class="step">4</span>Ketentuan tambahan <small class="muted">opsional</small></h2>
       <div class="kp-opt">
@@ -356,8 +303,9 @@ export function formHtml(ui) {
     </div>`;
   return `<div class="card card-pad kp-form">
     <div class="kp-step"><h2 class="kp-h"><span class="step">1</span>Tujuan surat tugas</h2>
-      ${seg('lingkup', [{ v: 'dn', t: 'Luar kota' }, { v: 'dk', t: 'Dalam kota' }, { v: 'ln', t: 'Luar negeri' }], L)}
+      ${seg('lingkup', [{ v: 'dn', t: 'Luar kota' }, { v: 'dk', t: 'Dalam kota' }], L)}
       ${tujuan}
+      <a class="kp-lnlink muted small" href="#/luarnegeri">${ic('plane-takeoff')}<span>Perjalanan dinas luar negeri ada di menu <b>Perjadin Luar Negeri</b></span>${ic('chevron-right')}</a>
     </div>
     <div class="kp-step"><h2 class="kp-h"><span class="step">2</span>Lama perjalanan</h2>
       ${tglRow('kpTgl', KP.tgl)}
@@ -365,7 +313,7 @@ export function formHtml(ui) {
       ${L === 'dn' ? `<div class="kp-row"><span class="kp-lbl">Malam menginap ${tip('Bawaan 1 malam untuk 1 hari, lalu jumlah hari dikurangi satu (2 hari 1 malam, 3 hari 2 malam, dan seterusnya). Bisa diubah dari 0 sampai sama dengan jumlah hari.')}</span>${stepper('malam', KP.malam, 0, KP.hari, 'malam')}</div>` : ''}
     </div>
     <div class="kp-step"><h2 class="kp-h"><span class="step">3</span>Pelaksana</h2>
-      ${peopleTable(TINGKAT, L === 'dk' ? null : kelasCell, (t) => stepper('org:' + t.k, KP.org[t.k], 0, 999, 'pelaksana ' + t.n), L === 'ln' ? (t) => ` <small class="kp-gol">Gol. ${GOL[t.k]}</small>` : null, L === 'ln' ? 'Kelas tiket' : 'Kelas pesawat')}
+      ${peopleTable(TINGKAT, L === 'dk' ? null : kelasCell, (t) => stepper('org:' + t.k, KP.org[t.k], 0, 999, 'pelaksana ' + t.n))}
       ${note ? `<div class="muted small kp-note">${note}</div>` : ''}
     </div>
     ${extra}
@@ -387,7 +335,6 @@ const groupsOf = (lines) => [...new Set(lines.map((l) => l.g))];
 export function summaryTxt(res) {
   const tg = tglTxt(KP.tgl) ? ` (${tglTxt(KP.tgl)})` : '';
   if (res.lingkup === 'dk') return `Dalam kota · ${res.D.label} · ${KP.hari} hari${tg}${KP.delapan ? ', lebih dari 8 jam' : ''} · ${res.total} orang`;
-  if (res.lingkup === 'ln') return `${res.O.label} – ${res.city || res.neg}${res.city && res.neg ? ` (${res.neg})` : ''} · ${KP.hari} hari${tg} · ${res.total} orang`;
   return `${res.O.label} – ${res.D.label} · ${KP.hari} hari ${KP.malam} malam${tg} · ${res.total} orang`;
 }
 const tglPdf = () => (tglTxt(KP.tgl) ? ` (${tglTxt(KP.tgl)})` : '');
@@ -404,7 +351,7 @@ export function totalRows(res) {
 
 export function resultHtml(res, effNotice) {
   const L = KP.lingkup;
-  if (!res.ready) return `<div class="empty small">${L === 'ln' ? 'Pilih kota atau negara tujuan untuk menghitung perkiraan biaya.' : L === 'dk' ? 'Pilih kabupaten/kota tempat kegiatan.' : 'Pilih kota tujuan untuk menghitung perkiraan biaya.'}</div>`;
+  if (!res.ready) return `<div class="empty small">${L === 'dk' ? 'Pilih kabupaten/kota tempat kegiatan.' : 'Pilih kota tujuan untuk menghitung perkiraan biaya.'}</div>`;
   if (res.dalamKota) return `<div class="callout">${ic('info')}<div><b>Asal dan tujuan berada di kabupaten/kota yang sama.</b> Ini perjalanan dinas dalam kota. <button type="button" class="btn sm" data-to-dk>Hitung sebagai dalam kota</button></div></div>`;
   if (!res.total) return `<div class="empty small">Tambahkan minimal satu pelaksana di langkah 3.</div>`;
   const { table, per } = resTable(res);
@@ -414,12 +361,10 @@ export function resultHtml(res, effNotice) {
   if (res.missing.length) notes.push('Komponen yang tidak tercantum di tabel tidak ikut dijumlahkan.');
   const base = L === 'dk'
     ? `Transpor kegiatan dihitung satu kali pergi-pulang per hari per orang.${KP.delapan ? '' : ' Uang harian dan representasi dalam kota tidak dihitung karena tidak lebih dari 8 jam.'}`
-    : L === 'ln'
-      ? `Angka luar negeri dalam dolar AS sesuai SBM. ${res.O.dki ? 'Taksi di Jakarta dihitung 2 kali (berangkat dan pulang).' : 'Perjalanan ke Jakarta mengikuti SBM Perjalanan (taksi di kota asal 2 kali, tiket PP ke Jakarta).'} SBM tidak menetapkan satuan biaya penginapan luar negeri, jadi tidak dihitung.${res.hasUsd && !res.kurs ? ' Isi kurs untuk melihat total dalam Rupiah.' : ''}`
       : `Taksi dan transport darat dihitung 2 kali, berangkat dan pulang (${pdRef('transpor')}). Tiket dan taksi bersifat dapat dilampaui, jadi angkanya acuan, bukan batas.${res.non ? ' Penginapan dihitung 30% dari tarif hotel karena tidak menginap di hotel.' : ''}`;
   return `${effNotice()}
   <div class="card kp-res">
-    <div class="kp-res-h"><div><div class="kp-title">Perkiraan biaya perjalanan dinas${L === 'dk' ? ' dalam kota' : L === 'ln' ? ' luar negeri' : ''}</div><div class="muted small">${esc(summaryTxt(res))}</div></div>
+    <div class="kp-res-h"><div><div class="kp-title">Perkiraan biaya perjalanan dinas${L === 'dk' ? ' dalam kota' : ''}</div><div class="muted small">${esc(summaryTxt(res))}</div></div>
       <div class="kp-actions">${editBtn()}<button type="button" class="btn primary" id="kpPdf">${ic('download')} Unduh PDF</button></div></div>
     ${table}
     ${per}
@@ -454,7 +399,7 @@ export function resTable(res) {
     const ls = res.lines.filter((l) => l.g === g);
     return `<tr class="grp"><td colspan="4">${esc(g)}</td></tr>` + ls.map((l) => `<tr${l.missing ? ' class="miss"' : ''}>
       <td><div class="kp-k">${esc(l.label)}</div>${l.sub ? `<div class="kp-sub">${esc(l.sub)}</div>` : ''}<div class="kp-meta">${l.sifat ? sifatChip(l.sifat) : ''}${l.byr ? byrChip(l) : ''}${l.ref ? `<a class="chip ref" href="${l.ref.href}">${esc(l.ref.label)}</a>` : ''}${l.pd ? pdRef(l.pd) : ''}${l.missing || !l.t ? '' : effMini([tableKey(l.t)])}</div></td>
-      <td class="n" data-l="Satuan biaya">${l.manual ? fmt(l.n) : l.n != null ? money(l.t, l.n, l.cur) : '<span class="na">Tidak tercantum</span>'}</td>
+      <td class="n" data-l="Satuan biaya">${l.manual ? (l.cur === 'USD' ? fmtUsd(l.n) : fmt(l.n)) : l.n != null ? money(l.t, l.n, l.cur) : '<span class="na">Tidak tercantum</span>'}</td>
       <td class="vol" data-l="Volume">${esc(l.vol)}</td>
       <td class="n tot" data-l="Jumlah">${l.amount != null ? (l.cur === 'USD' ? fmtUsd(l.amount) : fmt(l.amount)) : '–'}</td>
     </tr>`).join('');
@@ -586,8 +531,8 @@ export function perOrang(res) {
     const rows = [];
     const sums = {};
     for (const l of res.lines) {
-      if (l.unit == null || l.manual || l.missing) continue;
-      const q = l.perAll ? l.perAll : l.per === p.k ? (l.perQty || 1) : 0;
+      if (l.unit == null || (l.manual && !l.perAll && !l.per) || l.missing) continue;
+      const q = l.perAll ? (l.only && !l.only.includes(p.k) ? 0 : l.perAll) : l.per === p.k ? (l.perQty || 1) : 0;
       if (!q) continue;
       const amt = roundC(l.unit * q, l.cur);
       sums[l.cur] = (sums[l.cur] || 0) + amt;
@@ -597,7 +542,7 @@ export function perOrang(res) {
     }
     return { p, rows, sums };
   });
-  const shared = res.lines.filter((l) => l.amount != null && !l.missing && (l.manual || (!l.perAll && !l.per)));
+  const shared = res.lines.filter((l) => l.amount != null && !l.missing && ((l.manual && !l.perAll && !l.per) || (!l.perAll && !l.per)));
   return { groups, shared };
 }
 function pdfPerOrang(doc, res) {
@@ -615,10 +560,10 @@ function pdfPerOrang(doc, res) {
     margin: { left: 14, right: 14, bottom: PDF_BOTTOM },
   };
   doc.addPage();
-  pdfHead(doc, 'Rincian per Orang', 'Komponen yang diterima satu orang di tiap tingkat, untuk pengujian');
+  pdfHead(doc, 'Rincian per Orang', res.custom?.perSub || 'Komponen yang diterima satu orang di tiap tingkat, untuk pengujian');
   let y = 26;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(80, 86, 110);
-  const intro = doc.splitTextToSize(pt('Satuan biaya SBM ditetapkan per tingkat, sehingga setiap orang dalam tingkat yang sama menerima rincian yang sama. Contoh: pejabat eselon IV dan pelaksana golongan II sama-sama tingkat Eselon IV/Golongan III/II/I.'), W - 28);
+  const intro = doc.splitTextToSize(pt(res.custom?.perIntro || 'Satuan biaya SBM ditetapkan per tingkat, sehingga setiap orang dalam tingkat yang sama menerima rincian yang sama. Contoh: pejabat eselon IV dan pelaksana golongan II sama-sama tingkat Eselon IV/Golongan III/II/I.'), W - 28);
   doc.text(intro, 14, y); y += intro.length * 3.8 + 3;
   for (const g of groups) {
     if (!g.rows.length) continue;
@@ -657,15 +602,12 @@ export async function buildPdf(res) {
   const W = doc.internal.pageSize.getWidth();
   const navy = NAVY;
   const C = res.custom || null;
-  pdfHead(doc, C ? C.title : `Perkiraan Biaya Perjalanan Dinas${res.lingkup === 'dk' ? ' Dalam Kota' : res.lingkup === 'ln' ? ' Luar Negeri' : ''}`);
+  pdfHead(doc, C ? C.title : `Perkiraan Biaya Perjalanan Dinas${res.lingkup === 'dk' ? ' Dalam Kota' : ''}`);
   const L = res.lingkup;
-  const ppl = ['Pelaksana', res.people.map((p) => `${p.n}${L === 'ln' ? ` [Gol. ${GOL[p.k]}]` : ''} (${p.c})`).join('; ')];
+  const ppl = ['Pelaksana', res.people.map((p) => `${p.n} (${p.c})`).join('; ')];
   const info = C ? C.info : L === 'dk' ? [
     ['Lingkup', 'Dalam kota'], ['Tempat', `${plain(res.D.label)} (${S.prov[res.D.prov].nama})`],
     ['Lama', `${KP.hari} hari${KP.delapan ? ', lebih dari 8 jam' : ', tidak lebih dari 8 jam'}${tglPdf()}`], ppl,
-  ] : L === 'ln' ? [
-    ['Lingkup', 'Luar negeri'], ['Asal', plain(res.O.label)], ['Tujuan', `${res.city || '-'}${res.neg ? ` (uang harian: ${res.neg})` : ''}`],
-    ['Lama', `${KP.hari} hari${tglPdf()}`], ...(res.kurs ? [['Kurs', `Rp${kursTxt(res.kurs)} per US$`]] : []), ppl,
   ] : [
     ['Asal', plain(res.O.label)], ['Tujuan', `${plain(res.D.label)} (${S.prov[res.D.prov].nama})`],
     ['Lama', `${KP.hari} hari, ${KP.malam} malam${tglPdf()}`], ['Uang harian', KP.jenis === 'diklat' ? 'Diklat' : 'Luar kota'], ppl,
@@ -709,12 +651,6 @@ export async function buildPdf(res) {
   const notes = C ? [...C.notes] : L === 'dk' ? [
     'Transpor kegiatan dalam kabupaten/kota dihitung satu kali pergi-pulang per hari per orang.',
     KP.delapan ? 'Uang harian dan representasi dalam kota memakai kolom lebih dari 8 jam.' : 'Uang harian dan representasi dalam kota tidak dihitung (tidak lebih dari 8 jam).',
-  ] : L === 'ln' ? [
-    'Tiket dan uang harian luar negeri dalam dolar AS sesuai SBM; tiket luar negeri PP dari Jakarta.',
-    res.O.dki ? 'Taksi di Jakarta dihitung 2 kali (berangkat dan pulang).' : 'Perjalanan ke Jakarta: taksi di kota asal 2 kali dan tiket/transport PP ke Jakarta.',
-    'Golongan uang harian: Pejabat Negara/Wamen A; Eselon I dan Pejabat Negara Lainnya B; Eselon II C; lainnya termasuk pelaksana D.',
-    'SBM tidak menetapkan satuan biaya penginapan luar negeri; tidak dihitung.',
-    ...(res.kurs ? [`Total Rupiah memakai kurs Rp${kursTxt(res.kurs)} per US$ yang diisi pengguna.`] : []),
   ] : [
     `Satuan biaya mengikuti SBM; taksi dan transport darat dihitung 2 kali, berangkat dan pulang (${pdTxt('transpor')}).`,
     'Tiket dan taksi bersifat dapat dilampaui (acuan); uang harian, penginapan, dan representasi bersifat batas tertinggi.',
@@ -731,7 +667,7 @@ export async function buildPdf(res) {
   pdfPerOrang(doc, res);
   pdfFooter(doc);
   if (C) return { blob: doc.output('blob'), name: C.file };
-  const dest = res.lingkup === 'ln' ? `LN-${res.city || res.neg}` : `${res.lingkup === 'dk' ? 'Dalam-Kota-' : ''}${plain(res.D.label)}`;
+  const dest = `${res.lingkup === 'dk' ? 'Dalam-Kota-' : ''}${plain(res.D.label)}`;
   const name = `Perkiraan-Perjadin-${dest.replace(/[^\w]+/g, '-')}-${KP.hari}hari-TA${Y.y}.pdf`.replace(/-+/g, '-');
   return { blob: doc.output('blob'), name };
 }

@@ -1,19 +1,23 @@
 // Dinas Pindah: perkiraan biaya perjalanan dinas pindah dalam negeri dan luar negeri.
 // DN: transportasi sekali jalan pegawai + keluarga (mesin SBM Perjalanan), uang harian, pengepakan dan angkutan barang (Lamp. I angka 24).
-// LN: tiket pindah sekali jalan Jakarta ⇄ perwakilan (Lamp. I angka 28, US$) untuk pegawai + keluarga.
+// LN: PMK 164/PMK.05/2015 s.t.d.t.d. PMK 181/2019 Pasal 21–22: tiket pindah sekali jalan Jakarta ⇄ perwakilan (Lamp. I angka 28, US$)
+// untuk pegawai dan keluarga yang sah sesuai golongan (Lampiran B, batas tertinggi), pengikut kelas terendah, uang harian 3 hari
+// untuk pegawai (tarif negara = kebijakan satker), antarperwakilan (cross-posting) ditetapkan KPA/PPK sesuai ketentuan SBM.
 // Ketentuan PMK 113/PMK.05/2012 yang dipakai (rumus atas angka SBM): kelas pesawat Lampiran IV, pembantu rumah tangga
 // Pasal 17 ayat (4)-(5), semua komponen lumpsum Pasal 18 ayat (2), uang harian Pasal 20 ayat (3), pengepakan 50% jarak dekat
 // Pasal 23 ayat (2)-(3), volume barang Lampiran VI. Jarak (km) diisi pengguna.
 import { S, Y, esc, fmt, store, tip, valueCols, pdRef, pdTxt, resetBtn, resetGuard } from './store.js';
 import { resolve, computeRoute, rowBy, placeLabel } from './rute.js';
 import { ic } from './icons.js';
-import { TINGKAT, plain, adder, finish, resTable, buildPdf, kursTxt, KELAS_IV, TIER_A, kelasNm, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols } from './hitung.js';
+import { TINGKAT, plain, adder, finish, manualLine, resTable, buildPdf, kursTxt, KELAS_IV, TIER_A, kelasNm, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols } from './hitung.js';
+import { GOLN, golGuide, KB } from './luarnegeri.js';
+import { uhTable, negRow, negList } from './ln.js';
 
 let WZ = 1; // halaman alur: 1 isi data, 2 estimasi
 export const pindahWz = { get: () => WZ, set: (n) => { WZ = n === 2 ? 2 : 1; } };
 
 const KEY = 'pindah';
-export const DEF = () => ({ lingkup: 'dn', asal: 'jakarta', ke: '', tk: 'e4', kelasP: 'bis', kel: 0, tiket: 'half', transit: 0, hTransit: 0, tahan: 0, prt: false, gol: 'III', stat: 'tidak', moda: 'truk', jawa: '', dekat: '', km: '', per: '', arah: 'out', kln: 'pub' });
+export const DEF = () => ({ lingkup: 'dn', asal: 'jakarta', ke: '', tk: 'e4', kelasP: 'bis', kel: 0, tiket: 'half', transit: 0, hTransit: 0, tahan: 0, prt: false, gol: 'III', stat: 'tidak', moda: 'truk', jawa: '', dekat: '', km: '', per: '', arah: 'out', kln: 'pub', glP: 'd', jbt: 'lain', nurse: 0, ikut: 0, uhNeg: '', xTiket: '' });
 // Lampiran VI: satuan volume pengepakan dan angkutan barang (m³) per status keluarga dan golongan
 const VOL6 = { anak: { IV: 25, III: 20, II: 15, I: 10 }, tanpa: { IV: 15, III: 12, II: 9, I: 6 }, tidak: { IV: 5, III: 4, II: 3, I: 2 } };
 const STAT = [['anak', 'Berkeluarga dengan anak'], ['tanpa', 'Berkeluarga tanpa anak'], ['tidak', 'Tidak berkeluarga']];
@@ -23,6 +27,11 @@ const PRT_OK = ['e1', 'e2', 'e3'];
 const uhDays = (T) => 3 + T.hTransit + T.tahan;
 const MODA = [['kereta', 'Kereta api'], ['truk', 'Truk'], ['laut', 'Angkutan laut/sungai']];
 const KLN = [['pub', 'Published'], ['bus', 'Business'], ['first', 'First']];
+const KLN_ORD = { pub: 0, bus: 1, first: 2 };
+const KLN_MAX = { a1: 'first', a2: 'bus', b: 'bus', c: 'pub', d: 'pub' }; // Lampiran B PMK 181/2019
+// Pasal 21 ayat (5): pengikut selain nurse/pengasuh anak menurut jabatan di perwakilan
+const JBT = [['kepala', 'Duta Besar LBBP / Wakil Tetap RI / Kepala Perwakilan', 3], ['wakil', 'Wakil Kepala Perwakilan, Deputi Wakil Tetap, Konsul Jenderal, Konsul Kepala Perwakilan, Kuasa Usaha Tetap', 2], ['lain', 'Pejabat/pegawai lainnya', 0]];
+const ikutMax = (T) => (JBT.find((j) => j[0] === T.jbt) || JBT[2])[2];
 const num = (s) => { const v = Number(String(s ?? '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(v) && v > 0 ? v : 0; };
 const dec = (n) => String(n).replace('.', ',');
 
@@ -36,6 +45,13 @@ function load() {
   if (!VOL6[T.stat]) T.stat = 'tidak';
   if (!GOLS.includes(T.gol)) T.gol = 'III';
   T.hTransit = Math.min(T.hTransit, 2 * T.transit);
+  if (!KLN_MAX[T.glP]) T.glP = 'd';
+  if (KLN_ORD[T.kln] == null || KLN_ORD[T.kln] > KLN_ORD[KLN_MAX[T.glP]]) T.kln = KLN_MAX[T.glP];
+  if (!['out', 'in', 'x'].includes(T.arah)) T.arah = 'out';
+  if (!JBT.some((j) => j[0] === T.jbt)) T.jbt = 'lain';
+  T.nurse = Math.max(0, Math.min(5, Math.round(T.nurse) || 0)); T.ikut = Math.max(0, Math.min(ikutMax(T), Math.round(T.ikut) || 0));
+  if (T.uhNeg && !negList().includes(T.uhNeg)) T.uhNeg = '';
+  T.xTiket = String(T.xTiket || '').replace(/[^\d,]/g, '').slice(0, 10);
   if (!PRT_OK.includes(T.tk)) T.prt = false;
   return T;
 }
@@ -115,13 +131,32 @@ function computeDN(T) {
 function computeLN(T, kurs) {
   const row = T.per ? perwakilanRows().find((r) => r.v[1] === T.per) : null;
   if (!row) return { ready: false };
-  const people = peopleOf(T);
+  const G = GOLN.find((g) => g.k === T.glP);
+  const people = [{ k: 'peg', n: `Pegawai (${G.s})`, c: 1, kl: T.kln }];
+  if (T.kel > 0) people.push({ k: 'kel', n: 'Keluarga yang sah', c: T.kel, kl: T.kln });
+  const ik = T.nurse + T.ikut;
+  if (ik > 0) people.push({ k: 'ikut', n: 'Pengikut (nurse/pengasuh anak dan lainnya)', c: ik, kl: 'pub' });
   const lines = [];
   const add = adder(lines);
-  const ci = KLN.findIndex((k) => k[0] === T.kln);
-  const col = (T.arah === 'out' ? 3 : 6) + ci;
-  const dir = T.arah === 'out' ? `Jakarta → ${T.per}` : `${T.per} → Jakarta`;
-  for (const p of people) add({ g: 'Tiket pindah luar negeri (sekali jalan)', cat: 'tiketln', bid: 'L1-28', ti: 0, code: row.c, label: `Tiket ${dir} · ${KLN[ci][1]}`, sub: p.n, n: row.n[col], qty: p.c, vol: `${p.c} orang`, per: p.k, missing: row.n[col] == null });
+  const dir = T.arah === 'out' ? `Jakarta → ${T.per}` : T.arah === 'in' ? `${T.per} → Jakarta` : `Antarperwakilan → ${T.per}`;
+  const g = 'Tiket pindah luar negeri (sekali jalan)';
+  if (T.arah === 'x') {
+    const v = Number(String(T.xTiket).replace(',', '.')) || 0;
+    const tot = people.reduce((a, p) => a + p.c, 0);
+    if (v) manualLine(lines, { g, cat: 'tiketln', cur: 'USD', label: 'Tiket antarperwakilan (perkiraan; ditetapkan KPA/PPK)', n: v, unit: v, qty: tot, amount: v * tot, vol: `${tot} orang`, perAll: 1 });
+    else lines.push({ g, cat: 'tiketln', cur: 'USD', n: null, unit: null, amount: null, qty: 0, label: 'Tiket antarperwakilan', vol: 'Isi perkiraan tarif per orang', missing: true, t: null, ref: null });
+  } else {
+    for (const p of people) {
+      const ci = KLN.findIndex((k) => k[0] === p.kl);
+      const col = (T.arah === 'out' ? 3 : 6) + ci;
+      add({ g, cat: 'tiketln', bid: 'L1-28', ti: 0, code: row.c, label: `Tiket ${dir} · ${KLN[ci][1]}`, sub: p.n, n: row.n[col], qty: p.c, vol: `${p.c} orang`, per: p.k, missing: row.n[col] == null });
+    }
+  }
+  if (T.uhNeg) {
+    const nr = negRow(T.uhNeg), tU = uhTable();
+    const col = tU.cols.findIndex((c) => c.replace(/\s/g, '') === 'Gol.' + G.g);
+    add({ g: 'Uang harian', cat: 'uhln', bid: 'L1-26', ti: 0, code: nr?.c, label: `Uang harian 3 hari · ${T.uhNeg}`, sub: `Pegawai · Gol. ${G.g}`, n: nr ? nr.n[col] : null, qty: 3, vol: '3 hari × 1 orang', per: 'peg', perQty: 3, missing: !nr, pd: 'lnPindah' });
+  }
   return finish({ lingkup: 'pindahln', alt: [], hasTiket: true, notes: [], dir }, lines, people, kurs);
 }
 
@@ -135,15 +170,30 @@ function formHtml(T, ui, kurs) {
     ${T.lingkup === 'dn' && ok ? `<label class="iv-lock"><input type="checkbox" id="pdPrt"${T.prt ? ' checked' : ''}><span>Membawa 1 pembantu rumah tangga ${tip('Pegawai negeri paling rendah golongan IV atau pejabat eselon III boleh membawa 1 pembantu rumah tangga, dengan biaya sesuai tingkat pegawai negeri golongan I (Pasal 17 ayat (4) dan (5)). Uang harian tidak dihitung karena Pasal 20 ayat (3) menyebut pegawai dan anggota keluarga yang sah.')}</span></label><div class="kp-pd">${pdRef('prt')}</div>` : ''}`;
   if (T.lingkup === 'ln') {
     const rows = perwakilanRows();
+    const G = GOLN.find((g) => g.k === T.glP);
+    const ikm = ikutMax(T);
     return `<div class="card card-pad kp-form">
       <div class="kp-step"><h2 class="kp-h"><span class="step">1</span>Tujuan pindah</h2>
         ${seg('lingkup', [['dn', 'Dalam negeri'], ['ln', 'Luar negeri']], T.lingkup)}
-        <div class="kp-row"><span class="kp-lbl">Arah</span>${seg('arah', [['out', 'Jakarta → perwakilan'], ['in', 'Perwakilan → Jakarta']], T.arah)}</div>
-        <label class="kp-fld"><span>Perwakilan</span><select class="sel" id="pdPer"><option value="">Pilih perwakilan…</option>${rows.map((r) => `<option${r.v[1] === T.per ? ' selected' : ''}>${esc(r.v[1])}</option>`).join('')}</select></label>
-        <div class="kp-row"><span class="kp-lbl">Kelas tiket</span>${seg('kln', KLN, T.kln)}</div>
-        <label class="kp-fld"><span>Kurs (Rp per US$) ${tip('Opsional. Tiket pindah luar negeri dalam dolar AS. Isi kurs yang dipakai satker untuk melihat perkiraan dalam Rupiah. Dipakai bersama Hitung Perjalanan selama halaman terbuka.')}</span><span class="kp-kurs"><b>Rp</b><input id="pdKurs" type="text" inputmode="decimal" autocomplete="off" placeholder="Kosongkan bila cukup US$" value="${esc(kursTxt(kurs))}"></span></label>
+        <div class="kp-row"><span class="kp-lbl">Arah</span>${seg('arah', [['out', 'Jakarta → perwakilan'], ['in', 'Perwakilan → Jakarta'], ['x', 'Antarperwakilan']], T.arah)}</div>
+        <label class="kp-fld"><span>${T.arah === 'in' ? 'Perwakilan asal' : 'Perwakilan tujuan'}</span><select class="sel" id="pdPer"><option value="">Pilih perwakilan…</option>${rows.map((r) => `<option${r.v[1] === T.per ? ' selected' : ''}>${esc(r.v[1])}</option>`).join('')}</select></label>
+        ${T.arah === 'x' ? `<label class="kp-fld"><span>Perkiraan tiket antarperwakilan per orang ${tip('Ketentuan SBM tiket pindah luar negeri: besaran tiket antarperwakilan (cross-posting) sesuai informasi perusahaan travel dan ditetapkan KPA/PPK, dengan memperhatikan efisiensi, efektivitas, dan kewajaran.')}</span><span class="kp-kurs"><b>US$</b><input id="pdX" type="text" inputmode="decimal" autocomplete="off" placeholder="mis. 1.200" value="${esc(T.xTiket)}"></span></label><div class="kp-pd">${KB('Ditetapkan KPA/PPK')} <a class="chip ref" href="#/b/L1-28">Ketentuan tiket pindah luar negeri (SBM)</a></div>` : ''}
+        <label class="kp-fld"><span>Kurs (Rp per US$) ${tip('Opsional. Tiket pindah luar negeri dalam dolar AS. Isi kurs yang dipakai satker untuk melihat perkiraan dalam Rupiah.')}</span><span class="kp-kurs"><b>Rp</b><input id="pdKurs" type="text" inputmode="decimal" autocomplete="off" placeholder="Kosongkan bila cukup US$" value="${esc(kursTxt(kurs))}"></span></label>
       </div>
-      <div class="kp-step"><h2 class="kp-h"><span class="step">2</span>Pegawai dan keluarga</h2>${tkSel}</div>
+      <div class="kp-step"><h2 class="kp-h"><span class="step">2</span>Pegawai, keluarga, dan pengikut</h2>
+        <label class="kp-fld"><span>Golongan pegawai</span><select class="sel" id="pdGlP">${GOLN.map((g) => `<option value="${g.k}"${g.k === T.glP ? ' selected' : ''}>${esc(g.s)}</option>`).join('')}</select></label>
+        ${golGuide()}
+        ${T.arah === 'x' ? '' : `<div class="kp-row"><span class="kp-lbl">Kelas tiket</span>${seg('kln', KLN.filter(([k]) => KLN_ORD[k] <= KLN_ORD[KLN_MAX[T.glP]]), T.kln)}</div>
+        <div class="muted small kp-note">Paling tinggi ${esc(G.pes)} untuk ${esc(G.s)}; keluarga yang sah mengikuti kelas pegawai, pengikut kelas terendah (Published). ${pdRef('lnGol')} ${pdRef('lnPindah')}</div>`}
+        <div class="kp-row"><span class="kp-lbl">Keluarga yang sah ${tip('Istri/suami yang sah; anak kandung, anak tiri, dan anak angkat yang sah berumur paling tinggi 25 tahun pada waktu berangkat, belum pernah menikah, dan tidak berpenghasilan; atau anak lebih dari 25 tahun yang menyandang difabel menurut surat keterangan dokter dan tidak berpenghasilan.')}</span>${stp('kel', T.kel, 0, 20, 'Keluarga yang sah')}</div>
+        <div class="kp-pd">${pdRef('lnKel')}</div>
+        <label class="kp-fld"><span>Jabatan di perwakilan (untuk jumlah pengikut)</span><select class="sel" id="pdJbt">${JBT.map(([k, t]) => `<option value="${k}"${k === T.jbt ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <div class="kp-row"><span class="kp-lbl">Nurse/pengasuh anak ${tip('Boleh 1 orang bila membawa anak di bawah 13 tahun atau anak yang menurut surat keterangan dokter menyandang difabel. Untuk anak difabel, jumlahnya sesuai jumlah anak tersebut.')}</span>${stp('nurse', T.nurse, 0, 5, 'Nurse atau pengasuh anak')}</div>
+        ${ikm ? `<div class="kp-row"><span class="kp-lbl">Pengikut lain (paling banyak ${ikm}) ${tip(ikm === 3 ? 'Sekretaris pribadi, kepala rumah tangga, dan pembantu rumah tangga.' : 'Sekretaris pribadi atau kepala rumah tangga atau pembantu rumah tangga.')}</span>${stp('ikut', T.ikut, 0, ikm, 'Pengikut lain')}</div>` : ''}
+        <div class="kp-pd">${pdRef('lnPengikut')}</div>
+        <label class="kp-fld"><span>Uang harian 3 hari untuk pegawai: tarif negara ${tip('PMK: uang harian dinas pindah dibayarkan selama 3 hari, untuk pegawai saja (tidak untuk keluarga dan pengikut). PMK tidak menyebut tarif negara mana yang dipakai; pilih sesuai kebijakan satker.')}</span><select class="sel" id="pdUhNeg"><option value="">Tidak dihitung</option>${negList().map((n) => `<option${n === T.uhNeg ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <div class="kp-pd">${KB()} ${pdRef('lnPindah')}</div>
+      </div>
     </div>`;
   }
   const thr = T.jawa === 'y' ? 100 : 50;
@@ -193,7 +243,7 @@ function resultHtml(T, res, effNotice) {
     ? `${res.dir} · ${res.total} orang`
     : `${plain(res.O.label)} → ${plain(res.D.label)} · ${res.total} orang · uang harian ${res.days} hari · ${dec(res.m3)} m³ barang`;
   const base = T.lingkup === 'ln'
-    ? `Tiket pindah luar negeri sekali jalan dalam dolar AS sesuai SBM.${res.hasUsd && !res.kurs ? ' Isi kurs untuk melihat total dalam Rupiah.' : ''} Perjalanan dalam negeri ke/dari Jakarta bisa dihitung terpisah.`
+    ? `Tiket pindah luar negeri sekali jalan dalam dolar AS sesuai SBM, termasuk asuransi, tidak termasuk airport tax. Semua komponen dinas pindah dibayar lumpsum (${pdRef('lnPindah')}). Biaya barang pindahan diberikan sesuai SBM, tetapi SBM TA ${Y.y} tidak memuat satuan biaya barang pindahan luar negeri, jadi tidak dihitung. Pembayaran paling cepat 31 hari kalender sebelum pelaksanaan (${pdRef('lnBayar')}).${res.hasUsd && !res.kurs ? ' Isi kurs untuk melihat total dalam Rupiah.' : ''}`
     : `Transportasi dihitung sekali jalan: taksi di kota asal dan tujuan masing-masing 1 kali, transport darat 1 kali, tiket ${res.f === 1 ? 'tarif PP penuh' : 'sekali jalan (½ dari tarif PP SBM)'}. Uang harian mengikuti provinsi tujuan. Semua komponen dinas pindah dibayar lumpsum dan merupakan batas tertinggi (${pdRef('pindahLs')}).`;
   return `${effNotice()}
   <div class="card kp-res">
@@ -208,7 +258,7 @@ export function viewPindah(ui) {
   const T = load();
   let kurs = Number(store.get('kurs', 0)) || 0;
   const save = () => store.set(KEY, T);
-  const html = `<div class="page-head"><h1 class="title">Dinas Pindah</h1><p class="subtitle">Perkiraan biaya perjalanan dinas pindah. Dalam negeri: tiket atau transport sekali jalan untuk pegawai dan keluarga, taksi, uang harian, serta pengepakan dan angkutan barang (${S.butir['L1-24'].lamp === 1 ? 'Lamp. I' : 'Lamp. II'} angka ${S.butir['L1-24'].no}). Luar negeri: tiket pindah sekali jalan Jakarta–perwakilan (${S.butir['L1-28'].lamp === 1 ? 'Lamp. I' : 'Lamp. II'} angka ${S.butir['L1-28'].no}).</p>${resetBtn('pdReset')}</div>
+  const html = `<div class="page-head"><h1 class="title">Dinas Pindah</h1><p class="subtitle">Perkiraan biaya perjalanan dinas pindah. Dalam negeri: tiket atau transport sekali jalan untuk pegawai dan keluarga, taksi, uang harian, serta pengepakan dan angkutan barang (${S.butir['L1-24'].lamp === 1 ? 'Lamp. I' : 'Lamp. II'} angka ${S.butir['L1-24'].no}). Luar negeri: tiket pindah sekali jalan untuk pegawai, keluarga yang sah, dan pengikut (${S.butir['L1-28'].lamp === 1 ? 'Lamp. I' : 'Lamp. II'} angka ${S.butir['L1-28'].no}) serta uang harian 3 hari, sesuai PMK 164/PMK.05/2015 s.t.d.t.d. PMK 181/PMK.05/2019.</p>${resetBtn('pdReset')}</div>
   <div class="kp pd wz" id="pdRoot" data-wz="${WZ}"></div>`;
   const after = () => {
     const { $, $$, toast, effNotice } = ui;
@@ -216,7 +266,7 @@ export function viewPindah(ui) {
     const calc = () => (T.lingkup === 'ln' ? computeLN(T, kurs) : computeDN(T));
     const missingOf = () => {
       const m = [];
-      if (T.lingkup === 'ln') { if (!T.per) m.push('perwakilan'); return m; }
+      if (T.lingkup === 'ln') { if (!T.per) m.push('perwakilan'); else if (T.arah === 'x' && !Number(String(T.xTiket).replace(',', '.'))) m.push('perkiraan tiket antarperwakilan'); return m; }
       if (!T.ke) m.push('kota tujuan pindah');
       if (T.moda !== 'kereta' && !num(T.km)) m.push('jarak (km)');
       if (T.moda === 'truk') { if (!T.jawa) m.push('jawaban Pulau Jawa/Madura'); else if (!T.dekat) m.push(`jawaban jarak kurang dari ${T.jawa === 'y' ? 100 : 50} km`); }
@@ -236,8 +286,15 @@ export function viewPindah(ui) {
           const ppl = ['Pegawai', `${TINGKAT.find((t) => t.k === T.tk).n}${T.kel ? `, ditambah ${T.kel} anggota keluarga` : ''}`];
           res.custom = T.lingkup === 'ln' ? {
             title: 'Perkiraan Biaya Perjalanan Dinas Pindah Luar Negeri',
-            info: [['Arah', res.dir], ['Kelas', KLN.find((k) => k[0] === T.kln)[1]], ppl, ...(res.kurs ? [['Kurs', `Rp${kursTxt(res.kurs)} per US$`]] : [])],
-            notes: ['Tiket pindah luar negeri sekali jalan dalam dolar AS sesuai SBM.', ...(res.kurs ? [`Total Rupiah memakai kurs Rp${kursTxt(res.kurs)} per US$ yang diisi pengguna.`] : [])],
+            info: [['Arah', res.dir], ['Pegawai', GOLN.find((g) => g.k === T.glP).s], ...(T.arah === 'x' ? [] : [['Kelas', KLN.find((k) => k[0] === T.kln)[1]]]), ['Keluarga', `${T.kel} orang`], ['Pengikut', `${T.nurse + T.ikut} orang`], ['Uang harian', T.uhNeg ? `3 hari, tarif ${T.uhNeg} (kebijakan satker)` : 'Tidak dihitung'], ...(res.kurs ? [['Kurs', `Rp${kursTxt(res.kurs)} per US$`]] : [])],
+            notes: [
+              `Tiket pindah luar negeri sekali jalan dalam dolar AS sesuai SBM (termasuk asuransi, tidak termasuk airport tax). Kelas pegawai dan keluarga yang sah paling tinggi sesuai golongan (${pdTxt('lnGol')}); pengikut kelas terendah (${pdTxt('lnPindah')}).`,
+              ...(T.arah === 'x' ? ['Tiket antarperwakilan (cross-posting) sesuai informasi perusahaan travel dan ditetapkan KPA/PPK (ketentuan SBM).'] : []),
+              `Uang harian dinas pindah 3 hari untuk pegawai (${pdTxt('lnPindah')}); tarif negara mengikuti kebijakan satker.`,
+              `Semua komponen dibayar lumpsum. Biaya barang pindahan sesuai SBM; SBM TA ${Y.y} tidak memuat satuan biaya barang pindahan luar negeri.`,
+              `Jumlah pengikut menurut jabatan: ${pdTxt('lnPengikut')}.`,
+              ...(res.kurs ? [`Total Rupiah memakai kurs Rp${kursTxt(res.kurs)} per US$ yang diisi pengguna.`] : []),
+            ],
             file: `Perkiraan-Dinas-Pindah-LN-${T.per.replace(/[^\w]+/g, '-')}-TA${Y.y}.pdf`,
           } : {
             title: 'Perkiraan Biaya Perjalanan Dinas Pindah',
@@ -294,7 +351,7 @@ export function viewPindah(ui) {
       T[k] = sg.dataset[k];
       if (k === 'jawa') T.dekat = '';
       save();
-      if (['lingkup', 'moda', 'gol', 'stat', 'jawa', 'dekat', 'tiket'].includes(k)) render();
+      if (['lingkup', 'moda', 'gol', 'stat', 'jawa', 'dekat', 'tiket', 'arah'].includes(k)) render();
       else { $$(`[data-${k}]`, root).forEach((x) => { x.classList.toggle('on', x === sg); x.setAttribute('aria-checked', String(x === sg)); }); draw(); }
     });
     root.addEventListener('input', (e) => {
@@ -304,6 +361,7 @@ export function viewPindah(ui) {
         const el = e.target; el.value = el.value.replace(/[^\d,.]/g, '').replace('.', ',').replace(/,(?=.*,)/g, '');
         T.km = el.value; save(); draw(); return;
       }
+      if (e.target.id === 'pdX') { e.target.value = e.target.value.replace(/[^\d,]/g, '').slice(0, 10); T.xTiket = e.target.value; save(); draw(); return; }
       if (e.target.id === 'pdKurs') {
         const v = Number(e.target.value.replace(/[^\d,]/g, '').replace(',', '.'));
         kurs = v > 0 ? v : 0; store.set('kurs', kurs); draw();
@@ -322,6 +380,9 @@ export function viewPindah(ui) {
       if (e.target.id === 'pdTk') { T.tk = e.target.value; if (!PRT_OK.includes(T.tk)) T.prt = false; save(); render(); }
       if (e.target.id === 'pdPrt') { T.prt = e.target.checked; save(); draw(); }
       if (e.target.id === 'pdPer') { T.per = e.target.value; save(); draw(); }
+      if (e.target.id === 'pdGlP') { T.glP = e.target.value; T.kln = KLN_MAX[T.glP]; save(); render(); }
+      if (e.target.id === 'pdJbt') { T.jbt = e.target.value; T.ikut = Math.min(T.ikut, ikutMax(T)); save(); render(); }
+      if (e.target.id === 'pdUhNeg') { T.uhNeg = e.target.value; save(); draw(); }
     });
     render();
   };
