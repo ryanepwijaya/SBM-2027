@@ -401,11 +401,42 @@ function summary(T, res) {
   return `${routeTxt(T)} · ${J.noKeg ? '' : `${res.hK} hari kegiatan · `}${res.hJ} hari perjalanan · ${res.total} orang`;
 }
 
+// Fitur beta: pemberitahuan setiap kali halaman dibuka; masukan lewat halaman Beri Masukan
+export const LN_FB = '#/lainnya/masukan?jenis=koreksi&hal=' + encodeURIComponent('Perjadin Luar Negeri');
+function betaNotice() {
+  if (document.querySelector('.bdlg')) return;
+  const prev = document.activeElement;
+  const w = document.createElement('div');
+  w.className = 'bdlg';
+  w.innerHTML = `<div class="bdlg-back"></div><div class="bdlg-box" role="dialog" aria-modal="true" aria-labelledby="bdlgT" aria-describedby="bdlgD">
+    <div class="bdlg-h"><span class="beta-tag">Beta</span><h2 id="bdlgT">Fitur Beta</h2></div>
+    <div id="bdlgD"><p>Fitur Perjadin Luar Negeri masih dalam tahap uji coba dan belum diuji terhadap proses bisnis yang sebenarnya. Hasil perhitungan merupakan alat bantu dan perlu dicocokkan dengan PMK serta SBM yang berlaku.</p>
+    <p>Apabila menemukan kesalahan, mohon sampaikan melalui menu <b>Beri Masukan</b>.</p></div>
+    <button type="button" class="btn primary" data-bdlg-ok>Saya Mengerti</button></div>`;
+  document.body.appendChild(w);
+  const ok = w.querySelector('[data-bdlg-ok]');
+  const close = () => {
+    document.removeEventListener('keydown', key, true);
+    window.removeEventListener('hashchange', close);
+    w.classList.remove('show');
+    setTimeout(() => w.remove(), 180);
+    if (prev && document.contains(prev)) prev.focus?.();
+  };
+  const key = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === 'Tab') { e.preventDefault(); ok.focus(); }
+  };
+  ok.onclick = close;
+  document.addEventListener('keydown', key, true);
+  window.addEventListener('hashchange', close);
+  requestAnimationFrame(() => { w.classList.add('show'); ok.focus(); });
+}
+
 export function viewLuarNegeri(ui) {
   const T = load();
   let kurs = Number(store.get('kurs', 0)) || 0;
   const save = () => store.set(KEY, T);
-  const html = `<div class="page-head"><h1 class="title">Perjadin Luar Negeri</h1><p class="subtitle">Perkiraan biaya perjalanan dinas jabatan ke luar negeri, 1 sampai ${MAX_NEG} negara tujuan, sesuai PMK 164/PMK.05/2015 sebagaimana diubah PMK 227/PMK.05/2016 dan PMK 181/PMK.05/2019, dengan angka SBM TA ${Y.y}. Isian bertanda Kebijakan PPK/satker bisa diubah; isian awalnya batas tertinggi.</p>${resetBtn('lnReset')}</div>
+  const html = `<div class="page-head"><h1 class="title">Perjadin Luar Negeri <a class="beta-tag" href="${LN_FB}" title="Fitur beta: sampaikan masukan bila ada kesalahan">Beta</a></h1><p class="subtitle">Perkiraan biaya perjalanan dinas jabatan ke luar negeri, 1 sampai ${MAX_NEG} negara tujuan, sesuai PMK 164/PMK.05/2015 sebagaimana diubah PMK 227/PMK.05/2016 dan PMK 181/PMK.05/2019, dengan angka SBM TA ${Y.y}. Isian bertanda Kebijakan PPK/satker bisa diubah; isian awalnya batas tertinggi.</p>${resetBtn('lnReset')}<a class="btn sm page-fb" href="${LN_FB}">${ic('megaphone')}<span><span class="pf-lg">Sampaikan </span>Masukan</span></a></div>
   <div class="kp ln wz" id="lnRoot" data-wz="${WZ}"></div>`;
   const after = () => {
     const { $, $$, toast, effNotice, attachAC } = ui;
@@ -551,6 +582,7 @@ export function viewLuarNegeri(ui) {
     const guard = resetGuard(toast);
     $('#lnReset').onclick = () => guard(() => { Object.assign(T, DEF()); WZ = 1; root.dataset.wz = '1'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Isian dikembalikan ke awal'); });
     render();
+    betaNotice();
   };
   return { html, after };
 }

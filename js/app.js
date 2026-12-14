@@ -50,7 +50,7 @@ const TOOLS = [
       { k: 'uji', h: '#/uji', t: 'Uji Perjalanan', i: 'clipboard-check', d: 'Kertas kerja: sandingkan angka riil tagihan perjalanan dinas dengan SBM; selisih dan status langsung tampil; unduh draf kuitansi dan rincian (Word)' },
       { k: 'massal', h: '#/massal', t: 'Perjadin (banyak asal)', i: 'users', d: 'Satu kegiatan di satu kota, peserta dari banyak kota asal; unduh PDF dan Excel' },
       { k: 'tujuan', h: '#/tujuan', t: 'Perjadin (banyak tujuan)', i: 'map-pin', d: 'Satu surat tugas, rute berantai sampai 3 kota tujuan; unduh PDF' },
-      { k: 'luarnegeri', h: '#/luarnegeri', t: 'Perjadin Luar Negeri', i: 'plane-takeoff', d: 'Perjalanan dinas jabatan ke 1 sampai 3 negara: golongan A–D, kelas pesawat, uang harian kegiatan dan waktu perjalanan; unduh PDF' },
+      { k: 'luarnegeri', h: '#/luarnegeri', t: 'Perjadin Luar Negeri', i: 'plane-takeoff', beta: true, d: 'Perjalanan dinas jabatan ke 1 sampai 3 negara: golongan A–D, kelas pesawat, uang harian kegiatan dan waktu perjalanan; unduh PDF' },
       { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
       { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', d: 'Cari ketentuan PMK perjalanan dinas dalam negeri (113/2012 jo. 119/2023) dan luar negeri (164/2015 jo. 227/2016 dan 181/2019): bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
     ],
@@ -325,7 +325,7 @@ function sideHtml() {
   }).join('');
   const toolLinks = TOOLS.map((t) => {
     if (t.sub && !t.flat) {
-      const body = stagger([`<div class="fly-h">${ic(t.i)}${esc(t.t)}</div>`, ...t.sub.filter((x) => !x.hideSide).map((x) => `<a class="acc-it${x.soon ? ' soon-it' : ''}" href="${x.h}" data-item="tool:${x.k}" title="${esc(x.t)}${x.soon ? ' (segera hadir)' : ''}">${ic(x.i)}<span>${esc(x.t)}</span>${x.soon ? ic('clock', 'lk') : ''}</a>`)]);
+      const body = stagger([`<div class="fly-h">${ic(t.i)}${esc(t.t)}</div>`, ...t.sub.filter((x) => !x.hideSide).map((x) => `<a class="acc-it${x.soon ? ' soon-it' : ''}" href="${x.h}" data-item="tool:${x.k}" title="${esc(x.t)}${x.soon ? ' (segera hadir)' : ''}">${ic(x.i)}<span>${esc(x.t)}</span>${x.soon ? ic('clock', 'lk') : ''}${x.beta ? '<em class="side-beta">Beta</em>' : ''}</a>`)]);
       return acc(t.k, t.t, t.i, '', body);
     }
     return `<a class="side-link" href="${t.h}" data-side="${t.k}" data-tip="${esc(t.t)}">${ic(t.i)}<span>${esc(t.t)}</span>${t.soon ? '<em class="side-soon">Segera</em>' : ''}</a>`;
@@ -1644,7 +1644,7 @@ function viewHitung() {
 function viewAlat() {
   const card = (t) => {
     const star = (k) => (isSaved('alat:' + k) ? `<span class="al-fav" title="Favorit">${ic('star')}</span>` : '');
-    const subs = (t.sub || []).map((x) => `<a class="al-sub" href="${x.h}">${ic(x.i)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${x.soon ? '<span class="chip sm soon">Segera</span>' : star(x.k)}</a>`).join('');
+    const subs = (t.sub || []).map((x) => `<a class="al-sub" href="${x.h}">${ic(x.i)}<span><b>${esc(x.t)}${x.beta ? ' <em class="beta-tag sm">Beta</em>' : ''}</b><small>${esc(x.d)}</small></span>${x.soon ? '<span class="chip sm soon">Segera</span>' : star(x.k)}</a>`).join('');
     return `<section class="card al-card${t.soon ? ' soon' : ''}">
       <a class="al-head" href="${t.h}"><span class="tool-ico">${ic(t.i)}</span><span class="al-tx"><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span>${t.soon ? '<span class="chip">Segera hadir</span>' : ''}</a>
       ${subs ? `<div class="al-subs">${subs}</div>` : ''}
