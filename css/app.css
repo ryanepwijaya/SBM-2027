@@ -2522,6 +2522,9 @@ textarea.fb-in { height: auto; min-height: 120px; padding: 10px 12px; resize: ve
 /* ===== Cari Pasal Perjalanan Dinas ===== */
 .ps-search { margin-top: 4px; }
 .ps-sug { margin: 10px 0 14px; }
+.ps-set { margin-bottom: 10px; }
+.ps-set a { display: inline-flex; align-items: center; gap: 7px; }
+.ps-set a svg { width: 16px; height: 16px; }
 .ps-sug button { font: inherit; cursor: pointer; }
 .ps-count { margin: 4px 2px 10px; }
 .ps-card { padding: 16px 18px; margin-bottom: 12px; }

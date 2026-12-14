@@ -52,7 +52,7 @@ const TOOLS = [
       { k: 'tujuan', h: '#/tujuan', t: 'Perjadin (banyak tujuan)', i: 'map-pin', d: 'Satu surat tugas, rute berantai sampai 3 kota tujuan; unduh PDF' },
       { k: 'luarnegeri', h: '#/luarnegeri', t: 'Perjadin Luar Negeri', i: 'plane-takeoff', d: 'Perjalanan dinas jabatan ke 1 sampai 3 negara: golongan A–D, kelas pesawat, uang harian kegiatan dan waktu perjalanan; unduh PDF' },
       { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
-      { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', d: 'Cari ketentuan di PMK 113/2012 sebagaimana diubah PMK 119/2023: bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
+      { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', d: 'Cari ketentuan PMK perjalanan dinas dalam negeri (113/2012 jo. 119/2023) dan luar negeri (164/2015 jo. 227/2016 dan 181/2019): bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
     ],
   },
   {
@@ -511,7 +511,7 @@ function renderPalette(q) {
     const r = search(q);
     const nq = norm(q);
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
-    if (nq.length >= 3 && norm('pmk 113 119 2012 2023 perjalanan dinas dalam negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK 113/PMK.05/2012 dan PMK 119/2023 (PDF dan pasal yang dipakai)', i: 'scale' });
+    if (nq.length >= 3 && norm('pmk 113 119 2012 2023 164 227 181 2015 2016 2019 perjalanan dinas dalam negeri luar negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK perjalanan dinas dalam negeri dan luar negeri (PDF dan pasal yang dipakai)', i: 'scale' });
     if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Beri Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
     if (tools.length) secs.push({ t: 'Alat bantu', items: tools.slice(0, 4).map((t) => item({ href: t.h, t: t.t, d: t.d, i: t.i, k: 'Alat' })) });
     if (r.best.length) secs.push({ t: 'Langsung ke', items: r.best.slice(0, 6).map((x) => item({ ...x, i: x.kind === 'Rute' ? 'route' : x.kind === 'Daerah' ? 'map' : x.kind === 'Bab' ? 'plane' : 'corner-down-left', k: x.kind })) });
@@ -1255,7 +1255,7 @@ function updateResults(q) {
   if (r.pens.length) html += `<div class="res-group"><div class="res-title">Dalam teks aturan</div><div class="card list">${r.pens.map((x) => li({ ...x, snip: true }, `<span class="chip">${esc(x.src)}</span>`)).join('')}</div></div>`;
   if (!pasalReady()) loadPasal().then(() => { if (($('#q')?.value ?? '') === q) updateResults(q); }).catch(() => {});
   const ph = pasalReady() ? pasalHits(q, 5) : [];
-  if (ph.length) html += `<div class="res-group"><div class="res-title">Pasal PMK Perjalanan Dinas</div><div class="card list">${ph.map((x) => li({ ...x, snip: true }, `<span class="chip">${esc(x.src)}</span>`)).join('')}</div><a class="small res-more" href="#/pasal?q=${encodeURIComponent(q)}">Lihat semua pasal yang memuat “${esc(q)}” ›</a></div>`;
+  if (ph.length) html += `<div class="res-group"><div class="res-title">Pasal PMK Perjalanan Dinas</div><div class="card list">${ph.map((x) => li({ ...x, snip: true }, `<span class="chip">${esc(x.src)}</span>`)).join('')}</div><a class="small res-more" href="${ph[0].href}">Lihat semua pasal yang memuat “${esc(q)}” ›</a></div>`;
   if (r.soon.length) html += `<div class="res-group"><div class="res-title">Belum tersedia di versi ini</div><div class="card list">${r.soon.map((b) => `<a class="li soon" href="#/b/${b.id}"><div class="grow"><div class="t">${esc(b.title)}</div><div class="d">${esc(babByKel(b.kel)?.name || '')} · ${lampShort(b)}</div></div><span class="chip soon">Segera</span></a>`).join('')}</div></div>`;
   if (!html || (!r.best.length && !r.menus.length && !r.rows.length && !r.pens.length && !r.soon.length && !ph.length)) {
     html += `<div class="empty">Tidak ada hasil untuk <b>${esc(q)}</b>.<br><span class="small">Coba kata lain, mis. nama provinsi, kota, atau jenis biaya.</span></div>`;

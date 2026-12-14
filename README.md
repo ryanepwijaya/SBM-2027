@@ -138,7 +138,13 @@ Perjadin Luar Negeri dan penyesuaian Dinas Pindah luar negeri (Desember 2026) ju
 python3 scripts/build_pasal.py   # membaca docs/pmk-113-2012.pdf dan docs/pmk-119-2023.pdf (perlu pdftotext)
 ```
 
-Catatan: tanggal, Bagikan, dan Cari Pasal sudah tayang (Desember 2026) tetapi sengaja **belum** dicatat di `RILIS` atas permintaan pemilik; dicatat sekaligus bersama fitur berikutnya.
+Kumpulan kedua, **luar negeri** (`?set=ln`): `data/pmk-perjadin-ln.json` dari `scripts/build_pasal_ln.py`. Ketiga PDF (PMK 164/PMK.05/2015, 227/PMK.05/2016, 181/PMK.05/2019) adalah pindaian berlapis OCR. Pembersihan: (1) otomatis, kata yang tidak dikenal diganti hanya bila pola salah baca umum (cl→d, 1→r, rn→m, …) menghasilkan kata yang ada di kamus dari teks digital PMK 113/2012, PMK 54/2026, KMK 296/2026, PMK 32/2025; kata terpotong digabung bila gabungannya ada di kamus; (2) daftar `FIX`/`BFIX` untuk sisanya (dicek ke gambar halaman). Pasal 12, 13, 20, 25, 27, 31 memakai bunyi PMK 227/2016; Pasal 29, 29A (BAB IXA) dan 30 memakai bunyi PMK 181/2019; Pasal II PMK 181/2019 (peralihan) ikut. Lampiran: Lampiran I dan VI PMK 164/2015 plus Lampiran A–H PMK 181/2019 (judul + halaman PDF). Skrip memeriksa nomor pasal 1–40 dan daftar pasal yang diubah; bila OCR berubah, assert akan gagal. Halaman Cari Pasal punya tab Dalam negeri/Luar negeri dan memberi petunjuk bila kata kunci juga ada di kumpulan lain; palet Ctrl K dan halaman Cari menggabungkan hasil kedua kumpulan.
+
+```
+python3 scripts/build_pasal_ln.py   # membaca docs/pmk-164-2015.pdf, pmk-227-2016.pdf, pmk-181-2019.pdf (+ PDF digital sebagai kamus)
+```
+
+Catatan: tanggal, Bagikan, Cari Pasal (termasuk kumpulan luar negeri), Favorit alat bantu, dan Perjadin Luar Negeri sudah tayang (Desember 2026) tetapi sengaja **belum** dicatat di `RILIS` atas permintaan pemilik; dicatat sekaligus bersama fitur berikutnya.
 
 ## Statistik kunjungan
 
