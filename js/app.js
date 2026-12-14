@@ -83,6 +83,14 @@ const REF_CRUMB = { t: 'Referensi', h: '#/jelajah', i: 'library' };
 // Urutan Alat Bantu: Biaya Per Wilayah paling atas, Unduh Tabel Biaya paling bawah (w = bobot urutan)
 TOOLS.forEach((t, i) => { t._i = i; });
 TOOLS.sort((a, b) => (a.w ?? 0) - (b.w ?? 0) || a._i - b._i);
+// Alat bantu yang bisa difavoritkan, satu daftar 'saved' dengan satuan biaya (kunci 'alat:<k>')
+const TOOL_FAV = new Map();
+TOOLS.forEach((t) => {
+  if (t.flat) TOOL_FAV.set(t.k, { k: t.k, h: t.h, t: t.t, i: t.i, d: t.d });
+  (t.sub || []).forEach((x) => { if (!x.soon && !TOOL_FAV.has(x.k)) TOOL_FAV.set(x.k, x); });
+});
+const toolFav = (key) => (typeof key === 'string' && key.startsWith('alat:') ? TOOL_FAV.get(key.slice(5)) : null);
+const toolAt = (path) => [...TOOL_FAV.values()].find((t) => t.h === path);
 const isDesk = () => window.matchMedia('(min-width: 1024px)').matches;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
 
@@ -223,6 +231,10 @@ function toggleSaved(k) {
   if (i >= 0) s.splice(i, 1); else s.unshift(k);
   store.set('saved', s);
   return i < 0;
+}
+// Favorit yang masih ada di data (alat bantu atau satuan biaya), urut terbaru dulu
+function favItems() {
+  return saved().map((k) => { const t = toolFav(k); if (t) return { tool: t }; const e = entry(k); return e ? { e } : null; }).filter(Boolean);
 }
 function pushRecent(k) {
   const r = store.get('recent', []).filter((x) => x !== k);
@@ -690,6 +702,7 @@ function route() {
   sideActive(side[0], side[1], side[2]);
   const sk = shareKeyOf(parts);
   if (sk) addShareBtn(sk);
+  addFavBtn('#/' + parts.join('/'));
   if (after) after();
 }
 
@@ -710,6 +723,26 @@ function addShareBtn(k) {
     copy(link, 'Tautan disalin. Isian ikut di dalam tautan, jadi penerima melihat angka yang sama.');
   };
   rst.before(b);
+}
+
+// Tombol favorit di kepala halaman alat bantu
+function addFavBtn(path) {
+  const t = toolAt(path);
+  const head = $('#main .page-head');
+  if (!t || !head) return;
+  const fk = 'alat:' + t.k;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn sm page-fav';
+  const paint = (on) => {
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'Hapus dari favorit' : 'Jadikan favorit: alat ini tampil di Akses cepat Beranda dan halaman Favorit';
+    b.innerHTML = `${ic('star')}<span>${on ? 'Favorit' : 'Jadikan favorit'}</span>`;
+  };
+  paint(isSaved(fk));
+  b.onclick = () => { const on = toggleSaved(fk); paint(on); toast(on ? 'Ditambahkan ke favorit' : 'Dihapus dari favorit'); };
+  const at = $('.page-share', head) || $('.page-reset', head);
+  if (at) at.before(b); else head.append(b);
 }
 
 const AUTHOR = { handle: '@ryanepwijaya', url: 'https://www.threads.com/@ryanepwijaya' };
@@ -766,8 +799,10 @@ function babFeature(b, i) {
 const HOME_RECS = ['uh-dn', 'penginapan', 'tiket-dn', 'taksi', 'rapat', 'honor-narasumber', 'konsumsi-rapat', 'uang-makan'];
 function viewHome() {
   const recent = store.get('recent', []).map(entry).filter(Boolean).slice(0, 5);
-  const fav = saved().map(entry).filter(Boolean).slice(0, 8);
-  const rec = HOME_RECS.map(entry).filter((e) => e && !fav.some((f) => f.key === e.key)).slice(0, 8 - fav.length);
+  const favAll = favItems();
+  const fav = favAll.slice(0, 8);
+  const rec = HOME_RECS.map(entry).filter((e) => e && !fav.some((f) => f.e && f.e.key === e.key)).slice(0, 8 - fav.length);
+  const qaTool = (t) => `<a class="qa fav" href="${t.h}"><span class="qa-ico">${ic(t.i)}</span><span class="qa-tx"><b>${esc(t.t)}</b><small>${ic('star')} Alat bantu</small></span></a>`;
   const qa = (e, isFav) => {
     const b = S.butir[e.butir];
     return `<a class="qa${isFav ? ' fav' : ''}" href="#/b/${e.butir}?t=${e.table}"><span class="qa-ico">${ic(e.icon)}</span><span class="qa-tx"><b>${esc(e.name)}</b><small title="${esc(lampShort(b))}">${isFav ? `${ic('star')} Favorit` : 'Rekomendasi'}</small></span></a>`;
@@ -788,8 +823,8 @@ function viewHome() {
       <div class="hx-stats"><span><b>${Y.rows}</b> baris data</span><span><b>${Object.keys(S.butir).length}</b> butir</span><span><b>${S.provList.length}</b> provinsi</span><span><b>${W.data ? W.data.places.length : 514}</b> kab/kota</span></div>
     </div>
   </section>
-  <h2 class="sec">${ic('star')} Akses cepat ${tip(`Favorit Anda tampil di sini (maksimal 8, yang terbaru dulu). Bila belum 8, sisanya diisi rekomendasi. Tambah favorit dengan tombol ${ic('star')} Jadikan favorit di halaman satuan biaya.`)}${fav.length ? `<a class="sec-more" href="#/tersimpan">Semua favorit (${saved().length})</a>` : ''}</h2>
-  <div class="qa-grid">${fav.map((e) => qa(e, true)).join('')}${rec.map((e) => qa(e, false)).join('')}</div>
+  <h2 class="sec">${ic('star')} Akses cepat ${tip(`Favorit Anda tampil di sini (maksimal 8, yang terbaru dulu). Bila belum 8, sisanya diisi rekomendasi. Tambah favorit dengan tombol ${ic('star')} Jadikan favorit di halaman satuan biaya atau alat bantu.`)}${fav.length ? `<a class="sec-more" href="#/tersimpan">Semua favorit (${favAll.length})</a>` : ''}</h2>
+  <div class="qa-grid">${fav.map((f) => (f.tool ? qaTool(f.tool) : qa(f.e, true))).join('')}${rec.map((e) => qa(e, false)).join('')}</div>
   <h2 class="sec">${ic('calculator')} Alat bantu <a class="sec-more" href="#/alat">Semua alat bantu</a></h2>
   <div class="ht-grid">${tools.map((t) => `<a class="ht" href="${t.h}"><span class="tool-ico">${ic(t.i)}</span><span class="ht-tx"><b>${t.t}</b><small>${t.d}</small></span></a>`).join('')}</div>
   ${recent.length ? `<h2 class="sec">${ic('history')} Terakhir dilihat</h2><div class="card list">${recent.map(entryRow).join('')}</div>` : ''}
@@ -1623,7 +1658,8 @@ function viewHitung() {
 
 function viewAlat() {
   const card = (t) => {
-    const subs = (t.sub || []).map((x) => `<a class="al-sub" href="${x.h}">${ic(x.i)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${x.soon ? '<span class="chip sm soon">Segera</span>' : ''}</a>`).join('');
+    const star = (k) => (isSaved('alat:' + k) ? `<span class="al-fav" title="Favorit">${ic('star')}</span>` : '');
+    const subs = (t.sub || []).map((x) => `<a class="al-sub" href="${x.h}">${ic(x.i)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${x.soon ? '<span class="chip sm soon">Segera</span>' : star(x.k)}</a>`).join('');
     return `<section class="card al-card${t.soon ? ' soon' : ''}">
       <a class="al-head" href="${t.h}"><span class="tool-ico">${ic(t.i)}</span><span class="al-tx"><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span>${t.soon ? '<span class="chip">Segera hadir</span>' : ''}</a>
       ${subs ? `<div class="al-subs">${subs}</div>` : ''}
@@ -1633,9 +1669,13 @@ function viewAlat() {
   <div class="al-grid">${TOOLS.map(card).join('')}</div>`;
 }
 function viewSaved() {
-  const sv = saved().map(entry).filter(Boolean);
-  return `<div class="page-head"><h1 class="title">Favorit</h1><p class="subtitle">Jenis satuan biaya yang Anda jadikan favorit, terbaru di atas. Delapan favorit terakhir tampil di Beranda. Tersimpan di perangkat ini.</p></div>
-  ${sv.length ? `<div class="card list">${sv.map(entryRow).join('')}</div>` : `<div class="empty">Belum ada favorit. Buka jenis satuan biaya lalu ketuk ${ic('star')} <b>Jadikan favorit</b>.</div>`}`;
+  const all = favItems();
+  const tools = all.filter((f) => f.tool).map((f) => f.tool);
+  const sv = all.filter((f) => f.e).map((f) => f.e);
+  const toolRow = (t) => `<a class="li" href="${t.h}"><span class="li-ico">${ic(t.i)}</span><div class="grow"><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div></div>${ic('chev', 'chev')}</a>`;
+  return `<div class="page-head"><h1 class="title">Favorit</h1><p class="subtitle">Alat bantu dan jenis satuan biaya yang Anda jadikan favorit, terbaru di atas. Delapan favorit terakhir tampil di Akses cepat Beranda. Tersimpan di perangkat ini.</p></div>
+  ${all.length ? `${tools.length ? `<h2 class="group-title">Alat bantu</h2><div class="card list">${tools.map(toolRow).join('')}</div>` : ''}${sv.length ? `<h2 class="group-title">Satuan biaya</h2><div class="card list">${sv.map(entryRow).join('')}</div>` : ''}`
+    : `<div class="empty">Belum ada favorit. Buka alat bantu atau jenis satuan biaya, lalu ketuk ${ic('star')} <b>Jadikan favorit</b>.</div>`}`;
 }
 
 /* ---------------- Lainnya ---------------- */
@@ -1892,11 +1932,13 @@ function viewMore(sub) {
   }
   const pref = store.get('theme', 'light');
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-  const nFav = saved().length;
+  const favs = favItems();
+  const nT = favs.filter((f) => f.tool).length, nE = favs.length - nT;
+  const favTxt = [nT ? `${nT} alat bantu` : '', nE ? `${nE} jenis satuan biaya` : ''].filter(Boolean).join(', ');
   const html = `
   <div class="page-head"><h1 class="title">Lainnya</h1></div>
   <div class="card list">
-    <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${nFav ? `${nFav} jenis satuan biaya` : 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
+    <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${favTxt || 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
   </div>
   <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Beri Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</small></span>${ic('chev', 'chev')}</a>
   <h2 class="group-title">Pengaturan</h2>

@@ -2215,11 +2215,11 @@ body.uj-noscroll { overflow: hidden; }
 @keyframes ujPop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .uj-modal, .uj-mbox { animation: none; } }
 /* Tombol Reset halaman alat: di kepala halaman, di luar langkah */
-.page-head:has(.page-reset) { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; }
-.page-head:has(.page-reset) > h1.title { flex: 1 1 0%; min-width: 0; margin: 0; }
-.page-head:has(.page-reset) > :not(h1):not(.page-reset):not(.page-share) { flex-basis: 100%; }
-.page-head:has(.page-reset) { flex-wrap: wrap; }
-.page-head .page-reset, .page-head .page-share { flex: none; order: 2; }
+.page-head:is(:has(.page-reset), :has(.page-fav)) { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.page-head:is(:has(.page-reset), :has(.page-fav)) > h1.title { flex: 1 1 0%; min-width: 0; margin: 0; }
+.page-head:is(:has(.page-reset), :has(.page-fav)) > :not(h1):not(.page-reset):not(.page-share):not(.page-fav) { flex-basis: 100%; }
+.page-head:is(:has(.page-reset), :has(.page-fav)) { flex-wrap: wrap; }
+.page-head .page-reset, .page-head .page-share, .page-head .page-fav { flex: none; order: 2; }
 .page-head .page-reset svg { width: 16px; height: 16px; }
 /* ===== Paragraf penjelasan: rata kiri-kanan (seperti dokumen PMK), baris terakhir rata kiri =====
    Hanya teks penjelasan/catatan beberapa baris. Label, tombol, judul, tabel, angka, dan deskripsi kartu pendek tetap rata kiri/kanan sesuai fungsinya. */
@@ -2514,8 +2514,10 @@ textarea.fb-in { height: auto; min-height: 120px; padding: 10px 12px; resize: ve
 .ms-f.tg-row .tg-msg { flex-basis: auto; width: 100%; }
 
 /* ===== Tombol Bagikan ===== */
-.page-share svg { width: 16px; height: 16px; }
-@media (max-width: 560px) { .page-share span { display: none; } .page-share { padding-inline: 10px; } }
+.page-share svg, .page-fav svg { width: 16px; height: 16px; }
+@media (max-width: 560px) { .page-share span, .page-fav span { display: none; } .page-share, .page-fav { padding-inline: 10px; } .page-head:is(:has(.page-reset), :has(.page-fav)) { column-gap: 8px; } }
+.al-fav { flex: none; margin-left: auto; align-self: center; }
+.al-sub .al-fav svg { width: 15px; height: 15px; margin: 0; fill: var(--gold); stroke: var(--gold); }
 
 /* ===== Cari Pasal Perjalanan Dinas ===== */
 .ps-search { margin-top: 4px; }

@@ -114,6 +114,10 @@ PDF Hitung Perjalanan, Perjadin (banyak tujuan), dan Dinas Pindah selalu memuat 
 
 Semua PDF memakai `pdfHead` dan `pdfFooter` (`js/hitung.js`): kaki halaman berisi disclaimer dengan bagian tebal (bukan dokumen resmi; keputusan pembayaran dan pertanggungjawaban wajib dicek ke PMK/KMK aslinya) dan tautan cek-sbm.vercel.app, tanpa nama akun.
 
+## Favorit alat bantu
+
+Halaman alat bantu (semua sub-alat di `TOOLS` plus Biaya Per Wilayah) punya tombol bintang `.page-fav` di kepala halaman (`addFavBtn`, dicocokkan lewat path hash ke `TOOL_FAV`). Kuncinya `alat:<k>` di daftar `saved` yang sama dengan satuan biaya, jadi urutan terbaru berlaku bersama. `favItems()` dipakai Akses cepat Beranda (maks. 8), halaman Favorit (dikelompokkan Alat bantu / Satuan biaya), hitungan di Lainnya, dan tanda bintang di halaman Alat Bantu. Belum dicatat di `RILIS` (dicatat akhir tahun).
+
 ## Tanggal perjalanan
 
 `js/tanggal.js`: baris Tanggal (opsional) di Hitung Perjalanan, Uji Perjalanan, dan Perjadin (banyak asal). `hmOf` menghitung hari = selisih kalender + 1 dan malam = selisih kalender (maks. 365 hari); hasilnya mengisi stepper Hari/Malam dan tetap bisa diubah. Mengubah hari/malam secara manual mengosongkan tanggal. Rentang tanggal ikut di ringkasan, PDF (baris Lama), dan baris ringkas Uji.
