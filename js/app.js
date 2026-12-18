@@ -10,6 +10,7 @@ import { viewPerubahan, viewUnduh } from './perubahan.js';
 import { viewLembur, viewPemeliharaan, viewPaket } from './alat2.js';
 import { viewTujuan } from './tujuan.js';
 import { viewLuarNegeri } from './luarnegeri.js';
+import { viewLnContoh } from './lncontoh.js';
 import { RILIS, APP_VER, APP_DATE, KIND, tgl, tglRentang } from './versi.js';
 import { wireTgl, clearTgl } from './tanggal.js';
 import { shareKeyOf, shareLink, openShared, shareTitle } from './bagi.js';
@@ -661,7 +662,7 @@ function route() {
         break;
       case 'rute': setNav('alat'); side = [null, 'tool:rute', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'SBM Perjalanan' }); ({ html, after } = viewRute(params)); break;
       case 'massal': setNav('alat'); side = [null, 'tool:massal', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin (banyak asal)' }); ({ html, after } = viewMassal({ $, $$, toast, effNotice, placeField, attachAC })); break;
-      case 'luarnegeri': setNav('alat'); side = [null, 'tool:luarnegeri', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin Luar Negeri' }); ({ html, after } = viewLuarNegeri({ $, $$, toast, effNotice, attachAC })); break;
+      case 'luarnegeri': setNav('alat'); side = [null, 'tool:luarnegeri', 'rute']; if (parts[1] === 'contoh') { cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin Luar Negeri', h: '#/luarnegeri', i: 'plane-takeoff' }, { t: 'Contoh Kasus' }); ({ html, after } = viewLnContoh({ toast })); break; } cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin Luar Negeri' }); ({ html, after } = viewLuarNegeri({ $, $$, toast, effNotice, attachAC })); break;
       case 'tujuan': case 'pindah': case 'uji': { setNav('alat'); const rt = TOOLS.find((x) => x.k === 'rute'); const t = rt.sub.find((x) => x.k === key); side = [null, 'tool:' + key, 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: t.t }); ({ html, after } = (key === 'tujuan' ? viewTujuan : key === 'uji' ? viewUji : viewPindah)({ $, $$, toast, effNotice, placeField, attachAC })); break; }
       case 'pasal': setNav('alat'); side = [null, 'tool:pasal', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Cari Pasal Perjalanan Dinas' }); ({ html, after } = viewPasal({ $, $$ }, params)); break;
       case 'hitung': setNav('alat'); side = [null, 'tool:hitung', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Hitung Perjalanan' }); ({ html, after } = viewHitung()); break;
