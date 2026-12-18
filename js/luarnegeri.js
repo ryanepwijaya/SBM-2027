@@ -17,9 +17,9 @@ export const MAX_NEG = 3;
 const KEY = 'luarnegeri';
 
 // Lampiran B PMK 181/2019: golongan Pelaksana SPD dan batas tertinggi kelas pesawat
-const KLS = [['eks', 'Eksekutif'], ['bis', 'Bisnis'], ['eko', 'Ekonomi']];
+const KLS = [['eks', 'First Class'], ['bis', 'Bisnis'], ['eko', 'Ekonomi']];
 const KORD = { eko: 0, bis: 1, eks: 2 };
-const KNM = { eks: 'Eksekutif', bis: 'Bisnis', eko: 'Ekonomi' };
+const KNM = { eks: 'First Class', bis: 'Bisnis', eko: 'Ekonomi' };
 export const GOLN = [
   { k: 'a1', g: 'A', s: 'Gol. A (1.a)', max: 'eks', pes: 'First/Eksekutif', who: 'Ketua dan Wakil Ketua Lembaga Tinggi Negara.' },
   { k: 'a2', g: 'A', s: 'Gol. A (1.b)', max: 'bis', pes: 'Business', who: 'Menteri, Gubernur/Wakil Gubernur, Bupati/Wakil Bupati, Walikota/Wakil Walikota, Duta Besar Luar Biasa dan Berkuasa Penuh/Kepala Perwakilan, dan pejabat negara lainnya yang setara termasuk Pimpinan Lembaga Pemerintah Non Kementerian dan Pimpinan Lembaga lain yang dibentuk berdasarkan peraturan perundang-undangan, Anggota Lembaga Tinggi Negara, Pejabat Eselon I, dan pejabat lainnya yang setara.' },
@@ -54,7 +54,7 @@ export const RIIL = [
 export const DEF = () => ({
   jenis: 'tusi',
   dest: [{ kota: '', neg: '', h: 1 }],
-  jam: [0, 0], inap: [false, false], pct: 40, antar: [],
+  jam: [1, 1], inap: [false, false], pct: 40, antar: [],
   org: { a1: 0, a2: 0, b: 0, c: 0, d: 1 },
   kelas: { a1: 'eks', a2: 'bis', b: 'bis', c: 'eko', d: 'eko' },
   romb: false, naik: { a1: 'A', a2: 'A', b: 'B', c: 'C', d: 'D' },
@@ -82,7 +82,7 @@ export function fixLN(T) {
     h: int(d?.h, 1, 365, 1),
   }));
   const n = T.dest.length;
-  T.jam = Array.from({ length: n + 1 }, (_, i) => int(Array.isArray(T.jam) ? T.jam[i] : 0, 0, 72, 0));
+  T.jam = Array.from({ length: n + 1 }, (_, i) => int(Array.isArray(T.jam) ? T.jam[i] : 1, 1, 72, 1));
   T.inap = Array.from({ length: n + 1 }, (_, i) => !!(Array.isArray(T.inap) && T.inap[i]));
   T.antar = Array.from({ length: Math.max(0, n - 1) }, (_, i) => cleanAmt(Array.isArray(T.antar) ? T.antar[i] : ''));
   T.pct = int(T.pct, 0, 40, 40);
@@ -297,7 +297,7 @@ const QDONE = new Set();       // pertanyaan yang sudah dijawab
 let QINIT = false, QALL = false;
 const KBO = new Set();         // baris kebijakan yang sedang dibuka untuk diubah
 export const lnjQ = { all: () => { QALL = true; } };
-const MAKSUD = (body) => fold(`${ic('circle-help')} Maksudnya apa?`, body);
+const LANJUT = (body) => fold(`${ic('circle-help')} Penjelasan lanjutan`, body);
 const dnName = (T) => (T.dn === 'tidak' ? 'Tidak dihitung' : T.dn === 'jkt' ? 'Berangkat dari Jakarta (taksi ke/dari bandara)' : `Dari ${lnCapitals().find((c) => c.id === T.asal)?.n || 'kota lain'}`);
 
 // Baris kebijakan: nilai yang dipakai + tombol Ubah; editornya baru terbuka bila diminta
@@ -313,49 +313,39 @@ function questions(T) {
   const caps = lnCapitals();
   const orgs = GOLN.filter((g) => T.org[g.k] > 0);
   const Q = [];
+  const chk = (label, tipTxt) => `<div class="ln-chk">${label}${tip(tipTxt)}</div>`;
 
   // 1. Jenis
   Q.push({
-    id: 'jenis', t: 'Perjalanan dinasnya untuk apa?', tip: 'Pilih jenis perjalanan dinas sesuai surat tugas. Jenis menentukan berapa hari uang harian dibayarkan.',
-    help: `<p>Jenis perjalanan dinas menentukan <b>berapa hari uang harian dibayarkan</b>. Daftarnya mengikuti Lampiran A PMK 181/2019:</p>
-      <ul class="ln-hint small">${JORD.map((k) => { const x = jOf(k); return `<li><b>${esc(JSHORT[k])}</b>: uang harian ${esc(x.hari)}${x.maxOrg ? `, paling banyak ${x.maxOrg} orang` : ''}.</li>`; }).join('')}</ul>
-      <p class="small">Untuk konferensi, pameran, dan training yang akomodasinya disediakan pengundang atau penyelenggara, uang harian paling tinggi 30%. Ini ditanyakan nanti di pertanyaan <b>Ada kondisi khusus?</b></p>
-      <p class="small">${pdRef('lnKomp')} ${pdRef('lnKet')}</p>`,
-    body: `<div class="ln-jcs" role="radiogroup" aria-label="Jenis perjalanan dinas">${JORD.map((k) => { const x = jOf(k); const on = k === T.jenis; return `<button type="button" class="ln-jc${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-jen="${k}"><b>${esc(JSHORT[k])}</b><small>${esc(x.n)}</small><span class="ln-jc-h">${ic('calendar')}Uang harian ${esc(x.hari)}</span></button>`; }).join('')}</div>`,
+    id: 'jenis', t: 'Jenis Perjalanan Dinas', tip: 'Pilih sesuai surat tugas. Jenis menentukan berapa hari uang harian dibayarkan.',
+    body: `<div class="ln-jcs" role="radiogroup" aria-label="Jenis perjalanan dinas">${JORD.map((k) => { const x = jOf(k); const on = k === T.jenis; return `<button type="button" class="ln-jc${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-jen="${k}"><b>${esc(JSHORT[k])}</b><small>${esc(x.n)}</small><span class="ln-jc-h">${ic('calendar')}Uang harian ${esc(x.hari)}${x.maxOrg ? `, paling banyak ${x.maxOrg} orang` : ''}</span></button>`; }).join('')}</div>
+      <div class="kp-pd">${pdRef('lnKomp')}</div>`,
+    more: `<p>Untuk konferensi, pameran, dan training yang akomodasinya disediakan pengundang atau penyelenggara, uang harian selama kegiatan paling tinggi 30%. Pilihannya ada di langkah <b>Ketentuan Khusus</b>. ${pdRef('lnKet')}</p>`,
     sum: `${JSHORT[T.jenis]} · uang harian ${J.hari}${J.maxOrg ? `, paling banyak ${J.maxOrg} orang` : ''}`, ok: true,
   });
 
-  // 2. Tujuan
+  // 2. Negara tujuan
   const dests = T.dest.map((d, i) => `<div class="tj-d" data-i="${i}">
-      <div class="tj-dh"><span class="tj-n">${i + 1}</span><b>${n > 1 ? `Negara tujuan ${i + 1}` : 'Negara tujuan'}</b>${n > 1 ? `<button type="button" class="icon-btn sm tj-del" data-del="${i}" aria-label="Hapus tujuan ${i + 1}">${ic('x')}</button>` : ''}</div>
+      <div class="tj-dh"><span class="tj-n">${i + 1}</span><b>${n > 1 ? `Negara tujuan ${i + 1}` : 'Negara tujuan'}</b>${i === 0 ? tip('Ketik nama kota atau negara. <b>Kota</b> dipakai untuk tiket pesawat: SBM memuat tiket pergi-pulang dari Jakarta ke kota tertentu. <b>Negara</b> terisi otomatis untuk tarif uang harian. Kota tidak ada di tabel tiket? Pilih negaranya saja, lalu isi tiketnya di <b>Biaya Riil Lainnya</b>.') : ''}${n > 1 ? `<button type="button" class="icon-btn sm tj-del" data-del="${i}" aria-label="Hapus tujuan ${i + 1}">${ic('x')}</button>` : ''}</div>
       <div class="route-form">${fieldAC('lnD' + i, 'Kota atau negara', d.kota || d.neg, 'Ketik kota atau negara, mis. Tokyo, Belanda…')}</div>
-      <label class="kp-fld"><span>Negara untuk uang harian</span><select class="sel" data-neg="${i}"><option value="">Pilih negara…</option>${negList().map((x) => `<option${x === d.neg ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+      <label class="kp-fld"><span>Negara untuk uang harian ${i === 0 ? tip('Terisi otomatis dari kota dan bisa diganti. Negara yang tidak tercantum di SBM mengikuti negara tempat Perwakilan RI yang membawahinya berkedudukan (penjelasan SBM uang harian luar negeri).') : ''}</span><select class="sel" data-neg="${i}"><option value="">Pilih negara…</option>${negList().map((x) => `<option${x === d.neg ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
     </div>`).join('');
   const missNeg = T.dest.map((d, i) => (d.neg ? null : n > 1 ? `negara tujuan ${i + 1}` : 'negara tujuan')).filter(Boolean);
   Q.push({
-    id: 'tujuan', t: 'Ke negara mana saja?', tip: `Isi 1 sampai ${MAX_NEG} negara, urut sesuai rute perjalanan.`,
-    help: `<ul class="ln-hint small">
-      <li><b>Kota</b> dipakai untuk tiket pesawat. SBM memuat tarif tiket pergi-pulang dari Jakarta ke kota-kota tertentu.</li>
-      <li><b>Negara</b> dipakai untuk tarif uang harian. Negara terisi otomatis dari kota dan bisa diganti.</li>
-      <li>Kota tujuan tidak ada di tabel tiket? Pilih negaranya saja; tiketnya diisi sendiri di pertanyaan <b>biaya lain</b>.</li>
-      <li>Negara yang tidak tercantum di SBM mengikuti negara tempat Perwakilan RI yang membawahinya berkedudukan (penjelasan SBM uang harian luar negeri).</li>
-      <li>Lebih dari satu negara: urutkan sesuai rute. Aplikasi memperkirakan tiket ruas pertama dan terakhir sebesar ½ tarif pergi-pulang SBM. Tiket antarnegara diisi perkiraannya sendiri karena SBM tidak memuatnya.</li>
-    </ul>`,
+    id: 'tujuan', t: 'Negara Tujuan', tip: `1 sampai ${MAX_NEG} negara, diurutkan sesuai rute perjalanan.`,
     body: `<div class="tj-list">${dests}</div>
       ${n < MAX_NEG ? `<button type="button" class="btn sm tj-add" id="lnAdd">${ic('plus')} Tambah negara tujuan <small>(maks. ${MAX_NEG})</small></button>` : `<div class="muted small">Paling banyak ${MAX_NEG} negara tujuan.</div>`}
       <div class="tj-route muted small">${ic('route')}<span id="lnRoute">${esc(routeTxt(T))}</span></div>`,
+    more: `<p>Bila lebih dari satu negara, urutkan sesuai rute. SBM hanya memuat tiket pergi-pulang dari Jakarta, sehingga aplikasi memperkirakan tiket ruas pertama dan terakhir sebesar ½ tarif pergi-pulang SBM. Tiket antarnegara diisi perkiraannya di langkah <b>Waktu Perjalanan</b>.</p>`,
     sum: routeTxt(T), ok: !missNeg.length, miss: missNeg,
   });
 
-  // 3. Hari kegiatan
+  // 3. Lama kegiatan
   if (!J.noKeg) Q.push({
-    id: 'hari', t: 'Berapa hari kegiatannya di tiap negara?', tip: 'Hari pelaksanaan kegiatan saja, tanpa hari di perjalanan.',
-    help: `<ul class="ln-hint small">
-      <li>Isi jumlah hari kegiatan sesuai jadwal acara di negara itu. Contoh: sidang tanggal 3 sampai 5 Juni = <b>3 hari</b>.</li>
-      <li>Hari di pesawat dan transit <b>tidak</b> dihitung di sini; itu ditanyakan di pertanyaan berikutnya.</li>
-      <li>Untuk jenis <b>${esc(JSHORT[T.jenis])}</b>, uang harian dibayarkan ${esc(J.hari)}. ${pdRef('lnKomp')}</li>
-    </ul>`,
-    body: T.dest.map((d, i) => `<div class="kp-row"><span class="kp-lbl">${esc(destName(d))}${d.kota && d.neg ? ` <small class="muted">${esc(d.neg)}</small>` : ''}</span>${stp('h:' + i, d.h, 1, 365, `Hari kegiatan di ${destName(d)}`)}</div>`).join(''),
+    id: 'hari', t: 'Lama Kegiatan', tip: 'Jumlah hari pelaksanaan kegiatan di tiap negara sesuai jadwal acara.',
+    body: `<p class="lq-note">${ic('info')}<span>Isi hari pelaksanaan kegiatan saja. Hari di perjalanan <b>tidak dihitung di sini</b>; diisi di langkah <b>Waktu Perjalanan</b>.</span></p>
+      ${T.dest.map((d, i) => `<div class="kp-row"><span class="kp-lbl">${esc(destName(d))}${d.kota && d.neg ? ` <small class="muted">${esc(d.neg)}</small>` : ''}</span>${stp('h:' + i, d.h, 1, 365, `Hari kegiatan di ${destName(d)}`)}</div>`).join('')}
+      <div class="muted small kp-note">Uang harian untuk ${esc(JSHORT[T.jenis].toLowerCase())} dibayarkan ${esc(J.hari)}. ${pdRef('lnKomp')}</div>`,
     sum: T.dest.map((d) => `${destName(d)} ${d.h} hari`).join(' · '), ok: true,
   });
 
@@ -364,55 +354,50 @@ function questions(T) {
     const mid = r > 0 && r < n;
     return `<div class="ln-ruas">
       <div class="ln-rh"><b>Ruas ${r + 1}</b><span>${esc(ruasName(T, r))}</span></div>
-      <div class="kp-row"><span class="kp-lbl">Lama perjalanan (jam)</span><span class="ln-jam">${stp('jam:' + r, j, 0, 72, `Jam perjalanan ruas ${r + 1}`)}<small class="muted">= ${jamHari(j)} hari</small></span></div>
-      <label class="iv-lock"><input type="checkbox" data-inap="${r}"${T.inap[r] ? ' checked' : ''}><span>Perlu menginap saat transit (tidak ditanggung maskapai) atau setibanya di tujuan: uang harian 100%</span></label>
+      <div class="kp-row"><span class="kp-lbl">Lama perjalanan (jam) ${r === 0 ? tip('Waktu di pesawat, waktu transit bila memang perlu transit, dan waktu tempuh dari bandara ke tempat tujuan (Pasal 8 ayat (2) dan (3) PMK 164/2015). Jam diubah menjadi hari: 1–24 jam = 1 hari, 25–48 jam = 2 hari, 49–72 jam = 3 hari. Contoh: terbang 14 jam + transit 5 jam + ke hotel 1 jam = 20 jam = 1 hari.') : ''}</span><span class="ln-jam">${stp('jam:' + r, j, 1, 72, `Jam perjalanan ruas ${r + 1}`)}<small class="muted">= ${jamHari(j)} hari</small></span></div>
+      ${chk(`<label class="iv-lock"><input type="checkbox" data-inap="${r}"${T.inap[r] ? ' checked' : ''}><span>Perlu menginap saat transit (tidak ditanggung maskapai) atau setibanya di tujuan</span></label>`, 'Centang hanya bila memang perlu menginap: saat transit dan penginapannya tidak ditanggung penyedia moda transportasi, atau setibanya di tempat tujuan. Untuk ruas ini uang harian dibayar penuh, bukan dibatasi persen di bawah (Pasal 13 ayat (5a) PMK 227/2016).')}
       ${mid ? `<label class="kp-fld"><span>Perkiraan tiket ruas ini per orang ${tip('SBM hanya memuat tiket pergi-pulang dari Jakarta. Tiket antarnegara dibayar sesuai biaya riil; isi perkiraan tarif per orang.')}</span><span class="kp-kurs"><b>US$</b><input type="text" inputmode="decimal" autocomplete="off" data-antar="${r - 1}" placeholder="mis. 350" value="${esc(T.antar[r - 1] || '')}"></span></label>` : ''}
     </div>`;
   }).join('');
   Q.push({
-    id: 'jam', t: 'Berapa lama di perjalanan?', tip: 'Jam perjalanan tiap ruas, termasuk transit. Jam diubah otomatis menjadi hari.',
-    help: `<p><b>Apa itu jam perjalanan?</b> Waktu yang diperlukan untuk berangkat dan pulang, yaitu (Pasal 8 ayat (2) dan (3) PMK 164/2015):</p>
-      <ul class="ln-hint small">
-        <li>waktu di moda transportasi (di pesawat);</li>
-        <li>waktu transit, kalau memang perlu transit;</li>
-        <li>waktu tempuh dari bandara ke tempat tujuan, dan dari tempat tujuan kembali ke tempat bertolak.</li>
-      </ul>
-      <p class="small">Diisi <b>per ruas</b>. Ruas 1: Jakarta ke negara pertama. Ruas terakhir: kembali ke Jakarta. Kalau ada beberapa negara, ruas di tengah adalah perjalanan antarnegara.</p>
-      <p class="small"><b>Jam menjadi hari</b> (Pasal 8 ayat (4)): 1–24 jam = 1 hari, 25–48 jam = 2 hari, 49–72 jam = 3 hari. Contoh: terbang 14 jam + transit 5 jam + ke hotel 1 jam = 20 jam = <b>1 hari</b>. ${pdRef('lnJam')}</p>
-      <p class="small"><b>Uang harian hari perjalanan</b> paling tinggi 40% dari tarif (Pasal 13 ayat (5) PMK 227/2016), atau 100% kalau perlu menginap saat transit yang tidak ditanggung maskapai atau setibanya di tujuan (Pasal 13 ayat (5a)). ${pdRef('lnUh40')} ${pdRef('lnUh100')}</p>`,
+    id: 'jam', t: 'Waktu Perjalanan', tip: 'Lama perjalanan tiap ruas dalam jam, termasuk transit. Jam diubah otomatis menjadi hari.',
     body: ruas + kbLine('pct', 'Uang harian hari perjalanan', T.pct, 40,
       'PMK: paling tinggi 40% dari tarif uang harian. Besaran yang dipakai mengikuti kebijakan PPK/satker. Tarif mengikuti negara tujuan ruas; ruas pulang memakai negara tujuan terakhir.',
       `<div class="kp-row"><span class="kp-lbl">Persen uang harian</span><span class="ln-jam">${stp('pct', T.pct, 0, 40, 'Persen uang harian waktu perjalanan')}<small class="muted">% (paling tinggi 40%)</small></span></div>`,
-      `${pdRef('lnUh40')} ${pdRef('lnUh100')}`),
+      `${pdRef('lnUh40')} ${pdRef('lnUh100')}`)
+      + `<div class="kp-pd">${pdRef('lnJam')}</div>`,
     sum: `${T.jam.map((j, r) => `ruas ${r + 1}: ${j} jam = ${jamHari(j)} hari${T.inap[r] ? ' (menginap)' : ''}`).join(' · ')} · uang harian ${T.pct}%`, ok: true,
   });
 
-  // 5. Pelaksana
+  // 5. Pelaksana SPD
   const tot = GOLN.reduce((a, g) => a + T.org[g.k], 0);
   Q.push({
-    id: 'org', t: 'Siapa saja yang berangkat?', tip: 'Isi jumlah orang per golongan. Golongan menentukan tarif uang harian dan batas kelas pesawat.',
-    help: `<p><b>Golongan saya yang mana?</b> Golongan dipakai untuk tarif uang harian dan batas kelas pesawat. Golongan ditetapkan PPK saat menerbitkan SPD.</p>${golGuideBody()}`,
+    id: 'org', t: 'Pelaksana SPD', tip: 'Jumlah orang per golongan. Golongan menentukan tarif uang harian dan batas kelas pesawat.',
     body: `<div class="kp-ptab nk" role="table" aria-label="Pelaksana per golongan">
         <div class="kp-ph" role="row"><span role="columnheader">Golongan</span><span role="columnheader" class="r">Jumlah orang</span></div>
-        ${GOLN.map((g) => `<div class="kp-p" role="row"><span class="kp-pn" role="cell"><b>${esc(g.s)}</b></span><span role="cell" class="r">${stp('org:' + g.k, T.org[g.k], 0, 999, 'Pelaksana ' + g.s)}</span></div>`).join('')}
-      </div>`,
+        ${GOLN.map((g) => `<div class="kp-p" role="row"><span class="kp-pn" role="cell"><b>${esc(g.s)}</b> ${tip(`<b>${esc(g.s)}</b>: ${esc(g.who)}<br>Pesawat paling tinggi: <i>${esc(g.pes)}</i>.`, 'Siapa saja ' + g.s)}</span><span role="cell" class="r">${stp('org:' + g.k, T.org[g.k], 0, 999, 'Pelaksana ' + g.s)}</span></div>`).join('')}
+      </div>
+      <div class="kp-pd">${pdRef('lnGol')}</div>`,
+    more: `<ul class="ln-hint small">
+      <li>Pejabat Eselon I dan pejabat negara lainnya yang setara: <b>Gol. A (1.b)</b>.</li>
+      <li>Pejabat Eselon II dan PNS golongan IV/c ke atas: <b>Gol. B</b>.</li>
+      <li>PNS golongan III/c sampai IV/b: <b>Gol. C</b>. PNS lainnya (III/b ke bawah): <b>Gol. D</b>.</li>
+      <li>Pejabat Eselon III dan IV tidak disebut tersendiri, jadi golongannya mengikuti pangkat PNS-nya (mis. IV/a: C; III/b: D).</li>
+      <li>Golongan ditetapkan PPK dalam penerbitan SPD. ${pdRef('lnPpk')} Bagi PPPK dan Pihak Lain, penyetaraan ditetapkan KPA; istri/suami disamakan dengan suami/istrinya. ${pdRef('lnPihak')}</li>
+    </ul>`,
     sum: orgs.length ? orgs.map((g) => `${g.s}: ${T.org[g.k]} orang`).join(' · ') : 'Belum ada', ok: tot > 0 || (T.loc && T.locN > 0), miss: ['jumlah pelaksana'],
   });
 
   // 6. Kelas pesawat (hanya golongan yang berangkat)
   if (orgs.length) Q.push({
-    id: 'kelas', t: 'Naik pesawat kelas apa?', tip: 'Terisi kelas tertinggi yang boleh dipakai tiap golongan. Kelas yang lebih rendah tetap boleh.',
-    help: `<ul class="ln-hint small">
-      <li>Pilihan yang terisi adalah <b>batas tertinggi</b> kelas pesawat untuk golongan itu menurut Lampiran B PMK 181/2019. Kelas yang lebih rendah tetap boleh.</li>
-      <li>Gol. A (1.a): <i>First/Eksekutif</i>. Gol. A (1.b) dan B: <i>Business</i>. Gol. C dan D: <i>Published/Ekonomi</i>.</li>
-      <li>Klasifikasi moda transportasi ditetapkan PPK dalam penerbitan SPD. ${pdRef('lnPpk')}</li>
-    </ul><p class="small">${pdRef('lnGol')}</p>`,
-    body: orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">${esc(g.s)} <small class="muted">${T.org[g.k]} orang</small></span><select class="sel kp-kelas" data-kelas="${g.k}" aria-label="Kelas pesawat ${esc(g.s)}">${KLS.filter(([k]) => KORD[k] <= KORD[g.max]).map(([k, t]) => `<option value="${k}"${T.kelas[g.k] === k ? ' selected' : ''}>${t}${k === g.max ? ' (batas tertinggi)' : ''}</option>`).join('')}</select></div>`).join('')
+    id: 'kelas', t: 'Kelas Pesawat', tip: 'Terisi kelas tertinggi yang boleh dipakai tiap golongan. Kelas yang lebih rendah tetap boleh.',
+    body: orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">${esc(g.s)} <small class="muted">${T.org[g.k]} orang</small> ${tip(`Batas tertinggi ${esc(g.s)}: <i>${esc(g.pes)}</i> (Lampiran B PMK 181/2019). Kelas yang lebih rendah tetap boleh.`, 'Kelas ' + g.s)}</span><select class="sel kp-kelas" data-kelas="${g.k}" aria-label="Kelas pesawat ${esc(g.s)}">${KLS.filter(([k]) => KORD[k] <= KORD[g.max]).map(([k, t]) => `<option value="${k}"${T.kelas[g.k] === k ? ' selected' : ''}>${t}${k === g.max ? ' (batas tertinggi)' : ''}</option>`).join('')}</select></div>`).join('')
       + `<div class="kp-pd">${KB()} ${pdRef('lnGol')}</div>`,
+    more: `<p>Klasifikasi moda transportasi ditetapkan PPK dalam penerbitan SPD. ${pdRef('lnPpk')} Angkutan darat dan air untuk semua golongan: <i>Business</i>, dalam batas terendah.</p>`,
     sum: orgs.map((g) => `${g.s}: ${KNM[T.kelas[g.k]]}`).join(' · '), ok: true,
   });
 
-  // 7. Kondisi khusus
+  // 7. Ketentuan khusus
   const naikSel = (g) => `<select class="sel kp-kelas" data-naik="${g.k}" aria-label="Tarif uang harian ${esc(g.s)}">${GL.slice(0, GL.indexOf(g.g) + 1).map((x) => `<option value="${x}"${T.naik[g.k] === x ? ' selected' : ''}>Tarif Gol. ${x}</option>`).join('')}</select>`;
   const uhkOpts = [['biasa', 'Penuh'], ...(J.akom ? [['akom', 'Akomodasi disediakan']] : []), ['ktt', 'Kegiatan Kepala Negara']];
   const khusus = [];
@@ -421,54 +406,41 @@ function questions(T) {
   if (T.loc) khusus.push(`${T.locN} pegawai setempat (${T.locP}%)`);
   if (T.uhk !== 'biasa') khusus.push(`${T.uhk === 'akom' ? 'akomodasi disediakan' : 'kegiatan Kepala Negara'} (${T.pk}%)`);
   Q.push({
-    id: 'khusus', t: 'Ada kondisi khusus?', tip: 'Lewati kalau tidak ada. Centang yang sesuai; rinciannya muncul setelah dicentang.', opt: true,
-    help: `<ul class="ln-hint small">
-      <li><b>Rombongan</b>: perjalanan beramai-ramai yang tidak terpisahkan. Golongan uang harian dapat disamakan supaya semua bisa menginap di satu tempat; kalau tidak memungkinkan, golongan yang lebih rendah dapat dinaikkan 1 tingkat atau lebih (Pasal 15 ayat (4) dan (5)). ${pdRef('lnRomb')}</li>
-      <li><b>Suami/istri ikut</b> (bila diizinkan): uang harian paling tinggi 80% dari uang harian suami/istrinya; golongan dan kelas pesawat disamakan. ${pdRef('lnKet')} ${pdRef('lnPihak')}</li>
-      <li><b>Pegawai setempat (local staff)</b>: uang harian paling tinggi 80% dari tarif terendah (Gol. D). Tiketnya tidak dari Jakarta. ${pdRef('lnKet')}</li>
-      <li><b>Akomodasi disediakan</b> pengundang/penyelenggara (konferensi, pameran, training): uang harian selama kegiatan paling tinggi 30%. ${pdRef('lnKet')}</li>
-      <li><b>Kegiatan yang dihadiri Kepala Negara/Kepala Pemerintahan</b>, bila uang harian tidak mencukupi untuk penginapan: uang harian paling tinggi 30%, penginapan dibayar riil (ketentuan SBM uang harian luar negeri).</li>
-    </ul>`,
+    id: 'khusus', t: 'Ketentuan Khusus', tip: 'Lewati bila tidak ada. Rincian muncul setelah dicentang.', opt: true,
     body: `<div class="kp-opt">
-        <label class="iv-lock"><input type="checkbox" id="lnRomb"${T.romb ? ' checked' : ''}><span>Perjalanan rombongan: golongan uang harian dinaikkan supaya menginap di satu tempat</span></label>
-        ${T.romb ? `<div class="ln-sub">${orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">${esc(g.s)}</span>${naikSel(g)}</div>`).join('') || '<div class="muted small">Isi dulu siapa yang berangkat.</div>'}<div class="kp-pd">${KB()} ${pdRef('lnRomb')}</div></div>` : ''}
+        ${chk(`<label class="iv-lock"><input type="checkbox" id="lnRomb"${T.romb ? ' checked' : ''}><span>Perjalanan rombongan</span></label>`, 'Perjalanan rombongan yang tidak terpisahkan: golongan uang harian dapat ditetapkan mengikuti salah satu golongan supaya semua menginap di satu tempat. Bila tidak memungkinkan, golongan yang lebih rendah dapat dinaikkan 1 tingkat, atau lebih bila tidak mencukupi (Pasal 15 ayat (4) dan (5) PMK 164/2015).')}
+        ${T.romb ? `<div class="ln-sub">${orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">${esc(g.s)}</span>${naikSel(g)}</div>`).join('') || '<div class="muted small">Isi dulu Pelaksana SPD.</div>'}<div class="kp-pd">${KB()} ${pdRef('lnRomb')}</div></div>` : ''}
       </div>
       <div class="kp-opt">
-        <label class="iv-lock"><input type="checkbox" id="lnPas"${T.pas ? ' checked' : ''}><span>Suami/istri ikut serta (diizinkan)</span></label>
-        ${T.pas ? `<div class="ln-sub">${orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">Pasangan ${esc(g.s)}</span>${stp('pas:' + g.k, Math.min(T.pasOrg[g.k], T.org[g.k]), 0, T.org[g.k], 'Pasangan ' + g.s)}</div>`).join('') || '<div class="muted small">Isi dulu siapa yang berangkat.</div>'}
+        ${chk(`<label class="iv-lock"><input type="checkbox" id="lnPas"${T.pas ? ' checked' : ''}><span>Suami/istri ikut serta (diizinkan)</span></label>`, 'Uang harian istri/suami paling tinggi 80% dari uang harian suami/istrinya. Golongan dan kelas pesawatnya disamakan dengan suami/istrinya.')}
+        ${T.pas ? `<div class="ln-sub">${orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">Pasangan ${esc(g.s)}</span>${stp('pas:' + g.k, Math.min(T.pasOrg[g.k], T.org[g.k]), 0, T.org[g.k], 'Pasangan ' + g.s)}</div>`).join('') || '<div class="muted small">Isi dulu Pelaksana SPD.</div>'}
           ${kbLine('pasP', 'Uang harian pasangan', T.pasP, 80, 'Paling tinggi 80% dari uang harian suami/istrinya.', `<div class="kp-row"><span class="kp-lbl">Persen</span><span class="ln-jam">${stp('pasP', T.pasP, 0, 80, 'Persen uang harian pasangan')}<small class="muted">% (paling tinggi 80%)</small></span></div>`, `${pdRef('lnKet')} ${pdRef('lnPihak')}`)}</div>` : ''}
       </div>
       <div class="kp-opt">
-        <label class="iv-lock"><input type="checkbox" id="lnLoc"${T.loc ? ' checked' : ''}><span>Pegawai setempat (local staff) ikut</span></label>
+        ${chk(`<label class="iv-lock"><input type="checkbox" id="lnLoc"${T.loc ? ' checked' : ''}><span>Pegawai setempat (local staff) ikut</span></label>`, 'Uang harian pegawai setempat paling tinggi 80% dari tarif uang harian terendah (Gol. D). Tiketnya tidak dari Jakarta; bila ada, isi di Biaya Riil Lainnya.')}
         ${T.loc ? `<div class="ln-sub"><div class="kp-row"><span class="kp-lbl">Jumlah orang</span>${stp('locN', T.locN, 0, 99, 'Jumlah pegawai setempat')}</div>
           ${kbLine('locP', 'Uang harian pegawai setempat', T.locP, 80, 'Paling tinggi 80% dari tarif uang harian terendah (Gol. D).', `<div class="kp-row"><span class="kp-lbl">Persen dari tarif terendah</span><span class="ln-jam">${stp('locP', T.locP, 0, 80, 'Persen uang harian pegawai setempat')}<small class="muted">% (paling tinggi 80%)</small></span></div>`, pdRef('lnKet'))}</div>` : ''}
       </div>
       <div class="kp-opt">
-        <div class="kp-row"><span class="kp-lbl">Uang harian selama kegiatan</span>${seg('uhk', uhkOpts, T.uhk)}</div>
+        <div class="kp-row"><span class="kp-lbl">Uang harian selama kegiatan ${tip(`${J.akom ? '<b>Akomodasi disediakan</b>: untuk konferensi, pameran, atau training yang akomodasinya disediakan pengundang/penyelenggara, uang harian paling tinggi 30% (Lampiran A PMK 181/2019, keterangan angka 4).<br>' : ''}<b>Kegiatan Kepala Negara</b>: bila uang harian tidak mencukupi untuk penginapan pada kegiatan yang dihadiri sejumlah Kepala Negara/Kepala Pemerintahan, uang harian paling tinggi 30% dan penginapan dibayar sesuai biaya riil (ketentuan SBM uang harian luar negeri).`)}</span>${seg('uhk', uhkOpts, T.uhk)}</div>
         ${T.uhk === 'biasa' ? '' : kbLine('pk', T.uhk === 'akom' ? 'Uang harian kegiatan (akomodasi disediakan)' : 'Uang harian kegiatan Kepala Negara', T.pk, 30,
-          T.uhk === 'akom' ? 'Konferensi, pameran, atau training yang akomodasinya disediakan pengundang/penyelenggara: paling tinggi 30% dari tarif uang harian (Lampiran A PMK 181/2019, keterangan angka 4).' : 'Bila uang harian tidak mencukupi untuk penginapan pada kegiatan yang dihadiri sejumlah Kepala Negara/Kepala Pemerintahan: uang harian paling tinggi 30%, penginapan dibayar sesuai biaya riil. Isi penginapan riil di pertanyaan biaya lain.',
+          T.uhk === 'akom' ? 'Paling tinggi 30% dari tarif uang harian.' : 'Paling tinggi 30%; penginapan diisi sesuai biaya riil di Biaya Riil Lainnya.',
           `<div class="kp-row"><span class="kp-lbl">Persen uang harian</span><span class="ln-jam">${stp('pk', T.pk, 0, 30, 'Persen uang harian kegiatan')}<small class="muted">% (paling tinggi 30%)</small></span></div>`,
           T.uhk === 'akom' ? pdRef('lnKet') : '<a class="chip ref" href="#/b/L1-26">Ketentuan uang harian luar negeri (SBM)</a>')}
       </div>`,
     sum: khusus.length ? khusus.join(' · ') : 'Tidak ada', ok: true,
   });
 
-  // 8. Berangkat dari mana (ruas dalam negeri)
+  // 8. Tempat berangkat (ruas dalam negeri)
   Q.push({
-    id: 'asal', t: 'Berangkat dari kota mana?', tip: 'Untuk perkiraan biaya ruas dalam negeri sebelum terbang ke luar negeri.',
-    help: `<ul class="ln-hint small">
-      <li>Tiket luar negeri di SBM dihitung pergi-pulang dari <b>Jakarta</b>.</li>
-      <li>Kalau berangkat dari daerah, perjalanan ke Jakarta (dan kembali) diperkirakan dengan SBM perjalanan dinas dalam negeri: tiket atau transport darat, plus taksi. Kelas pesawatnya mengikuti Lampiran IV PMK 113/2012.</li>
-      <li>Kalau berangkat dari Jakarta, yang dihitung taksi ke/dari bandara.</li>
-      <li>PMK perjalanan dinas luar negeri mengatur perjalanan dari tempat bertolak di dalam negeri; cara menghitung ruas dalam negeri ini mengikuti kebijakan satker.</li>
-    </ul><p class="small">${pdRef('lnTrans')}</p>`,
-    body: `<div class="kp-opt">${seg('dn', [['jkt', 'Jakarta'], ['prov', 'Kota lain'], ['tidak', 'Tidak dihitung']], T.dn)}
+    id: 'asal', t: 'Tempat Berangkat', tip: 'Untuk perkiraan biaya ruas dalam negeri sebelum terbang ke luar negeri.',
+    body: `<div class="kp-opt"><div class="kp-row"><span class="kp-lbl">Berangkat dari ${tip('Tiket luar negeri SBM dihitung pergi-pulang dari Jakarta. <b>Jakarta</b>: yang dihitung taksi ke/dari bandara. <b>Kota lain</b>: perjalanan ke Jakarta dan kembali diperkirakan dengan SBM perjalanan dinas dalam negeri (tiket atau transport darat, plus taksi; kelas pesawat Lampiran IV PMK 113/2012). Cara menghitung ruas dalam negeri ini mengikuti kebijakan satker.')}</span>${seg('dn', [['jkt', 'Jakarta'], ['prov', 'Kota lain'], ['tidak', 'Tidak dihitung']], T.dn)}</div>
         ${T.dn === 'prov' ? `<label class="kp-fld"><span>Kota asal (ibu kota provinsi)</span><select class="sel" id="lnAsal">${caps.map((c) => `<option value="${esc(c.id)}"${c.id === T.asal ? ' selected' : ''}>${esc(c.n)} · ${esc(c.prov)}</option>`).join('')}</select></label>` : ''}
         <div class="kp-pd">${KB()} ${pdRef('lnTrans')}${T.dn === 'prov' ? ' ' + pdRef('lamp4') : ''}</div></div>`,
     sum: dnName(T), ok: true,
   });
 
-  // 9. Biaya riil lain
+  // 9. Biaya riil lainnya
   const riilRows = T.riil.map((r, i) => `<div class="ln-riil-r">
       ${r.k === 'lain' ? `<input class="inp" type="text" data-ru="${i}" maxlength="80" value="${esc(r.u)}" aria-label="Uraian biaya">` : `<span class="ln-ru">${esc(r.u)}</span>`}
       <select class="sel" data-rc="${i}" aria-label="Mata uang"><option value="IDR"${r.cur === 'IDR' ? ' selected' : ''}>Rp</option><option value="USD"${r.cur === 'USD' ? ' selected' : ''}>US$</option></select>
@@ -477,17 +449,15 @@ function questions(T) {
   const pills = RIIL.filter(([k]) => (k !== 'jenazah' || J.jenazah) && (k === 'lain' || !T.riil.some((r) => r.k === k))).map(([k, u]) => `<button type="button" class="uj-xp" data-addriil="${k}"><span>${esc(u)}</span>${ic('plus')}</button>`).join('');
   const filled = T.riil.filter((r) => num(r.v));
   Q.push({
-    id: 'riil', t: 'Ada biaya lain yang dibayar sesuai bukti?', tip: 'Lewati kalau belum tahu. Komponen ini dibayar sesuai kuitansi, bukan tarif SBM.', opt: true,
-    help: `<ul class="ln-hint small">
-      <li>Komponen ini dibayar <b>sesuai bukti (biaya riil)</b>; SBM tidak menetapkan angkanya (Pasal 13 PMK 227/2016).</li>
-      <li>Contohnya: biaya aplikasi visa, airport tax dan retribusi, biaya yang dipersyaratkan negara tujuan, transportasi ke/dari bandara.</li>
-      <li><b>Asuransi perjalanan (kesehatan)</b>: dibayar bila pelaksana belum punya asuransi kesehatan yang berlaku di luar negeri dan dibiayai APBN. Kelasnya Premium/Executive untuk Gol. A dan B, Standard/Deluxe untuk Gol. C dan D. ${pdRef('lnAsur')} ${pdRef('lnAsurKls')}</li>
-      <li><b>Uang representasi</b> untuk pejabat yang ditugaskan sebagai ketua Misi/Delegasi RI. ${pdRef('lnRep')}</li>
-      <li>Tiket SBM sudah termasuk asuransi selama di pesawat, tetapi tidak termasuk airport tax.</li>
-    </ul>`,
+    id: 'riil', t: 'Biaya Riil Lainnya', tip: 'Lewati bila belum diketahui. Komponen ini dibayar sesuai bukti, bukan tarif SBM.', opt: true,
     body: `<div class="ln-riil">${riilRows}</div>
       ${T.riil.length < 12 ? `<div class="uj-xpills ln-pills" role="group" aria-label="Tambah biaya riil">${pills}</div>` : ''}
-      <div class="kp-pd">${pdRef('lnTrans')} ${pdRef('lnAsur')} ${pdRef('lnRep')}</div>`,
+      <div class="kp-pd">${pdRef('lnTrans')}</div>`,
+    more: `<ul class="ln-hint small">
+      <li><b>Asuransi perjalanan (kesehatan)</b>: dibayar bila pelaksana belum punya asuransi kesehatan yang berlaku di luar negeri dan dibiayai APBN. Kelasnya Premium/Executive untuk Gol. A dan B, Standard/Deluxe untuk Gol. C dan D. ${pdRef('lnAsur')} ${pdRef('lnAsurKls')}</li>
+      <li><b>Uang representasi</b>: untuk pejabat yang ditugaskan sebagai ketua Misi/Delegasi RI. ${pdRef('lnRep')}</li>
+      <li>Tiket SBM sudah termasuk asuransi selama di pesawat, tetapi tidak termasuk airport tax.</li>
+    </ul>`,
     sum: filled.length ? filled.map((r) => r.u).join(' · ') : 'Tidak ada', ok: true,
   });
   return Q;
@@ -511,7 +481,7 @@ function formHtml(T) {
       <div class="lq-t"><h3>${esc(q.t)}${q.opt ? ' <small class="muted">opsional</small>' : ''} ${tip(q.tip)}</h3>${done && !open ? `<p class="lq-sum">${esc(q.sum)}</p>` : ''}</div>
       ${!open && canOpen ? `<button type="button" class="btn sm" data-qopen="${q.id}">${done ? `${ic('pencil-line')} Ubah` : 'Isi'}</button>` : ''}</div>`;
     const last = i === Q.length - 1;
-    const body = open ? `<div class="lq-b">${MAKSUD(q.help)}${q.body}
+    const body = open ? `<div class="lq-b">${q.body}${q.more ? LANJUT(q.more) : ''}
       <div class="lq-f">${q.ok ? '' : `<span class="lq-miss">${ic('info')}Isi dulu ${esc((q.miss || []).join(', '))}.</span>`}<button type="button" class="btn primary" data-qnext="${q.id}"${q.ok ? '' : ' disabled'}>${last ? 'Selesai' : q.opt && q.sum === 'Tidak ada' ? 'Lewati' : 'Lanjut'} ${ic('chevron-right')}</button></div></div>` : '';
     return `<section class="lq ${st}" data-q="${q.id}">${head}${body}</section>`;
   }).join('');
@@ -711,7 +681,7 @@ export function viewLuarNegeri(ui) {
       if (b) { const el = b.closest('.stp'); apply(el, get(el.dataset.stp) + Number(b.dataset.d)); return; }
       const del = e.target.closest('[data-del]');
       if (del) { const i = Number(del.dataset.del); T.dest.splice(i, 1); T.jam.splice(i + 1, 1); T.inap.splice(i + 1, 1); T.antar.splice(Math.max(0, i - 1), 1); save(); render(); return; }
-      if (e.target.closest('#lnAdd')) { if (T.dest.length < MAX_NEG) { T.dest.push({ kota: '', neg: '', h: 1 }); T.jam.splice(T.dest.length - 1, 0, 0); T.inap.splice(T.dest.length - 1, 0, false); T.antar.push(''); save(); render('lnD' + (T.dest.length - 1)); } return; }
+      if (e.target.closest('#lnAdd')) { if (T.dest.length < MAX_NEG) { T.dest.push({ kota: '', neg: '', h: 1 }); T.jam.splice(T.dest.length - 1, 0, 1); T.inap.splice(T.dest.length - 1, 0, false); T.antar.push(''); save(); render('lnD' + (T.dest.length - 1)); } return; }
       const ar = e.target.closest('[data-addriil]');
       if (ar) { const d = RIIL.find((x) => x[0] === ar.dataset.addriil); T.riil.push({ k: d[0], u: d[1], cur: d[2], v: '' }); save(); render(); setTimeout(() => { const ins = $$('[data-rv]', root); ins[ins.length - 1]?.focus(); }, 40); return; }
       const dr = e.target.closest('[data-delriil]');
