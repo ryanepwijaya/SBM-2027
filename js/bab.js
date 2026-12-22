@@ -67,10 +67,10 @@ export const BABS = [
 // Referensi (bacaan): satu nama per halaman, dipakai sama di Jelajah, sidebar, judul halaman, dan breadcrumb.
 // kind: true → nama diberi akhiran jenis dokumen tahun berjalan (KMK untuk TA 2027, PMK untuk TA 2026).
 export const REF_LINKS = [
-  { h: '#/lainnya/tentang', n: 'Dasar Hukum & PDF', icon: 'scale' },
-  { h: '#/lainnya/catatan', n: 'Catatan Umum', kind: true, icon: 'book-open' },
-  { h: '#/lainnya/singkatan', n: 'Singkatan Satuan', icon: 'a-large-small' },
-  { h: '#/lainnya/dokumen', n: 'Catatan atas Dokumen', icon: 'triangle-alert' },
+  { h: '#/lainnya/tentang', n: 'Dasar Hukum & PDF', d: 'PMK dan KMK asli dalam PDF', icon: 'scale' },
+  { h: '#/lainnya/catatan', n: 'Catatan Umum', d: 'Catatan di akhir Lampiran I dan II', kind: true, icon: 'book-open' },
+  { h: '#/lainnya/singkatan', n: 'Singkatan Satuan', d: 'Arti OH, OB, OJ, dan lainnya', icon: 'a-large-small' },
+  { h: '#/lainnya/dokumen', n: 'Catatan atas Dokumen', d: 'Hal yang perlu diketahui saat membaca', icon: 'triangle-alert' },
 ];
 
 // Normalisasi: setiap item punya k (kunci unik), n, icon, href, butir, table, active

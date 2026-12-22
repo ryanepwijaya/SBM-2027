@@ -3049,6 +3049,9 @@ table.t th.sortable { white-space: normal; }
 .al-fav svg { width: 14px; height: 14px; fill: var(--gold); stroke: var(--gold); }
 @media (min-width: 1024px) { .al-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-g > .prov-grp:not(.sdk) { grid-column: 1 / -1; } .al-g .sdk .prov-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1280px) { .al-g .prov-grp:not(.sdk) .prov-grid { grid-template-columns: repeat(4, 1fr); } }
+.jl-n { display: inline-block; margin-left: 2px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--navy-700) 10%, transparent); color: var(--muted); font-style: normal; font-size: 11.5px; font-weight: 650; white-space: nowrap; vertical-align: 1px; }
+[data-theme="dark"] .jl-n { background: rgba(255, 255, 255, .1); }
+@media (min-width: 1024px) { .al-g .tri .prov-grid { grid-template-columns: repeat(3, 1fr) !important; } }
 @media (max-width: 639px) { .al-g .prov { padding: 12px 11px; justify-content: flex-start; } .al-g .prov > b { font-size: 14px; max-width: calc(100% - 14px); } .al-g .prov > small { font-size: 12px; max-width: calc(100% - 22px); } .al-art { width: 58px; height: 58px; right: -14px; bottom: -14px; } }
 
 /* Judul kelompok di sidebar = tombol ke halaman yang memuat semuanya */
@@ -3061,3 +3064,4 @@ table.t th.sortable { white-space: normal; }
   html[data-rail="1"] .side-all svg { display: block; width: 19px; height: 19px; }
   html[data-rail="1"] .side-all span { display: none; }
 }
+@media (max-width: 639px) { .jl-n { display: block; width: fit-content; margin: 4px 0 2px; } .al-g .tri .prov > small { max-width: 100%; text-wrap: wrap; } }

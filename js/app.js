@@ -881,15 +881,15 @@ function entryRow(e) {
 }
 
 /* ---------------- Jelajah (HP) ---------------- */
+// Gaya kotaknya sama dengan Alat Bantu dan Biaya Per Wilayah
 function viewJelajah() {
-  const babs = BABS.map((b) => `<a class="li bab-li${b.active ? '' : ' soon'}" href="#/bab/${b.key}"><span class="li-ico big">${ic(b.icon)}</span><div class="grow"><div class="t">${esc(b.name)}</div><div class="d">${esc(b.desc)}</div></div>${b.active ? `<span class="chip ok">${b.count} jenis</span>` : '<span class="chip soon">Segera</span>'}${ic('chev', 'chev')}</a>`).join('');
-  const refs = REF_LINKS.map((r) => `<a class="li" href="${r.h}"><span class="li-ico">${ic(r.icon)}</span><div class="grow"><div class="t">${esc(refName(r))}</div></div>${ic('chev', 'chev')}</a>`).join('');
+  const ubin = (h, i, t, d, cip = '') => `<a class="prov" href="${h}">${ic(i, 'al-art')}<b>${esc(t)}${cip}</b><small>${esc(d)}</small></a>`;
+  const blok = (t, n, isi, cls = '') => `<section class="prov-grp card${cls}"><h2 class="prov-gh">${t} <span>${n}</span></h2><div class="prov-grid">${isi}</div></section>`;
+  const babs = BABS.map((b) => ubin('#/bab/' + b.key, b.icon, b.name, b.desc, ` <em class="jl-n">${b.active ? `${b.count} jenis` : 'Segera'}</em>`)).join('');
+  const refs = REF_LINKS.map((r) => ubin(r.h, r.icon, refName(r), r.d)).join('');
   return `
   <div class="page-head"><h1 class="title">Jelajah</h1><p class="subtitle">Satuan biaya dikelompokkan per bab, mengikuti kelompok dalam ${Y.src}.</p></div>
-  <div class="group-title">Bab satuan biaya</div>
-  <div class="card list">${babs}</div>
-  <div class="group-title">Referensi</div>
-  <div class="card list">${refs}</div>`;
+  <div class="prov-groups al-g">${blok('Bab satuan biaya', `${BABS.length} bab`, babs, ' tri')}${blok('Referensi', `${REF_LINKS.length} bacaan`, refs)}</div>`;
 }
 
 /* ---------------- Halaman bab ---------------- */

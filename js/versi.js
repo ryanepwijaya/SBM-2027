@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.12.3', d: '2026-12-22', kind: 'lain',
+    items: ['<b>Jelajah</b> memakai kotak yang sama dengan Alat Bantu dan Biaya Per Wilayah.'],
+  },
+  {
     v: '1.12.2', d: '2026-12-22', kind: 'lain',
     items: ['<b>Beranda</b> dibuat lebih tenang: papan pengumuman, angka pengguna, dan Dari Aceh sampai Papua sekarang berlatar putih.'],
   },
