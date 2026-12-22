@@ -36,7 +36,7 @@ export function viewPengumuman({ $, $$, toast, copy, menus, author, authorLink, 
   <div class="card card-pad fb-form">
     <p class="fb-lead">Pilih menu yang mau kamu uji. Boleh lebih dari satu.</p>
     <div class="pgm-pick" role="group" aria-label="Menu yang mau diuji">${menus.map((m, i) => `<label class="iv-lock"><input type="checkbox" data-pgm="${i}"><span>${esc(m.t)}</span></label>`).join('')}</div>
-    <label class="fb-f fb-wide"><span>Pengalamanmu dengan menu itu</span><textarea class="fb-in" id="pgmExp" rows="4" maxlength="600" placeholder="mis. 3 tahun mengurus SPD pindah. Tidak perlu menyebut nama kantor."></textarea></label>
+    <label class="fb-f fb-wide"><span>Cerita sedikit, biasanya kamu ngerjain apa? <small class="muted">(opsional)</small></span><textarea class="fb-in" id="pgmExp" rows="3" maxlength="600" placeholder="Santai aja, mis. sering bantu ngurus SPD di kantor. Nama kantor tidak perlu disebut."></textarea></label>
     <div class="fb-prev"><div class="fb-prev-h">${ic('file-text')} Pratinjau pesan</div><pre id="pgmPrev"></pre></div>
     <div class="fb-acts">
       <button class="btn primary" id="pgmSend" type="button">${ic('external-link')} Daftar lewat DM Threads</button>
@@ -48,11 +48,10 @@ export function viewPengumuman({ $, $$, toast, copy, menus, author, authorLink, 
     if (!pgmSeen()) { store.set('seenpgm', PGM_ID); onSeen(); }
     const picked = () => $$('[data-pgm]').filter((c) => c.checked).map((c) => menus[Number(c.dataset.pgm)].t);
     const exp = () => $('#pgmExp').value.trim();
-    const msg = () => ['[Daftar Penguji Cek SBM]', `Menu: ${picked().join(', ') || '(belum dipilih)'}`, `Pengalaman: ${exp() || '(belum diisi)'}`, '', `Dikirim dari ${site} · versi ${ver}`].join('\n');
+    const msg = () => ['[Daftar Penguji Cek SBM]', `Menu: ${picked().join(', ') || '(belum dipilih)'}`, ...(exp() ? [`Cerita: ${exp()}`] : []), '', `Dikirim dari ${site} · versi ${ver}`].join('\n');
     const draw = () => { $('#pgmPrev').textContent = msg(); };
     const ready = () => {
       if (!picked().length) { toast('Pilih menu yang mau diuji dulu'); $('[data-pgm]').focus(); return false; }
-      if (!exp()) { toast('Tulis pengalamanmu dulu'); $('#pgmExp').focus(); return false; }
       return true;
     };
     $$('[data-pgm]').forEach((c) => c.addEventListener('change', draw));
