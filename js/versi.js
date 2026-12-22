@@ -8,6 +8,13 @@
 
 export const RILIS = [
   {
+    v: '1.9.2', d: '2026-12-22', kind: 'lain',
+    items: [
+      '<b>Beranda:</b> tiap bagian sekarang punya warna sendiri, dan tulisan judul di atasnya dihapus supaya video langsung terlihat.',
+      'Blok baru <b>Dari Aceh sampai Papua</b> di Beranda untuk membuka Biaya Per Wilayah.',
+    ],
+  },
+  {
     v: '1.9.1', d: '2026-12-22', kind: 'perbaikan',
     items: [
       '<b>Pencarian:</b> harga snack rapat tingkat menteri dan harga seragam dinas yang sempat mengambil kolom keliru sudah dibetulkan. Satuan tiap kolom ikut ditampilkan.',

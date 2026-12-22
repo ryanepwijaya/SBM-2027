@@ -3,6 +3,7 @@ import { S, Y, esc } from './store.js';
 import { ic } from './icons.js';
 import { W } from './rute.js';
 import { PENGUMUMAN } from './pengumuman.js';
+import { provArt } from './prov-art.js';
 
 // Video yang tayang, terbaru di depan; lebih dari satu = galeri di tempat yang sama. [] = bagian video tidak ditampilkan.
 // #/?video=<id> membuka video tertentu.
@@ -30,7 +31,6 @@ function rentang(a, b) {
 let P = null; // data/pengguna.json
 const num = (n) => `<b data-naik="${n}">${nf(n)}</b>`;
 function angkaHtml() {
-  const isi = `<div class="hm-isi"><span><b>${esc(Y.rows)}</b> baris data</span><span><b>${Object.keys(S.butir).length}</b> butir</span><span><b>${S.provList.length}</b> provinsi</span><span><b>${W.data ? W.data.places.length : 514}</b> kab/kota</span></div>`;
   if (!P) return '';
   const rata = Math.round(P.hari.reduce((a, b) => a + b, 0) / P.hari.length);
   const top = Math.max(...P.hari), hi = HARI[P.hari.indexOf(top)];
@@ -44,12 +44,12 @@ function angkaHtml() {
     <h2 id="hmAngT">${ic('users')}Siapa aja yang bareng kita?<small>Minggu lalu, ${rentang(P.dari, P.sampai)}</small></h2>
     <div class="hm-tl">
       <div class="hm-t g">${ic('users')}${num(P.dibuka)}<p>kali dibuka dalam seminggu</p></div>
-      <div class="hm-t">${num(rata)}<p>pengguna per hari, rata-rata</p></div>
-      <div class="hm-t"><b>${hi}</b><p>hari paling ramai, ${nf(top)} pengguna</p></div>
-      <div class="hm-t"><b>${String(P.jam).padStart(2, '0')}.00</b><p>jam paling sibuk, WIB</p></div>
+      <div class="hm-t n1">${num(rata)}<p>pengguna per hari, rata-rata</p></div>
+      <div class="hm-t n2"><b>${hi}</b><p>hari paling ramai, ${nf(top)} pengguna</p></div>
+      <div class="hm-t n3"><b>${String(P.jam).padStart(2, '0')}.00</b><p>jam paling sibuk, WIB</p></div>
       ${P.pc == null ? '' : `<div class="hm-t w"><div class="hm-pp" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i${i < n10 ? ' class="y"' : ''}></i>`).join('')}</div><div><b>${n10} dari 10</b><p>membuka lewat ${viaPc ? 'komputer' : 'HP'}, sisanya lewat ${viaPc ? 'HP' : 'komputer'}</p></div></div>`}
-      <div class="hm-t">${seri}</div>
-    </div>${isi}
+      <div class="hm-t n4">${seri}</div>
+    </div>
   </section>`;
 }
 
@@ -107,11 +107,17 @@ function papanHtml() {
     ${rest.slice(0, 2).map((x) => `<a class="hm-pl" href="${x.h}">${ic(x.i)}<span>${esc(x.t)}<small>${esc(x.tgl)}</small></span>${ic('chevron-right')}</a>`).join('')}</section>`;
 }
 
+// Blok ke Biaya Per Wilayah, dengan ikon provinsi yang sama dengan halaman tujuannya
+function provHtml() {
+  return `<a class="hm-prov" href="#/daerah"><div><h2>Dari Aceh sampai Papua</h2><p>${S.provList.length} provinsi dan ${W.data ? W.data.places.length : 514} kabupaten/kota, tinggal pilih.</p></div>
+    <div class="hm-sky" aria-hidden="true">${['sumbar', 'dki', 'jateng', 'bali', 'papua'].map(provArt).join('')}</div><span class="btn">Biaya Per Wilayah ${ic('arrow-right')}</span></a>`;
+}
+
 export function viewBeranda(params = {}) {
   const k = VIDEO.findIndex((v) => v.id === params.video);
   if (k >= 0) { vi = k; history.replaceState(null, '', '#/'); }
-  const html = `<div class="hm-hd"><h1>Cek SBM</h1><span>Standar Biaya Masukan TA ${Y.y}</span></div>
-  <div class="hm${VIDEO.length ? '' : ' nov'}">${VIDEO.length ? videoHtml() : ''}<nav class="hm-favs" data-favs aria-label="Alat favorit"></nav>${papanHtml()}<div id="hmAng">${angkaHtml()}</div></div>`;
+  const html = `<h1 class="sr-only">Cek SBM, Standar Biaya Masukan TA ${Y.y}</h1>
+  <div class="hm${VIDEO.length ? '' : ' nov'}">${VIDEO.length ? videoHtml() : ''}<nav class="hm-favs" data-favs aria-label="Alat favorit"></nav>${papanHtml()}<div id="hmAng">${angkaHtml()}</div>${provHtml()}</div>`;
   const after = () => {
     initVideo();
     const host = document.getElementById('hmAng');
