@@ -2662,28 +2662,31 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 @media (min-width: 1024px) {
   :root { --taskbar: 56px; }
   html { scroll-padding-bottom: calc(var(--taskbar) + 12px); }
-  .taskbar { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; gap: 20px; align-items: center; position: fixed; inset: auto 0 0 0; height: var(--taskbar); padding: 0 14px; z-index: 40; background: var(--navy); color: #DDE2F5; border-top: 1px solid rgba(255, 255, 255, .14); }
-  [data-theme="dark"] .taskbar { background: var(--navy-900); border-top-color: var(--border); }
-  .task-search { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 8px 0 14px; border-radius: 20px; border: 1px solid transparent; background: #fff; color: #5A6385; font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: box-shadow .2s; }
+  .taskbar { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; gap: 20px; align-items: center; position: fixed; inset: auto 0 0 0; height: var(--taskbar); padding: 0 14px; z-index: 40; background: var(--tb-bg); color: var(--tb-ink); border-top: 1px solid var(--tb-line); box-shadow: 0 -6px 22px rgba(27, 36, 83, .09); }
+  /* Putih seperti bilah atas (bukan navy), supaya tidak menyatu dengan sidebar; di mode gelap lebih terang dari sidebar */
+  :root { --tb-bg: #fff; --tb-ink: #222D63; --tb-line: #DDE2F0; --tb-hov: #EEF1FA; --tb-on: #FFF1C2; --tb-dash: #A9B4D6; --tb-dim: #5F6A94; --tb-fok: #222D63; }
+  [data-theme="dark"] { --tb-bg: #1C2659; --tb-ink: #DDE2F5; --tb-line: rgba(255, 255, 255, .16); --tb-hov: rgba(255, 255, 255, .12); --tb-on: rgba(255, 255, 255, .13); --tb-dash: rgba(255, 255, 255, .36); --tb-dim: rgba(255, 255, 255, .66); --tb-fok: #F4BE16; }
+  .task-search { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 8px 0 14px; border-radius: 20px; border: 1px solid #D5DCF0; background: #F1F4FD; color: #5A6385; font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: box-shadow .2s; }
   .task-search:hover { box-shadow: 0 0 0 3px rgba(244, 190, 22, .45); }
-  .task-search:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .task-search:focus-visible { outline: 3px solid var(--tb-fok); outline-offset: 2px; }
   .task-search svg { width: 18px; height: 18px; flex: none; color: #222D63; }
   .task-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .task-search kbd { background: #EEF1FA; color: #222D63; border-color: #D5DAEA; border-radius: 10px; }
-  [data-theme="dark"] .task-search { background: var(--surface-2); border-color: var(--border); color: var(--muted); }
+  .task-search kbd { background: #fff; color: #222D63; border-color: #D5DAEA; border-radius: 10px; }
+  [data-theme="dark"] .task-search { background: var(--bg); border-color: var(--border); color: var(--muted); }
   [data-theme="dark"] .task-search svg { color: var(--gold-2); }
   [data-theme="dark"] .task-search kbd { background: var(--surface); color: var(--text); border-color: var(--border); }
   .tb-l, .tb-r, .tb-favs { display: flex; align-items: center; gap: 4px; }
   .tb-r { justify-content: flex-end; padding-right: 80px; }
-  .tb-sep { width: 1px; height: 24px; background: rgba(255, 255, 255, .2); margin: 0 8px; flex: none; }
+  .tb-sep { width: 1px; height: 24px; background: var(--tb-line); margin: 0 8px; flex: none; }
   .tb-b { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; transition: background .15s, color .15s; }
-  .tb-b:hover, .tb-b[aria-expanded="true"] { background: rgba(255, 255, 255, .12); color: #fff; }
-  .tb-b:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .tb-b:hover, .tb-b[aria-expanded="true"] { background: var(--tb-hov); }
+  .tb-b:focus-visible { outline: 3px solid var(--tb-fok); outline-offset: 1px; }
   .tb-b svg { width: 20px; height: 20px; }
-  .tb-b.on { background: rgba(255, 255, 255, .13); color: #F4BE16; }
+  .tb-b.on { background: var(--tb-on); }
+  [data-theme="dark"] .tb-b.on { color: #F4BE16; }
   .tb-b.on::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 3px; height: 3px; border-radius: 2px; background: #F4BE16; }
-  .tb-add { width: 36px; height: 36px; margin: 0 2px; border: 1.5px dashed rgba(255, 255, 255, .36); color: rgba(255, 255, 255, .62); }
-  .tb-add:hover, .tb-add:focus-visible { border-color: #F4BE16; color: #F4BE16; background: rgba(244, 190, 22, .14); }
+  .tb-add { width: 36px; height: 36px; margin: 0 2px; border: 1.5px dashed var(--tb-dash); color: var(--tb-dim); }
+  .tb-add:hover, .tb-add:focus-visible { border-color: #D9A400; color: var(--tb-ink); background: rgba(244, 190, 22, .2); }
   .tb-add svg { width: 16px; height: 16px; }
   .tb-more { width: 28px; }
   .tb-more svg { width: 16px; height: 16px; }
@@ -2691,14 +2694,14 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
   .tb-b[data-tt]:is(:hover, :focus-visible)::before { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
   .tb-b.tb-first[data-tt]::before { left: 0; transform: none; }
   .tb-b[aria-expanded="true"]::before { display: none; }
-  
-  
-  
-  .tb-star { color: #F4BE16; }
+  .tb-star { color: #D9A400; }
+  [data-theme="dark"] .tb-star { color: #F4BE16; }
   .tb-star svg { fill: #F4BE16; }
-  .tb-star:hover { color: #FFD65A; }
-  .tb-msk { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 38px; padding: 0 13px; margin-right: 4px; border: 1px solid rgba(244, 190, 22, .5); background: rgba(244, 190, 22, .12); color: #FFD65A; font-size: 13.5px; font-weight: 650; white-space: nowrap; text-decoration: none; }
-  .tb-msk:hover { background: rgba(244, 190, 22, .22); color: #FFE08A; text-decoration: none; }
+  .tb-msk { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 38px; padding: 0 13px; margin-right: 4px; border: 1px solid #222D63; background: #222D63; color: #fff; font-size: 13.5px; font-weight: 650; white-space: nowrap; text-decoration: none; }
+  .tb-msk svg { color: #F4BE16; }
+  .tb-b.tb-msk:hover, .tb-b.tb-msk.on { background: #2F3D82; color: #fff; text-decoration: none; }
+  [data-theme="dark"] .tb-msk { border-color: rgba(244, 190, 22, .5); background: rgba(244, 190, 22, .12); color: #FFD65A; }
+  [data-theme="dark"] .tb-b.tb-msk:hover, [data-theme="dark"] .tb-b.tb-msk.on { background: rgba(244, 190, 22, .22); color: #FFE08A; }
   .tb-b.tb-msk.on::after { left: 12px; right: 12px; bottom: -1px; }
   .tb-b .new-dot { position: absolute; top: 5px; right: 5px; }
   .topbar #themeBtn { display: none; }
@@ -2706,11 +2709,11 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
   .tb-pick:not([hidden]) { display: flex; flex-direction: column; position: fixed; bottom: calc(var(--taskbar) + 10px); width: 340px; max-height: min(560px, calc(100vh - var(--taskbar) - 40px)); z-index: 70; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-float); overflow: hidden; }
   /* Kalkulator: tombol bulat besar yang menonjol dari bilah, selalu di ujung kanan */
   .calc-root { --calc-base: calc(36px + var(--taskbar)); }
-  .calc-root[data-corner][data-mode] .calc-fab { display: inline-flex; inset: auto 14px 6px auto; width: 66px; height: 66px; z-index: 41; background: #F4BE16; color: #222D63; box-shadow: 0 0 0 5px var(--navy), 0 10px 24px rgba(10, 16, 48, .4); }
-  [data-theme="dark"] .calc-root[data-corner][data-mode] .calc-fab { box-shadow: 0 0 0 5px var(--navy-900), 0 10px 24px rgba(0, 0, 0, .5); }
+  .calc-root[data-corner][data-mode] .calc-fab { display: inline-flex; inset: auto 14px 6px auto; width: 66px; height: 66px; z-index: 41; background: #F4BE16; color: #222D63; box-shadow: 0 0 0 5px var(--tb-bg), 0 10px 24px rgba(27, 36, 83, .3); }
+  [data-theme="dark"] .calc-root[data-corner][data-mode] .calc-fab { box-shadow: 0 0 0 5px var(--tb-bg), 0 10px 24px rgba(0, 0, 0, .5); }
   .calc-root .calc-fab svg { width: 31px; height: 31px; }
   .calc-root .calc-fab:hover { transform: scale(1.05); }
-  .calc-root .calc-fab:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+  .calc-root .calc-fab:focus-visible { outline: 3px solid #222D63; outline-offset: -6px; }
   .calc-root[data-mode="open"] .calc-fab { background: #FFD65A; }
   .wz-bar { bottom: calc(26px + var(--taskbar)); }
   /* Jendela cari muncul dari bilah: kotak ketik tetap di bawah, hasil di atasnya */

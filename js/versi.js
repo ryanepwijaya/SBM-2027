@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.9.4', d: '2026-12-22', kind: 'lain',
+    items: ['<b>Bilah bawah di komputer</b> sekarang putih, supaya beda dengan sidebar.'],
+  },
+  {
     v: '1.9.3', d: '2026-12-22', kind: 'lain',
     items: ['<b>Video di Beranda</b> bergeser sendiri tiap 6 detik. Berhenti saat disorot atau diputar, dan bisa dijeda.'],
   },
