@@ -2828,7 +2828,7 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .hm-prov:hover { text-decoration: none; }
 .hm .hm-prov h2 { font-size: 23px; font-weight: 800; letter-spacing: -.02em; }
 .hm-prov p { margin: 4px 0 0; font-size: 14px; color: #D5DBF1; }
-.hm-prov .btn { flex: none; background: #F4BE16; border-color: #F4BE16; color: #1B2453; }
+.hm-prov .btn { flex: none; margin-left: auto; background: #F4BE16; border-color: #F4BE16; color: #1B2453; }
 .hm-prov:hover .btn { background: #FFD34F; border-color: #FFD34F; }
 .hm-sky { flex: 1; min-width: 0; align-self: flex-end; display: flex; flex-wrap: wrap; justify-content: flex-end; height: 106px; margin-bottom: -22px; overflow: hidden; }
 .hm-sky .prov-art { position: static; inset: auto; flex: none; width: 116px; height: 116px; margin: 0 2px; color: #fff; opacity: .42; stroke-width: 1.4; transform: none; transition: opacity .25s, transform .35s cubic-bezier(.2, .7, .2, 1); }
