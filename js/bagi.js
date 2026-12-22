@@ -2,6 +2,7 @@
 // (#/alat?bagi=…), yang tidak pernah dikirim peramban ke server. Skrip kecil di <head> memindahkan
 // nilai bagi= ke window.__bagi dan menghapusnya dari alamat sebelum skrip statistik membaca URL.
 // Isian dari tautan dianggap tidak tepercaya: dipaksa mengikuti bentuk isian bawaan tiap alat.
+import { PK_DEF } from './alat2.js';
 import { S, Y, DEFAULT_YEAR, store } from './store.js';
 import { KP, KP_DEFAULT } from './hitung.js';
 import { resolve } from './rute.js';
@@ -100,7 +101,7 @@ const TOOLS = {
   'alat/pemeliharaan': { t: 'Pemeliharaan & Operasional', h: '#/alat/pemeliharaan', key: () => `pemeliharaan:${ys()}`, def: () => ({ prov: 'dki', q: {}, months: {} }), prov: true },
   'alat/kegiatan': {
     t: 'Paket Kegiatan', h: '#/alat/kegiatan', key: () => `paket:${ys()}`, prov: true,
-    def: () => ({ prov: 'dki', mode: 'luar', jenis: 'biasa', q: {}, months: {}, peserta: '', rapat: '1', makan: '1', snack: '1', paket: 'fullboard', hari: '1', tier: ['', '', ''], gedung: false, ghari: '1' }),
+    def: () => ({ ...PK_DEF(), uhari: null }),
   },
 };
 const keyOf = (T) => (typeof T.key === 'function' ? T.key() : T.key);

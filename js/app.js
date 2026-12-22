@@ -66,7 +66,7 @@ const TOOLS = [
       { k: 'invoice', h: '#/alat/invoice', t: 'Hitung Invoice Barang/Jasa', i: 'receipt', d: 'Daftar barang/jasa: volume × harga satuan × frekuensi, bisa diisi tanpa mouse' },
       { k: 'pajak', h: '#/alat/pajak', t: 'Kalkulator Pajak', i: 'percent', d: 'PPN, PPh 22, PPh 23, dan PPh 4(2) dari satu nilai; bisa diambil dari Hitung Invoice' },
       { k: 'honor', h: '#/alat/honor', t: 'Hitung Honorarium', i: 'hand-coins', d: 'Honor narasumber, panitia, dan kegiatan: PPh 21 per status, rekap per golongan' },
-      { k: 'kegiatan', h: '#/alat/kegiatan', t: 'Paket Kegiatan', i: 'presentation', d: 'Biaya rapat/pertemuan: konsumsi rapat atau paket halfday, fullday, fullboard, ditambah honor dan sewa gedung' },
+      { k: 'kegiatan', h: '#/alat/kegiatan', t: 'Paket Kegiatan', i: 'presentation', d: 'Biaya rapat/pertemuan: konsumsi rapat atau paket halfday, fullday, fullboard, ditambah honor, transpor, dan sewa gedung' },
       { k: 'lembur', h: '#/alat/lembur', t: 'Hitung Lembur', i: 'clock', d: 'Uang lembur dan uang makan lembur per golongan, ASN dan Non-ASN' },
       { k: 'pemeliharaan', h: '#/alat/pemeliharaan', t: 'Hitung Pemeliharaan dan Operasional', i: 'wrench', d: 'Pagu pemeliharaan gedung, kendaraan dinas, dan sarana kantor per tahun' },
     ],

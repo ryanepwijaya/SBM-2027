@@ -2742,3 +2742,9 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 [data-theme="dark"] .lq-note { background: rgba(255,255,255,.06); color: var(--text); }
 .lq-b > details.fold { margin-top: 14px; }
 .ln-qs .kp-p .kp-pn { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Paket Kegiatan: hari tambahan dan transpor */
+.pk-body > .pk-ged { display: flex; }
+.pk-sub { margin: 0 0 14px 9px; padding: 4px 0 1px 18px; border-left: 2px solid var(--border); }
+.pk-chk { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
+@media (max-width: 639px) { .pk-sub { margin-left: 0; padding-left: 12px; } }

@@ -255,6 +255,8 @@ export const REF_PD = {
   lamp9: ['p113', 'Lampiran IX', 41],
   lamp3: ['p113', 'Lampiran III', 27],
   lamp4: ['p113', 'Lampiran IV', 33],
+  lamp5k: ['p113', 'Lampiran V', 34],
+  lamp5: ['p113', 'Lampiran V', 35],
   lamp6: ['p113', 'Lampiran VI', 36],
   sah: ['p119', 'Pasal 8 ayat (3b)', 5],
   layanan: ['p119', 'Pasal 8 ayat (3) huruf c dan ayat (3a)', 5],

@@ -1,7 +1,7 @@
 // Alat hitung berbasis tabel SBM: Hitung Lembur, Hitung Pemeliharaan dan Operasional, Paket Kegiatan.
 // Hanya satuan biaya SBM × volume yang diisi pengguna; aturan pemberian tidak diterapkan kecuali yang tertulis di penjelasan SBM.
 // Isian hanya bertahan selama halaman terbuka (lihat store di store.js).
-import { S, Y, esc, fmt, store, tip, valueCols, shortCol, unitCol, UNIT, effVal, money, effMini, tableKey, resetBtn } from './store.js';
+import { S, Y, esc, fmt, store, tip, valueCols, shortCol, unitCol, UNIT, effVal, money, effMini, tableKey, resetBtn, pdRef } from './store.js';
 import { ic } from './icons.js';
 import { buildTablePdf, pdfButton } from './hitung.js';
 
@@ -244,10 +244,20 @@ function qtWire(ui, o) {
 /* =================== Paket Kegiatan =================== */
 const TIERS = ['Menteri/Wamen', 'Eselon I–II/JF Utama', 'Eselon III ke bawah'];
 const TIERS_FULL = ['Menteri, setingkat menteri, dan wakil menteri', 'Pejabat Eselon I dan II/Pejabat Fungsional Utama', 'Pejabat Eselon III/Pejabat Fungsional Madya ke bawah'];
+// Kelompok tarif penginapan (kolom L1-27), untuk hari tambahan sebelum/sesudah kegiatan
+const INAP_T = ['Pejabat Negara/Wamen/Eselon I', 'Pejabat Negara Lainnya/Eselon II', 'Eselon III/Gol. IV', 'Eselon IV/Gol. III, II, I'];
+// uhari null = tautan berbagi lama yang belum memisahkan hari uang harian: disamakan dengan jumlah paket, seperti hitungan saat itu
+export const PK_DEF = () => ({
+  prov: 'dki', mode: 'luar', jenis: 'biasa', q: {}, months: {}, peserta: '', rapat: '1', makan: '1', snack: '1', paket: 'fullboard', hari: '1', uhari: '1', tier: ['', '', ''],
+  plus: false, pre: true, post: false, kota: 'luar', malam: '1', inap: ['', '', '', ''],
+  trans: false, tkot: 'dalam', torg: '', tkali: '1', tbiaya: '', gedung: false, ghari: '1',
+});
 export function viewPaket(ui) {
   const KEY = `paket:${Y.y}`;
-  const P = { prov: 'dki', mode: 'luar', jenis: 'biasa', q: {}, months: {}, peserta: '', rapat: '1', makan: '1', snack: '1', paket: 'fullboard', hari: '1', tier: ['', '', ''], gedung: false, ghari: '1', ...store.get(KEY, {}) };
+  const P = { ...PK_DEF(), ...store.get(KEY, {}) };
+  if (P.uhari == null) P.uhari = P.hari;
   if (!Array.isArray(P.tier) || P.tier.length !== 3) P.tier = ['', '', ''];
+  if (!Array.isArray(P.inap) || P.inap.length !== 4) P.inap = ['', '', '', ''];
   const save = () => store.set(KEY, P);
   const t36 = S.butir['L1-36'].tables[0];
   const vc36 = valueCols(t36);
@@ -256,8 +266,37 @@ export function viewPaket(ui) {
   const pCol = { halfday: t29.cols.findIndex((c) => /halfday/i.test(c)), fullday: t29.cols.findIndex((c) => /fullday/i.test(c)), fullboard: t29.cols.findIndex((c) => /fullboard/i.test(c)) };
   const tiersRows = () => { const out = []; let cur = null; for (const r of t29.rows) { if (r.g && String(r.c).split('.').length === 3) { cur = []; out.push(cur); } else if (r.p && cur) cur.push(r); } return out.map((rows) => rows.find((r) => r.p === P.prov)); };
   const uhfb = () => S.butir['L1-29'].tables[1].rows.find((r) => r.v && /fullboard/i.test(r.v[1]));
+  const fbOn = () => P.mode === 'luar' && P.paket === 'fullboard';
+  const plusHari = () => (P.pre ? 1 : 0) + (P.post ? 1 : 0);
+  const fixMalam = () => { if (num(P.malam) > plusHari()) P.malam = String(plusHari()); };
   const gedungRow = () => S.butir['L2-17'].tables[0].rows.find((r) => r.p === P.prov);
   const secs = () => [{ k: 'honor', t: 'Honorarium narasumber, moderator, pembawa acara, panitia', icon: 'mic', vols: [{ k: 'o', t: 'Orang' }, { k: 'q', t: 'Jam/kali' }], items: itemsOf('L1-9', 0, P.prov), note: 'Narasumber per jam (60 menit); moderator per kali; pembawa acara dan panitia per kegiatan. Isi yang diperlukan saja.' }];
+  // Hari tambahan sebelum dan/atau sesudah kegiatan (penjelasan SBM L1-29): uang harian perjalanan dinas dan penginapan
+  const plusCalc = () => {
+    const out = [], d = plusHari(), m = Math.min(num(P.malam), d), nm = S.prov[P.prov].nama;
+    const org = P.inap.reduce((a, x) => a + num(x), 0);
+    if (!d || !org) return out;
+    const tU = S.butir['L1-25'].tables[0], rU = tU.rows.find((r) => r.p === P.prov);
+    const u = rU ? effVal(tU, rU.n[valueCols(tU)[P.kota === 'dalam' ? 1 : 0]]) : null;
+    out.push({ l: `Uang harian perjalanan dinas ${P.kota === 'dalam' ? 'dalam kota lebih dari 8 jam' : 'luar kota'} · ${nm} (hari ${[P.pre && 'sebelum', P.post && 'sesudah'].filter(Boolean).join(' dan ')} kegiatan)`, u, v: `${org} orang × ${d} hari`, a: u != null ? Math.round(u * org * d) : 0, miss: u == null });
+    const tH = S.butir['L1-27'].tables[0], rH = tH.rows.find((r) => r.p === P.prov), vH = valueCols(tH);
+    if (m) P.inap.forEach((x, i) => {
+      const o = num(x); if (!o) return;
+      const h = rH ? effVal(tH, rH.n[vH[i]]) : null;
+      out.push({ l: `Penginapan · ${INAP_T[i]}`, u: h, v: `${o} orang × ${m} malam`, a: h != null ? Math.round(h * o * m) : 0, miss: h == null });
+    });
+    return out;
+  };
+  const transCalc = () => {
+    const o = num(P.torg);
+    if (!o) return [];
+    if (P.tkot === 'dalam') {
+      const t = S.butir['L2-4'].tables[0], r = t.rows.find((x) => x.n), u = r ? effVal(t, r.n[valueCols(t)[0]]) : null, k = num(P.tkali);
+      return [{ l: 'Transpor kegiatan dalam kabupaten/kota (PP)', u, v: `${o} orang × ${k} kali`, a: u != null ? Math.round(u * o * k) : 0, miss: u == null }];
+    }
+    const u = num(P.tbiaya);
+    return u ? [{ l: 'Transpor luar kota PP (isian pengguna)', u, v: `${o} orang`, a: Math.round(u * o) }] : [];
+  };
   // Bagian utama (konsumsi di kantor atau paket di luar kantor) + sewa gedung pertemuan
   const mainCalc = () => {
     const lines = [];
@@ -281,9 +320,11 @@ export function viewPaket(ui) {
       });
       if (P.paket === 'fullboard') {
         const r = uhfb(); const o = P.tier.reduce((a, x) => a + num(x), 0);
-        if (r && o) { const u = effVal(S.butir['L1-29'].tables[1], r.n[3]); lines.push({ l: 'Uang harian rapat fullboard', u, v: `${o} orang × ${h} hari`, a: Math.round(u * o * h) }); }
+        if (r && o) { const u = effVal(S.butir['L1-29'].tables[1], r.n[3]); lines.push({ l: 'Uang harian rapat fullboard', u, v: `${o} orang × ${num(P.uhari)} hari`, a: Math.round(u * o * num(P.uhari)) }); }
+        if (P.plus) lines.push(...plusCalc());
       }
     }
+    if (P.trans) lines.push(...transCalc());
     if (P.gedung) {
       const r = gedungRow();
       if (r) { const u = effVal(S.butir['L2-17'].tables[0], r.n[3]); lines.push({ l: `Sewa gedung pertemuan · ${S.prov[P.prov].nama}`, u, v: `${num(P.ghari)} hari`, a: Math.round(u * num(P.ghari)) }); }
@@ -292,6 +333,20 @@ export function viewPaket(ui) {
   };
   const seg = (name, opts, cur) => `<div class="kp-seg" role="radiogroup">${opts.map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}" data-${name}="${v}">${esc(t)}</button>`).join('')}</div>`;
   const inp = (k, label, val, w = '') => `<label class="pk-f${w}"><span>${label}</span><input class="iv-in pk-in" data-pk="${k}" inputmode="numeric" autocomplete="off" value="${esc(val)}" placeholder="0"></label>`;
+  const plusHtml = () => {
+    const d = plusHari();
+    return `<label class="iv-lock pk-ged"><input type="checkbox" data-pkc="plus"${P.plus ? ' checked' : ''}><span>Hari tambahan sebelum/sesudah kegiatan <small>(berangkat atau pulang di luar waktu kegiatan)</small></span></label>
+      ${P.plus ? `<div class="pk-sub"><div class="pk-chk"><label class="iv-lock"><input type="checkbox" data-pkc="pre"${P.pre ? ' checked' : ''}><span>1 hari sebelum</span></label><label class="iv-lock"><input type="checkbox" data-pkc="post"${P.post ? ' checked' : ''}><span>1 hari sesudah</span></label></div>
+        <div class="pk-row">${seg('kota', [['luar', 'Luar kota'], ['dalam', 'Dalam kota lebih dari 8 jam']], P.kota)}</div>
+        <div class="pk-grid">${INAP_T.map((t, i) => inp('inap' + i, t, P.inap[i])).join('')}${inp('malam', 'Penginapan (malam per orang)', P.malam)}</div>
+        <p class="qt-note muted small">Isi hanya orang yang memerlukan waktu tambahan. Memakai uang harian perjalanan dinas (${lampRef('L1-25')}) dan penginapan (${lampRef('L1-27')}), paling banyak 1 hari sebelum dan 1 hari sesudah (penjelasan ${lampRef('L1-29')}). Malam paling banyak sama dengan hari tambahan${d ? ` (${d})` : ''}; isi 0 bila tidak menginap. ${pdRef('lamp5')}</p></div>` : ''}`;
+  };
+  const transHtml = () => `<label class="iv-lock pk-ged"><input type="checkbox" data-pkc="trans"${P.trans ? ' checked' : ''}><span>Transpor peserta</span></label>
+      ${P.trans ? `<div class="pk-sub"><div class="pk-row">${seg('tkot', [['dalam', 'Dalam kabupaten/kota'], ['luar', 'Luar kota']], P.tkot)}</div>
+        <div class="pk-grid">${inp('torg', 'Jumlah orang', P.torg)}${P.tkot === 'dalam' ? inp('tkali', 'Berapa kali (PP)', P.tkali) : inp('tbiaya', 'Perkiraan PP per orang (Rp)', P.tbiaya)}</div>
+        <p class="qt-note muted small">${P.tkot === 'dalam'
+    ? `Satuan biaya per orang per kali, sudah pergi-pulang (${lampRef('L2-4')}). Tidak untuk yang memakai kendaraan dinas atau berkegiatan dalam kompleks perkantoran yang sama.`
+    : 'Biayanya tergantung rute, jadi diisi sendiri. Cek perkiraannya di <a href="#/hitung">Hitung Perjalanan</a>, atau <a href="#/massal">Perjadin (banyak asal)</a> bila peserta dari banyak kota.'} ${pdRef(P.mode === 'kantor' ? 'lamp5k' : 'lamp5')}</p></div>` : ''}`;
   const mainHtml = () => {
     const lines = mainCalc();
     const form = P.mode === 'kantor'
@@ -299,19 +354,20 @@ export function viewPaket(ui) {
          <div class="pk-grid">${inp('peserta', 'Peserta (orang)', P.peserta)}${inp('rapat', 'Jumlah rapat', P.rapat)}${inp('makan', 'Makan per rapat (kali)', P.makan)}${inp('snack', 'Kudapan per rapat (kali)', P.snack)}</div>
          <p class="qt-note muted small">Konsumsi rapat diberikan untuk rapat luring paling singkat 2 jam (${lampRef('L1-36')}).</p>`
       : `<div class="pk-row">${seg('paket', [['halfday', 'Halfday'], ['fullday', 'Fullday'], ['fullboard', 'Fullboard']], P.paket)}</div>
-         <div class="pk-grid">${inp('hari', P.paket === 'fullboard' ? 'Jumlah paket (hari)' : 'Hari', P.hari)}${TIERS.map((t, i) => inp('tier' + i, `<span title="${TIERS_FULL[i]}">Peserta ${t}</span>`, P.tier[i])).join('')}</div>
-         <p class="qt-note muted small">Paket per orang per hari sesuai tingkat peserta (${lampRef('L1-29')})${P.paket === 'fullboard' ? '; fullboard ditambah uang harian rapat fullboard' : ''}. Tarif fullboard untuk 1 kamar berdua.</p>`;
+         <div class="pk-grid">${inp('hari', P.paket === 'fullboard' ? 'Jumlah paket per orang' : 'Hari', P.hari)}${P.paket === 'fullboard' ? inp('uhari', 'Uang harian fullboard (hari)', P.uhari) : ''}${TIERS.map((t, i) => inp('tier' + i, `<span title="${TIERS_FULL[i]}">Peserta ${t}</span>`, P.tier[i])).join('')}</div>
+         <p class="qt-note muted small">${P.paket === 'fullboard' ? `Satuan paket orang per paket, satuan uang harian orang per hari (${lampRef('L1-29')}); jumlahnya bisa berbeda, mis. acara 3 hari 2 malam. Isi masing-masing sesuai kegiatan. Tarif fullboard untuk 1 kamar berdua.${num(P.uhari) < num(P.hari) ? ' <b>Hari uang harian lebih sedikit daripada jumlah paket; pastikan memang begitu.</b>' : ''}` : `Satuan biaya per orang per paket sesuai tingkat peserta (${lampRef('L1-29')}). Paket ${P.paket} tidak diberikan uang harian.`}</p>`;
     const rows = lines.map((l) => `<tr${l.miss ? ' class="miss"' : ''}><td><b class="qt-l">${esc(l.l)}</b></td><td class="n" data-l="Satuan biaya">${l.u != null ? fmt(l.u) : '<span class="na">Tidak tercantum</span>'}</td><td data-l="Volume">${esc(l.v)}</td><td class="n" data-l="Jumlah">${fmt(l.a)}</td></tr>`).join('');
     const sub = lines.reduce((a, l) => a + l.a, 0);
     return `<section class="card qt-card pk-main">
       <div class="qt-h"><h2>${ic(P.mode === 'kantor' ? 'coffee' : 'hotel')}<span>${P.mode === 'kantor' ? 'Konsumsi rapat di kantor' : 'Paket rapat di luar kantor'}</span></h2></div>
       <div class="pk-body">${form}
+        ${fbOn() ? plusHtml() : ''}${transHtml()}
         <label class="iv-lock pk-ged"><input type="checkbox" id="pkGed"${P.gedung ? ' checked' : ''}><span>Sewa gedung pertemuan <small>(kapasitas lebih dari 300 orang, ${lampRef('L2-17')})</small></span></label>
         ${P.gedung ? `<div class="pk-grid">${inp('ghari', 'Sewa gedung (hari)', P.ghari)}</div>` : ''}</div>
       ${lines.length ? `<div class="tbl-wrap qt-tw"><table class="t qt"><thead><tr><th>Komponen</th><th class="n">Satuan biaya</th><th>Volume</th><th class="n">Jumlah</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">Subtotal</td><td class="n">${fmt(sub)}</td></tr></tfoot></table></div>` : '<div class="empty small">Isi jumlah peserta untuk melihat perkiraan.</div>'}
     </section>`;
   };
-  const html = `<div class="page-head"><h1 class="title">Paket Kegiatan</h1><p class="subtitle">Perkiraan biaya rapat/pertemuan: konsumsi rapat di kantor atau paket halfday/fullday/fullboard di luar kantor, ditambah honorarium narasumber, moderator, pembawa acara, panitia, dan sewa gedung pertemuan bila perlu. Transport peserta dari luar kota bisa dihitung di <a href="#/massal">Perjadin (banyak asal)</a>.</p>${resetBtn('pkReset')}</div>
+  const html = `<div class="page-head"><h1 class="title">Paket Kegiatan</h1><p class="subtitle">Perkiraan biaya rapat/pertemuan: konsumsi rapat di kantor atau paket halfday/fullday/fullboard di luar kantor, ditambah honorarium narasumber, moderator, pembawa acara, panitia, transpor peserta, dan sewa gedung pertemuan bila perlu.</p>${resetBtn('pkReset')}</div>
   <div class="card qt-top"><label class="kp-fld"><span>Provinsi kegiatan</span>${provSel('pkProv', P.prov)}</label>
     <div class="kp-fld"><span>Tempat</span>${seg('mode', [['kantor', 'Di kantor'], ['luar', 'Di luar kantor']], P.mode)}</div>
     <div class="qt-grand"><span>Total perkiraan</span><b id="pkTot">Rp0</b></div>${copyBtn('pkCopy', 'Salin total')}<button type="button" class="btn sm primary" id="pkPdf">${ic('download')} Unduh PDF</button></div>
@@ -324,7 +380,7 @@ export function viewPaket(ui) {
     o = qtWire(ui, {
       P, save, secs, host: '#pkHost', tot: '#pkTot', copy: '#pkCopy', reset: '#pkReset', prov: null,
       extraTotal: () => mainCalc().reduce((a, l) => a + l.a, 0),
-      onReset: () => Object.assign(P, { peserta: '', rapat: '1', makan: '1', snack: '1', hari: '1', tier: ['', '', ''], gedung: false, ghari: '1' }),
+      onReset: () => { const { prov, mode, jenis, paket } = P; Object.assign(P, PK_DEF(), { prov, mode, jenis, paket }); },
     });
     const recalcAll = () => { $('#pkTot').textContent = fmt(mainCalc().reduce((a, l) => a + l.a, 0) + secs().reduce((a, s) => a + secTotal(s, P.q, P.months).s, 0)); };
     o.recalc = recalcAll;
@@ -334,7 +390,8 @@ export function viewPaket(ui) {
       const i = e.target.closest('.pk-in'); if (!i) return;
       i.value = digits(i.value);
       const k = i.dataset.pk;
-      if (k.startsWith('tier')) P.tier[Number(k.slice(4))] = i.value; else P[k] = i.value;
+      if (k.startsWith('tier')) P.tier[Number(k.slice(4))] = i.value; else if (k.startsWith('inap')) P.inap[Number(k.slice(4))] = i.value; else P[k] = i.value;
+      if (k === 'malam') fixMalam();
       save();
       // perbarui tabel tanpa kehilangan fokus kotak isian
       const pos = i.selectionStart; const key = k;
@@ -343,11 +400,11 @@ export function viewPaket(ui) {
     });
     mainEl.addEventListener('focusin', (e) => { const i = e.target.closest('.pk-in'); if (i && !i._sel) { i._sel = 1; i.select(); } });
     mainEl.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-jenis],[data-paket]'); if (!b) return;
-      if (b.dataset.jenis) P.jenis = b.dataset.jenis; else P.paket = b.dataset.paket;
+      const b = e.target.closest('[data-jenis],[data-paket],[data-kota],[data-tkot]'); if (!b) return;
+      for (const k of ['jenis', 'paket', 'kota', 'tkot']) if (b.dataset[k]) P[k] = b.dataset[k];
       save(); drawMain();
     });
-    mainEl.addEventListener('change', (e) => { if (e.target.id === 'pkGed') { P.gedung = e.target.checked; save(); drawMain(); } });
+    mainEl.addEventListener('change', (e) => { const c = e.target.dataset.pkc; if (c) { P[c] = e.target.checked; fixMalam(); save(); drawMain(); $(`[data-pkc="${c}"]`)?.focus(); return; } if (e.target.id === 'pkGed') { P.gedung = e.target.checked; save(); drawMain(); } });
     $$('[data-mode]').forEach((b) => b.onclick = () => { P.mode = b.dataset.mode; save(); $$('[data-mode]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); drawMain(); });
     $('#pkProv').onchange = (e) => { P.prov = e.target.value; save(); drawMain(); o.rerender(); recalcAll(); };
     const host = $('#pkHost');
@@ -372,7 +429,9 @@ export function viewPaket(ui) {
         title: 'Perkiraan Biaya Paket Kegiatan',
         info: [['Provinsi', S.prov[P.prov].nama], ['Tempat', P.mode === 'kantor' ? `Di kantor (${P.jenis === 'koord' ? 'rapat koordinasi tingkat menteri/eselon I' : 'rapat biasa'})` : `Di luar kantor, paket ${P.paket}`], ['Total perkiraan', fmt(grand)]],
         sections,
-        notes: [`Satuan biaya mengikuti SBM TA ${Y.y} (${Y.src}): konsumsi rapat ${lampRef('L1-36')}, paket rapat ${lampRef('L1-29')}, sewa gedung ${lampRef('L2-17')}, honorarium ${lampRef('L1-9')}.`, 'Volume diisi pengguna; jumlah per baris dibulatkan ke rupiah terdekat.', ...(P.mode === 'luar' && P.paket === 'fullboard' ? ['Tarif paket fullboard untuk 1 kamar berdua; fullboard ditambah uang harian rapat fullboard.'] : [])],
+        notes: [`Satuan biaya mengikuti SBM TA ${Y.y} (${Y.src}): konsumsi rapat ${lampRef('L1-36')}, paket rapat ${lampRef('L1-29')}, sewa gedung ${lampRef('L2-17')}, honorarium ${lampRef('L1-9')}.`, 'Volume diisi pengguna; jumlah per baris dibulatkan ke rupiah terdekat.', ...(P.mode === 'luar' && P.paket === 'fullboard' ? ['Tarif paket fullboard untuk 1 kamar berdua. Jumlah paket dan jumlah hari uang harian fullboard diisi terpisah.'] : []),
+          ...(fbOn() && P.plus && plusCalc().length ? [`Hari tambahan sebelum/sesudah kegiatan: uang harian perjalanan dinas ${lampRef('L1-25')} dan penginapan ${lampRef('L1-27')}, sesuai penjelasan ${lampRef('L1-29')}.`] : []),
+          ...(P.trans && transCalc().length ? [P.tkot === 'dalam' ? `Transpor kegiatan dalam kabupaten/kota ${lampRef('L2-4')}.` : 'Transpor luar kota adalah perkiraan yang diisi pengguna, bukan satuan biaya SBM.'] : [])],
         file: `Perkiraan-Paket-Kegiatan-${S.prov[P.prov].nama.replace(/[^\w]+/g, '-')}-TA${Y.y}.pdf`,
       });
     }, (m) => ui.toast(m === 'PDF gagal dibuat' && !digits($('#pkTot').textContent).replace(/^0+/, '') ? 'Isi volume dulu untuk membuat PDF' : m));
