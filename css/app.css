@@ -2824,7 +2824,7 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .hm-pp { flex: none; display: grid; grid-template-columns: repeat(5, 17px); gap: 6px; }
 .hm-pp i { width: 17px; height: 17px; border-radius: 5px; background: #D5DCF3; }
 .hm-pp i.y { background: #F4BE16; }
-.hm-prov { grid-column: 1 / -1; position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; min-height: 128px; padding: 22px 24px; border-radius: 18px; background: linear-gradient(160deg, #33449A, #1B2558); color: #fff; }
+.hm-prov { container-type: inline-size; grid-column: 1 / -1; position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; min-height: 128px; padding: 22px 24px; border-radius: 18px; background: linear-gradient(160deg, #33449A, #1B2558); color: #fff; }
 .hm-prov:hover { text-decoration: none; }
 .hm .hm-prov h2 { font-size: 23px; font-weight: 800; letter-spacing: -.02em; }
 .hm-prov p { margin: 4px 0 0; font-size: 14px; color: #D5DBF1; }
@@ -2832,6 +2832,7 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .hm-prov:hover .btn { background: #FFD34F; border-color: #FFD34F; }
 .hm-sky { flex: 1; min-width: 0; align-self: flex-end; display: flex; flex-wrap: wrap; justify-content: flex-end; height: 106px; margin-bottom: -22px; overflow: hidden; }
 .hm-sky .prov-art { position: static; inset: auto; flex: none; width: 116px; height: 116px; margin: 0 2px; color: #fff; opacity: .42; stroke-width: 1.4; transform: none; transition: opacity .25s, transform .35s cubic-bezier(.2, .7, .2, 1); }
+@container (max-width: 740px) { .hm-sky { display: none; } }
 .hm-prov:hover .prov-art { opacity: .8; transform: translateY(-3px); }
 .hm-prov:hover .prov-art:nth-child(2) { transition-delay: .04s; }
 .hm-prov:hover .prov-art:nth-child(3) { transition-delay: .08s; }
@@ -2874,7 +2875,7 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
   .hm-pg h3 { font-size: 24px; }
   .hm-prov { display: block; padding: 18px 16px 112px; }
   .hm-prov .btn { margin-top: 13px; }
-  .hm-sky { position: absolute; left: 0; right: 0; bottom: 0; height: 88px; margin: 0; flex-wrap: nowrap; justify-content: flex-start; }
+  .hm .hm-sky { display: flex; position: absolute; left: 0; right: 0; bottom: 0; height: 88px; margin: 0; flex-wrap: nowrap; justify-content: flex-start; }
   .hm-sky .prov-art { width: 96px; height: 96px; margin: 0 -4px; }
   .hm-prov .btn { position: relative; z-index: 1; }
   .hm-ang h2 small { margin: 0; width: 100%; }
