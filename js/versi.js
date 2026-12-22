@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.12.4', d: '2026-12-23', kind: 'lain',
+    items: ['Perjadin (banyak asal): tabel jumlah per komponen tidak terpotong lagi di laptop dan HP.'],
+  },
+  {
     v: '1.12.3', d: '2026-12-22', kind: 'lain',
     items: ['<b>Jelajah</b> memakai kotak yang sama dengan Alat Bantu dan Biaya Per Wilayah.'],
   },

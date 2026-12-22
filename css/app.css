@@ -1334,6 +1334,14 @@ select.sel.sm { height: 30px; font-size: 13px; padding: 0 6px; }
 .ms-dl-o select { height: 40px; }
 .ms-cat { padding: 0; overflow: hidden; }
 table.t.ms-ct thead th, table.t.ms-rt thead th { text-transform: none; letter-spacing: 0; }
+table.t.ms-ct :is(th, td) { padding-inline: 10px; }
+table.t.ms-ct td:first-child { white-space: nowrap; }
+table.t.ms-ct th:nth-child(2) { white-space: nowrap; }
+.ms-ct .em-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* sudah disebut di judul kolom */
+.ms-cat { container-type: inline-size; }
+@container (max-width: 420px) { table.t.ms-ct :is(th, td) { padding-inline: 7px; font-size: 13px; } .ms-ct .em-ic { display: none; } .ms-ct .em-box { padding: 0 6px; } }
+@container (max-width: 400px) { table.t.ms-ct :is(th, td):nth-child(4) { display: none; } } /* sempit: Porsi mengalah, Jumlah harus utuh */
+@container (max-width: 345px) { table.t.ms-ct td:first-child { white-space: normal; } }
 table.t.ms-ct tfoot td, table.t.ms-rt tfoot td { font-weight: 800; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border-top: 2px solid var(--gold); }
 .ms-warn { margin-bottom: 16px; }
 .ms-warn p { margin: 0; }
