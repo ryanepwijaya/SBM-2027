@@ -2769,3 +2769,12 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .pgm-soc > svg { width: 22px; height: 22px; flex: none; margin-top: 1px; }
 .pgm-soc p { margin: 2px 0 0; }
 .pgm-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 16px; margin-bottom: 16px; }
+
+.bdlg-vol { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--gold); background: linear-gradient(135deg, #FFF8E1, #FFFDF5); color: var(--text); text-decoration: none; }
+.bdlg-vol:hover { text-decoration: none; filter: brightness(.98); }
+[data-theme="dark"] .bdlg-vol { background: linear-gradient(135deg, rgba(244, 190, 22, .14), rgba(244, 190, 22, .04)); }
+.bdlg-vol span { flex: 1; display: flex; flex-direction: column; gap: 1px; line-height: 1.35; }
+.bdlg-vol b { font-size: 14px; }
+.bdlg-vol small { font-size: 13px; color: var(--muted); }
+.bdlg-vol svg { width: 19px; height: 19px; flex: none; }
+.bdlg-vol svg:last-child { width: 16px; height: 16px; color: var(--muted); }
