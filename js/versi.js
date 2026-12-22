@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.10.0', d: '2026-12-22', kind: 'fitur',
+    items: ['<b>Cek di PMK/KMK asli</b> sekarang ada juga di Alat Bantu (komputer), di pojok kanan atas. Daftar rujukannya mengikuti isian dan langsung membuka halaman PDF yang dipakai.'],
+  },
+  {
     v: '1.9.5', d: '2026-12-22', kind: 'lain',
     items: ['<b>Cek di PMK/KMK asli</b> di komputer pindah ke pojok kanan atas, jadi tetap terlihat saat tabel digulir.'],
   },

@@ -21,6 +21,7 @@ import { viewPindah } from './pindah.js';
 import { addBeta } from './beta.js';
 import { viewPengumuman, pgmSeen, PENGUMUMAN } from './pengumuman.js';
 import { viewBeranda } from './beranda.js';
+import { rujukanHalaman, initRujukan, rujAttr } from './rujukan.js';
 import { BABS, REF_LINKS, babByKey, babByKel, babOfButir } from './bab.js';
 import { initGlide } from './glide.js';
 import { initHyph } from './hyph.js';
@@ -242,6 +243,8 @@ function bindYearSwitch(root) {
 }
 const firstVal = (t) => { const r = t.rows.find((x) => x.n); const i = valueCols(t)[0]; return r ? r.n[i] : null; };
 const pageRange = (b) => (b.pages.length > 1 ? `hal. ${b.pages[0]}–${b.pages[b.pages.length - 1]}` : `hal. ${b.pages[0]}`);
+// Nama singkat butir seperti di sidebar (untuk daftar rujukan)
+const namaButir = (id, ti = 0) => { const l = babOfButir(id)?.items.filter((x) => x.butir === id) || []; const it = l.find((x) => x.table === ti) || l[0]; return it ? (it.full || it.n) : S.butir[id].title; };
 const groupOf = (gid) => GROUPS.find((g) => g.id === gid);
 
 let favPaint = null;
@@ -317,6 +320,7 @@ function shell() {
   });
   initSidebar();
   initPalette();
+  initRujukan();
   initBilah({
     $, esc, isSaved, toggleSaved,
     tools: TOOLS.map((t) => ({ t: t.flat ? '' : t.t, items: (t.flat ? [TOOL_FAV.get(t.k)] : []).concat((t.sub || []).filter((x) => !x.soon)).map(barTool) })),
@@ -766,6 +770,7 @@ function route() {
   const bt = toolAt(path);
   if (bt?.beta) addBeta(bt.t);
   if (after) after();
+  rujukanHalaman(main, key, !!bt || key === 'daerah' || key === 'luarnegeri', namaButir);
 }
 
 // Tombol Bagikan di kepala alat: isian ikut di dalam tautan (bagian #, tidak dikirim ke server)
@@ -1401,7 +1406,7 @@ function viewDaerah(mode, params) {
   <div class="tabs"><button class="tab${tab === 'uh' ? ' on' : ''}" data-ln="uh">Uang harian per negara</button><button class="tab${tab === 'tiket' ? ' on' : ''}" data-ln="tiket">Tiket PP dari Jakarta per kota</button></div>
   <div class="tbl-tools"><label class="field">${ic('search')}<input id="lnq" type="search" placeholder="${tab === 'uh' ? 'Cari negara, mis. jepang, belanda…' : 'Cari kota, mis. tokyo, amsterdam…'}"></label><a class="btn" href="#/b/${b.id}">${ic('book')} Buka butir & penjelasan</a></div>
   <div class="chips" style="margin:-2px 0 10px">${sifatChip(b)}${refChip(b)}</div>
-  <div id="lnHost"></div>`;
+  <div id="lnHost"${rujAttr(b.id)}></div>`;
   const after = () => {
     const draw = (f) => { $('#lnHost').innerHTML = renderTable(b.tables[0], { filter: f, sortable: false }); scrollHint($('#lnHost')); };
     draw('');

@@ -895,8 +895,31 @@ table.t td.unit abbr { text-decoration: none; border-bottom: 1px dotted var(--fa
 @media (min-width: 1024px) {
   .top-act { display: flex; flex: none; }
   .top-act:empty { display: none; }
+  .top-act { position: relative; }
   .main .btn.pdf-btn { display: none; }
 }
+.rj { position: absolute; top: calc(100% + 10px); right: 0; width: 380px; max-height: min(560px, calc(100vh - var(--topbar) - var(--taskbar) - 24px)); display: flex; flex-direction: column; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 50px rgba(16, 24, 64, .24); overflow: hidden; }
+.rj[hidden] { display: none; }
+.rj header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 16px 10px; border-bottom: 1px solid var(--border-2); font-size: 14.5px; }
+.rj header small { color: var(--muted); font-size: 12px; }
+.rj-l { overflow: auto; padding: 4px 8px 8px; overscroll-behavior: contain; }
+.rj h4 { margin: 10px 8px 4px; font-size: 11.5px; font-weight: 750; letter-spacing: .04em; color: var(--muted); }
+.rj-r { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 9px; color: var(--text); text-decoration: none; }
+a.rj-r:hover, a.rj-r:focus-visible { background: var(--surface-2); text-decoration: none; }
+.rj-r > span:first-child { flex: 1; min-width: 0; }
+.rj-r b { display: block; font-size: 13.5px; font-weight: 650; line-height: 1.35; }
+.rj-r small { font-size: 12px; color: var(--muted); }
+.rj-r em { font-style: normal; font-size: 12.5px; font-weight: 700; white-space: nowrap; color: var(--navy); }
+.rj-r svg { width: 14px; height: 14px; flex: none; color: var(--faint); }
+.rj-h { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 168px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.rj-h a { min-width: 30px; padding: 3px 6px; text-align: center; border: 1px solid var(--border); border-radius: 7px; color: var(--navy); text-decoration: none; }
+.rj-h a:hover, .rj-h a:focus-visible { background: var(--navy); border-color: var(--navy); color: #fff; }
+[data-theme="dark"] .rj-h a { color: var(--gold-2); }
+[data-theme="dark"] .rj-h a:hover { background: var(--gold-2); border-color: var(--gold-2); color: var(--navy-900); }
+[data-theme="dark"] .rj-r em { color: var(--gold-2); }
+#rjBtn[aria-expanded="true"] .pdf-ext { transform: rotate(180deg); }
+#rjBtn:hover .pdf-ext { transform: none; }
+#rjBtn[aria-expanded="true"]:hover .pdf-ext { transform: rotate(180deg); }
 /* Judul hero di atas kotak cari agar keterangan (i) tidak tertimpa */
 
 *:has(> .tip.open), *:has(> .tip.hover) { z-index: 6; }

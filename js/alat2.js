@@ -3,6 +3,7 @@
 // Isian hanya bertahan selama halaman terbuka (lihat store di store.js).
 import { S, Y, esc, fmt, store, tip, valueCols, shortCol, unitCol, UNIT, effVal, money, effMini, tableKey, resetBtn, pdRef } from './store.js';
 import { ic } from './icons.js';
+import { rujAttr } from './rujukan.js';
 import { buildTablePdf, pdfButton } from './hitung.js';
 
 const digits = (s) => String(s ?? '').replace(/\D/g, '');
@@ -96,7 +97,7 @@ export function viewLembur(ui) {
   <div class="kp-foot muted small tx-foot">Tarif: ${Object.values(R).map((x) => `${x.s || x.n} ${fmt(x.l)}/jam, makan ${fmt(x.m)}/hari`).join('; ')}. Hari libur kerja: uang lembur 200% dari tarif.</div>`;
   const { $, $$, toast } = ui;
   const res = (x) => `<span class="hn-x"><b>${fmt(x.total)}</b><small>Lembur ${fmt(x.lembur)}${x.lb ? ' <em>200%</em>' : ''}</small><small>Makan ${fmt(x.makan)}${x.j && x.j < 2 ? ' <em>kurang 2 jam</em>' : ''}</small></span>`;
-  const rowHtml = (r, i) => `<div class="iv-r hn-r lb-r" role="row" data-i="${i}">
+  const rowHtml = (r, i) => `<div class="iv-r hn-r lb-r" role="row" data-i="${i}"${rujAttr(R[r.st].bid)}>
     <span class="iv-no c-no" role="cell">${i + 1}</span>
     <span class="c-st" role="cell" data-l="Status"><select class="sel iv-in hn-st" data-f="st" aria-label="Status baris ${i + 1}">${Object.entries(R).map(([k, x]) => `<option value="${k}"${k === r.st ? ' selected' : ''}>${esc(x.s || x.n)}</option>`).join('')}</select></span>
     <span class="c-o" role="cell" data-l="Orang"><input class="iv-in" data-f="o" inputmode="numeric" autocomplete="off" value="${esc(r.o)}" aria-label="Orang baris ${i + 1}"></span>
@@ -124,7 +125,7 @@ export function viewLembur(ui) {
     g.addEventListener('input', (e) => { const inp = e.target.closest('input.iv-in'); if (!inp || inp.type === 'checkbox') return; const i = Number(inp.closest('.lb-r').dataset.i); inp.value = inp.dataset.f === 'o' ? digits(inp.value) : cleanDec(inp.value.replace('.', ',')); L.rows[i][inp.dataset.f] = inp.value; save(); refresh(i); });
     g.addEventListener('change', (e) => {
       const c = e.target.closest('.lb-in'); if (c) { const i = Number(c.closest('.lb-r').dataset.i); L.rows[i].lb = c.checked; save(); refresh(i); return; }
-      const s = e.target.closest('.hn-st'); if (!s) return; const i = Number(s.closest('.lb-r').dataset.i); L.rows[i].st = s.value; save(); refresh(i); });
+      const s = e.target.closest('.hn-st'); if (!s) return; const i = Number(s.closest('.lb-r').dataset.i); L.rows[i].st = s.value; s.closest('.lb-r').dataset.ruj = `#/b/${R[s.value].bid}?t=0`; save(); refresh(i); });
     g.addEventListener('focusin', (e) => { const inp = e.target.closest('input.iv-in'); if (inp && inp.type !== 'checkbox') inp.select(); });
     g.addEventListener('focusout', (e) => { const inp = e.target.closest('[data-f="o"]'); if (inp && !digits(inp.value)) { const i = Number(inp.closest('.lb-r').dataset.i); inp.value = '1'; L.rows[i].o = '1'; save(); refresh(i); } });
     g.addEventListener('keydown', (e) => {
@@ -152,7 +153,7 @@ function secHtml(sec, Q, months) {
   const rows = sec.items.map((it) => {
     const g = it.grp !== lastG && lastG !== null ? `<tr class="grp${it.grp ? '' : ' sep'}"><td colspan="${3 + vols.length}">${esc(it.grp)}</td></tr>` : (lastG === null && it.grp ? `<tr class="grp"><td colspan="${3 + vols.length}">${esc(it.grp)}</td></tr>` : '');
     lastG = it.grp;
-    return `${g}<tr data-key="${esc(it.key)}"><td><b class="qt-l">${esc(it.label)}</b><small>${esc(it.unit)} · ${esc(lampRef(it.bid))}</small></td>
+    return `${g}<tr data-key="${esc(it.key)}"${rujAttr(it.bid, it.ti, it.code)}><td><b class="qt-l">${esc(it.label)}</b><small>${esc(it.unit)} · ${esc(lampRef(it.bid))}</small></td>
       <td class="n qt-u" data-l="Satuan biaya">${money(it.t, it.n)}</td>
       ${vols.map((v, vi) => `<td class="qt-v" data-l="${esc(v.t)}"><input class="iv-in qt-in" data-sec="${sec.k}" data-key="${esc(it.key)}" data-v="${v.k}" inputmode="decimal" autocomplete="off" value="${esc(Q[it.key]?.[v.k] || '')}" placeholder="${vi ? '1' : '0'}" aria-label="${esc(v.t)} ${esc(it.label)}"></td>`).join('')}
       <td class="n qt-a" data-l="Jumlah">–</td></tr>`;
@@ -270,6 +271,7 @@ export function viewPaket(ui) {
   const plusHari = () => (P.pre ? 1 : 0) + (P.post ? 1 : 0);
   const fixMalam = () => { if (num(P.malam) > plusHari()) P.malam = String(plusHari()); };
   const gedungRow = () => S.butir['L2-17'].tables[0].rows.find((r) => r.p === P.prov);
+  const rowOf = (bid) => S.butir[bid].tables[0].rows.find((r) => r.p === P.prov);
   const secs = () => [{ k: 'honor', t: 'Honorarium narasumber, moderator, pembawa acara, panitia', icon: 'mic', vols: [{ k: 'o', t: 'Orang' }, { k: 'q', t: 'Jam/kali' }], items: itemsOf('L1-9', 0, P.prov), note: 'Narasumber per jam (60 menit); moderator per kali; pembawa acara dan panitia per kegiatan. Isi yang diperlukan saja.' }];
   // Hari tambahan sebelum dan/atau sesudah kegiatan (penjelasan SBM L1-29): uang harian perjalanan dinas dan penginapan
   const plusCalc = () => {
@@ -339,12 +341,12 @@ export function viewPaket(ui) {
       ${P.plus ? `<div class="pk-sub"><div class="pk-chk"><label class="iv-lock"><input type="checkbox" data-pkc="pre"${P.pre ? ' checked' : ''}><span>1 hari sebelum</span></label><label class="iv-lock"><input type="checkbox" data-pkc="post"${P.post ? ' checked' : ''}><span>1 hari sesudah</span></label></div>
         <div class="pk-row">${seg('kota', [['luar', 'Luar kota'], ['dalam', 'Dalam kota lebih dari 8 jam']], P.kota)}</div>
         <div class="pk-grid">${INAP_T.map((t, i) => inp('inap' + i, t, P.inap[i])).join('')}${inp('malam', 'Penginapan (malam per orang)', P.malam)}</div>
-        <p class="qt-note muted small">Isi hanya orang yang memerlukan waktu tambahan. Memakai uang harian perjalanan dinas (${lampRef('L1-25')}) dan penginapan (${lampRef('L1-27')}), paling banyak 1 hari sebelum dan 1 hari sesudah (penjelasan ${lampRef('L1-29')}). Malam paling banyak sama dengan hari tambahan${d ? ` (${d})` : ''}; isi 0 bila tidak menginap. ${pdRef('lamp5')}</p></div>` : ''}`;
+        <span${rujAttr('L1-25', 0, rowOf('L1-25')?.c)}></span><p class="qt-note muted small"${rujAttr('L1-27', 0, rowOf('L1-27')?.c)}>Isi hanya orang yang memerlukan waktu tambahan. Memakai uang harian perjalanan dinas (${lampRef('L1-25')}) dan penginapan (${lampRef('L1-27')}), paling banyak 1 hari sebelum dan 1 hari sesudah (penjelasan ${lampRef('L1-29')}). Malam paling banyak sama dengan hari tambahan${d ? ` (${d})` : ''}; isi 0 bila tidak menginap. ${pdRef('lamp5')}</p></div>` : ''}`;
   };
   const transHtml = () => `<label class="iv-lock pk-ged"><input type="checkbox" data-pkc="trans"${P.trans ? ' checked' : ''}><span>Transpor peserta</span></label>
       ${P.trans ? `<div class="pk-sub"><div class="pk-row">${seg('tkot', [['dalam', 'Dalam kabupaten/kota'], ['luar', 'Luar kota']], P.tkot)}</div>
         <div class="pk-grid">${inp('torg', 'Jumlah orang', P.torg)}${P.tkot === 'dalam' ? inp('tkali', 'Berapa kali (PP)', P.tkali) : inp('tbiaya', 'Perkiraan PP per orang (Rp)', P.tbiaya)}</div>
-        <p class="qt-note muted small">${P.tkot === 'dalam'
+        <p class="qt-note muted small"${P.tkot === 'dalam' ? rujAttr('L2-4') : ''}>${P.tkot === 'dalam'
     ? `Satuan biaya per orang per kali, sudah pergi-pulang (${lampRef('L2-4')}). Tidak untuk yang memakai kendaraan dinas atau berkegiatan dalam kompleks perkantoran yang sama.`
     : 'Biayanya tergantung rute, jadi diisi sendiri. Cek perkiraannya di <a href="#/hitung">Hitung Perjalanan</a>, atau <a href="#/massal">Perjadin (banyak asal)</a> bila peserta dari banyak kota.'} ${pdRef(P.mode === 'kantor' ? 'lamp5k' : 'lamp5')}</p></div>` : ''}`;
   const mainHtml = () => {
@@ -352,10 +354,10 @@ export function viewPaket(ui) {
     const form = P.mode === 'kantor'
       ? `<div class="pk-row">${seg('jenis', [['biasa', 'Rapat biasa'], ['koord', 'Rapat koordinasi tingkat menteri/eselon I']], P.jenis)}</div>
          <div class="pk-grid">${inp('peserta', 'Peserta (orang)', P.peserta)}${inp('rapat', 'Jumlah rapat', P.rapat)}${inp('makan', 'Makan per rapat (kali)', P.makan)}${inp('snack', 'Kudapan per rapat (kali)', P.snack)}</div>
-         <p class="qt-note muted small">Konsumsi rapat diberikan untuk rapat luring paling singkat 2 jam (${lampRef('L1-36')}).</p>`
+         <p class="qt-note muted small"${rujAttr('L1-36', 0, konsRow()?.c)}>Konsumsi rapat diberikan untuk rapat luring paling singkat 2 jam (${lampRef('L1-36')}).</p>`
       : `<div class="pk-row">${seg('paket', [['halfday', 'Halfday'], ['fullday', 'Fullday'], ['fullboard', 'Fullboard']], P.paket)}</div>
          <div class="pk-grid">${inp('hari', P.paket === 'fullboard' ? 'Jumlah paket per orang' : 'Hari', P.hari)}${P.paket === 'fullboard' ? inp('uhari', 'Uang harian fullboard (hari)', P.uhari) : ''}${TIERS.map((t, i) => inp('tier' + i, `<span title="${TIERS_FULL[i]}">Peserta ${t}</span>`, P.tier[i])).join('')}</div>
-         <p class="qt-note muted small">${P.paket === 'fullboard' ? `Satuan paket orang per paket, satuan uang harian orang per hari (${lampRef('L1-29')}); jumlahnya bisa berbeda, mis. acara 3 hari 2 malam. Isi masing-masing sesuai kegiatan. Tarif fullboard untuk 1 kamar berdua.${num(P.uhari) < num(P.hari) ? ' <b>Hari uang harian lebih sedikit daripada jumlah paket; pastikan memang begitu.</b>' : ''}` : `Satuan biaya per orang per paket sesuai tingkat peserta (${lampRef('L1-29')}). Paket ${P.paket} tidak diberikan uang harian.`}</p>`;
+         ${tiersRows().map((r, i) => (r && (num(P.tier[i]) || !P.tier.some((x) => num(x))) ? `<span${rujAttr('L1-29', 0, r.c)}></span>` : '')).join('')}<p class="qt-note muted small"${P.paket === 'fullboard' ? rujAttr('L1-29', 1, uhfb()?.c) : ''}>${P.paket === 'fullboard' ? `Satuan paket orang per paket, satuan uang harian orang per hari (${lampRef('L1-29')}); jumlahnya bisa berbeda, mis. acara 3 hari 2 malam. Isi masing-masing sesuai kegiatan. Tarif fullboard untuk 1 kamar berdua.${num(P.uhari) < num(P.hari) ? ' <b>Hari uang harian lebih sedikit daripada jumlah paket; pastikan memang begitu.</b>' : ''}` : `Satuan biaya per orang per paket sesuai tingkat peserta (${lampRef('L1-29')}). Paket ${P.paket} tidak diberikan uang harian.`}</p>`;
     const rows = lines.map((l) => `<tr${l.miss ? ' class="miss"' : ''}><td><b class="qt-l">${esc(l.l)}</b></td><td class="n" data-l="Satuan biaya">${l.u != null ? fmt(l.u) : '<span class="na">Tidak tercantum</span>'}</td><td data-l="Volume">${esc(l.v)}</td><td class="n" data-l="Jumlah">${fmt(l.a)}</td></tr>`).join('');
     const sub = lines.reduce((a, l) => a + l.a, 0);
     return `<section class="card qt-card pk-main">
@@ -363,7 +365,7 @@ export function viewPaket(ui) {
       <div class="pk-body">${form}
         ${fbOn() ? plusHtml() : ''}${transHtml()}
         <label class="iv-lock pk-ged"><input type="checkbox" id="pkGed"${P.gedung ? ' checked' : ''}><span>Sewa gedung pertemuan <small>(kapasitas lebih dari 300 orang, ${lampRef('L2-17')})</small></span></label>
-        ${P.gedung ? `<div class="pk-grid">${inp('ghari', 'Sewa gedung (hari)', P.ghari)}</div>` : ''}</div>
+        ${P.gedung ? `<div class="pk-grid"${rujAttr('L2-17')}>${inp('ghari', 'Sewa gedung (hari)', P.ghari)}</div>` : ''}</div>
       ${lines.length ? `<div class="tbl-wrap qt-tw"><table class="t qt"><thead><tr><th>Komponen</th><th class="n">Satuan biaya</th><th>Volume</th><th class="n">Jumlah</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">Subtotal</td><td class="n">${fmt(sub)}</td></tr></tfoot></table></div>` : '<div class="empty small">Isi jumlah peserta untuk melihat perkiraan.</div>'}
     </section>`;
   };

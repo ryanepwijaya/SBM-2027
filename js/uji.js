@@ -135,7 +135,7 @@ function workHtml(T, ev) {
   const groups = [...new Set(ev.items.map((x) => x.g))];
   const can = ev.items.filter((x) => x.sbm != null);
   const all = can.length && can.every((x) => x.ok);
-  const rows = groups.map((g) => `<tr class="grp"><td colspan="6">${esc(g)}</td></tr>` + ev.items.map((x, i) => (x.g !== g ? '' : `<tr data-i="${i}" class="${x.ok ? 'is-ok' : ''}">
+  const rows = groups.map((g) => `<tr class="grp"><td colspan="6">${esc(g)}</td></tr>` + ev.items.map((x, i) => (x.g !== g ? '' : `<tr data-i="${i}" class="${x.ok ? 'is-ok' : ''}"${x.l.ref ? ` data-ruj="${esc(x.l.ref.href)}"` : ''}>
       <td><div class="kp-k">${esc(x.label)}</div><div class="kp-sub">${esc(x.vol)}</div><div class="kp-meta">${x.l.sifat ? sifatChip(x.l.sifat) : ''}${x.l.byr ? byrChip(x.l) : ''}</div></td>
       <td class="n" data-l="SBM">${x.sbm == null ? '<span class="na">Tidak tercantum</span>' : fmt(x.sbm)}</td>
       <td class="c" data-l="Sesuai SBM"><div class="uj-okc"><label class="uj-cb"><input type="checkbox" data-ok="${esc(x.k)}"${x.ok ? ' checked' : ''}${x.sbm == null ? ' disabled' : ''} aria-label="${esc(x.label)} sesuai SBM"></label>${x.ok ? `<span class="uj-pct"><input data-pct="${esc(x.k)}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${x.pct}" aria-label="Persentase SBM ${esc(x.label)}"><b>%</b></span>` : ''}</div></td>
