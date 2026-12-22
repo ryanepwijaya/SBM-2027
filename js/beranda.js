@@ -6,7 +6,11 @@ import { PENGUMUMAN } from './pengumuman.js';
 
 // Video yang tayang. null = bagian video tidak ditampilkan.
 // { file: 'video/x.mp4', poster: 'video/x.jpg', durasi: '1:36', t: 'Judul', d: 'Penjelasan', aksi: { t: 'Coba fiturnya', h: '#/hitung' } }
-export const VIDEO = null;
+export const VIDEO = {
+  file: 'video/cari-pintar.mp4', poster: 'video/cari-pintar.jpg', durasi: '1:02',
+  t: 'Ketik aja, kayak nanya ke teman', d: 'Pencarian Cek SBM sekarang paham bahasa sehari-hari, termasuk singkatan dan salah ketik.',
+  aksi: { t: 'Coba cari', h: '#/cari' },
+};
 
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
