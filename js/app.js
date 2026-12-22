@@ -49,38 +49,38 @@ const SIDE_APP = [
 // Alat Bantu: alat hitung cepat untuk menguji pengadaan/pembayaran
 const TOOLS = [
   {
-    k: 'rute', h: '#/rute', t: 'Perjalanan Dinas', i: 'route', d: 'Satuan biaya perjalanan dinas dari kota asal ke kota tujuan, dan perkiraan biayanya',
+    k: 'rute', h: '#/rute', t: 'Perjalanan Dinas', i: 'route', s: 'Dari surat tugas sampai pengujian tagihan', c: 'n', d: 'Satuan biaya perjalanan dinas dari kota asal ke kota tujuan, dan perkiraan biayanya',
     sub: [
-      { k: 'rute', h: '#/rute', t: 'SBM Perjalanan', i: 'signpost', d: 'Dari kota X ke kota Y, semua satuan biaya perjalanan dinas langsung muncul' },
-      { k: 'hitung', h: '#/hitung', t: 'Hitung Perjalanan', i: 'calculator', d: 'Perkiraan biaya dari tujuan, lama, dan pelaksana surat tugas; bisa diunduh sebagai PDF' },
-      { k: 'uji', h: '#/uji', t: 'Uji Perjalanan', i: 'clipboard-check', d: 'Kertas kerja: sandingkan angka riil tagihan perjalanan dinas dengan SBM; selisih dan status langsung tampil; unduh draf kuitansi dan rincian (Word)' },
-      { k: 'massal', h: '#/massal', t: 'Perjadin (banyak asal)', i: 'users', d: 'Satu kegiatan di satu kota, peserta dari banyak kota asal; unduh PDF dan Excel' },
-      { k: 'tujuan', h: '#/tujuan', t: 'Perjadin (banyak tujuan)', i: 'map-pin', d: 'Satu surat tugas, rute berantai sampai 3 kota tujuan; unduh PDF' },
-      { k: 'luarnegeri', h: '#/luarnegeri', t: 'Perjadin Luar Negeri', i: 'plane-takeoff', beta: true, d: 'Perjalanan dinas jabatan ke 1 sampai 3 negara: golongan A–D, kelas pesawat, uang harian kegiatan dan waktu perjalanan; unduh PDF' },
-      { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', beta: true, d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
-      { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', d: 'Cari ketentuan PMK perjalanan dinas dalam negeri (113/2012 jo. 119/2023) dan luar negeri (164/2015 jo. 227/2016 dan 181/2019): bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
+      { k: 'rute', h: '#/rute', t: 'SBM Perjalanan', i: 'signpost', s: 'Semua tarif dari kota X ke kota Y', d: 'Dari kota X ke kota Y, semua satuan biaya perjalanan dinas langsung muncul' },
+      { k: 'hitung', h: '#/hitung', t: 'Hitung Perjalanan', i: 'calculator', s: 'Perkiraan biaya, bisa unduh PDF', d: 'Perkiraan biaya dari tujuan, lama, dan pelaksana surat tugas; bisa diunduh sebagai PDF' },
+      { k: 'uji', h: '#/uji', t: 'Uji Perjalanan', i: 'clipboard-check', s: 'Bandingkan tagihan dengan SBM', d: 'Kertas kerja: sandingkan angka riil tagihan perjalanan dinas dengan SBM; selisih dan status langsung tampil; unduh draf kuitansi dan rincian (Word)' },
+      { k: 'massal', h: '#/massal', t: 'Perjadin (banyak asal)', i: 'users', s: 'Peserta dari banyak kota asal', d: 'Satu kegiatan di satu kota, peserta dari banyak kota asal; unduh PDF dan Excel' },
+      { k: 'tujuan', h: '#/tujuan', t: 'Perjadin (banyak tujuan)', i: 'map-pin', s: 'Satu rute sampai 3 kota tujuan', d: 'Satu surat tugas, rute berantai sampai 3 kota tujuan; unduh PDF' },
+      { k: 'luarnegeri', h: '#/luarnegeri', t: 'Perjadin Luar Negeri', i: 'plane-takeoff', s: '1 sampai 3 negara, golongan A–D', beta: true, d: 'Perjalanan dinas jabatan ke 1 sampai 3 negara: golongan A–D, kelas pesawat, uang harian kegiatan dan waktu perjalanan; unduh PDF' },
+      { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', s: 'Pegawai, keluarga, dan barang', beta: true, d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
+      { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', s: 'Bunyi pasal PMK apa adanya', d: 'Cari ketentuan PMK perjalanan dinas dalam negeri (113/2012 jo. 119/2023) dan luar negeri (164/2015 jo. 227/2016 dan 181/2019): bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
     ],
   },
   {
-    k: 'provinsi', h: '#/daerah', t: 'Biaya Per Wilayah', i: 'map', d: 'Semua satuan biaya per provinsi (bisa dibandingkan sampai 3 provinsi) dan per negara untuk luar negeri',
-    sub: [{ k: 'ln', h: '#/daerah/ln', t: 'Luar Negeri', i: 'globe', d: 'Uang harian per negara dan tiket per kota' }], flat: true, w: -1,
+    k: 'provinsi', h: '#/daerah', t: 'Biaya Per Wilayah', i: 'map', s: 'Semua tarif per provinsi dan per negara', c: 'b', d: 'Semua satuan biaya per provinsi (bisa dibandingkan sampai 3 provinsi) dan per negara untuk luar negeri',
+    sub: [{ k: 'ln', h: '#/daerah/ln', t: 'Luar Negeri', i: 'globe', s: 'Uang harian dan tiket pesawat', d: 'Uang harian per negara dan tiket per kota' }], flat: true, w: -1,
   },
   {
-    k: 'pbj', h: '#/alat/invoice', t: 'Belanja Kegiatan', i: 'shopping-cart', d: 'Invoice dan pajaknya, honorarium, paket kegiatan rapat, lembur, serta pemeliharaan dan operasional',
+    k: 'pbj', h: '#/alat/invoice', t: 'Belanja Kegiatan', i: 'shopping-cart', s: 'Invoice, pajak, honor, rapat, lembur, pemeliharaan', c: 'g', d: 'Invoice dan pajaknya, honorarium, paket kegiatan rapat, lembur, serta pemeliharaan dan operasional',
     sub: [
-      { k: 'invoice', h: '#/alat/invoice', t: 'Hitung Invoice Barang/Jasa', i: 'receipt', d: 'Daftar barang/jasa: volume × harga satuan × frekuensi, bisa diisi tanpa mouse' },
-      { k: 'pajak', h: '#/alat/pajak', t: 'Kalkulator Pajak', i: 'percent', d: 'PPN, PPh 22, PPh 23, dan PPh 4(2) dari satu nilai; bisa diambil dari Hitung Invoice' },
-      { k: 'honor', h: '#/alat/honor', t: 'Hitung Honorarium', i: 'hand-coins', d: 'Honor narasumber, panitia, dan kegiatan: PPh 21 per status, rekap per golongan' },
-      { k: 'kegiatan', h: '#/alat/kegiatan', t: 'Paket Kegiatan', i: 'presentation', beta: true, d: 'Biaya rapat/pertemuan: konsumsi rapat atau paket halfday, fullday, fullboard, ditambah honor, transpor, dan sewa gedung' },
-      { k: 'lembur', h: '#/alat/lembur', t: 'Hitung Lembur', i: 'clock', beta: true, d: 'Uang lembur dan uang makan lembur per golongan, ASN dan Non-ASN' },
-      { k: 'pemeliharaan', h: '#/alat/pemeliharaan', t: 'Hitung Pemeliharaan dan Operasional', i: 'wrench', beta: true, d: 'Pagu pemeliharaan gedung, kendaraan dinas, dan sarana kantor per tahun' },
+      { k: 'invoice', h: '#/alat/invoice', t: 'Hitung Invoice Barang/Jasa', i: 'receipt', s: 'Volume × harga, tanpa mouse', d: 'Daftar barang/jasa: volume × harga satuan × frekuensi, bisa diisi tanpa mouse' },
+      { k: 'pajak', h: '#/alat/pajak', t: 'Kalkulator Pajak', i: 'percent', s: 'PPN dan PPh dari satu nilai', d: 'PPN, PPh 22, PPh 23, dan PPh 4(2) dari satu nilai; bisa diambil dari Hitung Invoice' },
+      { k: 'honor', h: '#/alat/honor', t: 'Hitung Honorarium', i: 'hand-coins', s: 'PPh 21 dihitung per status', d: 'Honor narasumber, panitia, dan kegiatan: PPh 21 per status, rekap per golongan' },
+      { k: 'kegiatan', h: '#/alat/kegiatan', t: 'Paket Kegiatan', i: 'presentation', s: 'Konsumsi, paket rapat, dan honor', beta: true, d: 'Biaya rapat/pertemuan: konsumsi rapat atau paket halfday, fullday, fullboard, ditambah honor, transpor, dan sewa gedung' },
+      { k: 'lembur', h: '#/alat/lembur', t: 'Hitung Lembur', i: 'clock', s: 'Uang lembur dan uang makan', beta: true, d: 'Uang lembur dan uang makan lembur per golongan, ASN dan Non-ASN' },
+      { k: 'pemeliharaan', h: '#/alat/pemeliharaan', t: 'Hitung Pemeliharaan dan Operasional', i: 'wrench', s: 'Gedung, kendaraan, dan sarana', beta: true, d: 'Pagu pemeliharaan gedung, kendaraan dinas, dan sarana kantor per tahun' },
     ],
   },
   {
-    k: 'data', h: '#/perubahan', t: 'Data SBM', i: 'database', d: 'Perubahan satuan biaya antartahun anggaran dan unduhan tabel biaya ke Excel', w: 4,
+    k: 'data', h: '#/perubahan', t: 'Data SBM', i: 'database', s: 'Perbandingan antartahun dan unduhan', c: 'r', d: 'Perubahan satuan biaya antartahun anggaran dan unduhan tabel biaya ke Excel', w: 4,
     sub: [
-      { k: 'perubahan', h: '#/perubahan', t: 'Perubahan SBM', i: 'git-compare', d: 'Bandingkan dengan tahun anggaran sebelumnya: naik, turun, baru, atau dihapus, lengkap dengan selisihnya' },
-      { k: 'unduh', h: '#/unduh', t: 'Unduh Tabel Biaya', i: 'file-spreadsheet', d: 'Tabel satuan biaya sebagai Excel, siap dipakai untuk RAB atau lampiran' },
+      { k: 'perubahan', h: '#/perubahan', t: 'Perubahan SBM', i: 'git-compare', s: 'Naik, turun, baru, atau dihapus', d: 'Bandingkan dengan tahun anggaran sebelumnya: naik, turun, baru, atau dihapus, lengkap dengan selisihnya' },
+      { k: 'unduh', h: '#/unduh', t: 'Unduh Tabel Biaya', i: 'file-spreadsheet', s: 'Semua tabel ke Excel', d: 'Tabel satuan biaya sebagai Excel, siap dipakai untuk RAB atau lampiran' },
     ],
   },
 ];
@@ -354,6 +354,8 @@ function sideHtml() {
     const badge = b.active ? `<span class="acc-n">${b.count}</span>` : '<span class="acc-n soon">Segera</span>';
     return acc(b.key, b.name, b.icon, badge, stagger(parts), b.active ? '' : ' soon');
   }).join('');
+  // Judul kelompok sekaligus tombol ke halaman yang memuat semuanya
+  const lbl = (t, h, k) => `<a class="side-label side-all" href="${h}" data-side="${k}" data-tip="${t}">${ic('layout-grid')}<span>${t}</span><em>Lihat semua</em></a>`;
   const toolLinks = TOOLS.map((t) => {
     if (t.sub && !t.flat) {
       const body = stagger([`<div class="fly-h">${ic(t.i)}${esc(t.t)}</div>`, ...t.sub.filter((x) => !x.hideSide).map((x) => `<a class="acc-it${x.soon ? ' soon-it' : ''}" href="${x.h}" data-item="tool:${x.k}" title="${esc(x.t)}${x.soon ? ' (segera hadir)' : ''}">${ic(x.i)}<span>${esc(x.t)}</span>${x.soon ? ic('clock', 'lk') : ''}${x.beta ? '<em class="side-beta">Beta</em>' : ''}</a>`)]);
@@ -363,9 +365,9 @@ function sideHtml() {
   }).join('');
   return `
     <nav class="side-main">${main}</nav>
-    <div class="side-label">Alat bantu</div>
+    ${lbl('Alat bantu', '#/alat', 'alat')}
     <div class="side-babs side-tools" aria-label="Alat bantu">${toolLinks}</div>
-    <div class="side-label">Bab satuan biaya</div>
+    ${lbl('Bab satuan biaya', '#/jelajah', 'jelajah')}
     <div class="side-babs">${babs}</div>
     <div class="side-label">Referensi</div>
     <nav class="side-main side-ref">${REF_LINKS.map((r) => `<a class="side-link" href="${r.h}" data-item="ref:${r.h}" data-tip="${esc(refName(r))}">${ic(r.icon)}<span>${esc(refName(r))}</span></a>`).join('')}</nav>
@@ -666,7 +668,7 @@ function route() {
   try {
     switch (key) {
       case 'beranda': setNav('beranda'); side = ['beranda']; ({ html, after } = viewBeranda(params)); break;
-      case 'jelajah': setNav('jelajah'); cr.push({ t: 'Jelajah' }); html = viewJelajah(); break;
+      case 'jelajah': setNav('jelajah'); side = ['jelajah']; cr.push({ t: 'Jelajah' }); html = viewJelajah(); break;
       case 'bab': {
         setNav('jelajah');
         const bb = babByKey(parts[1]) || BABS[0];
@@ -705,7 +707,7 @@ function route() {
           else if (t.k === 'lembur') ({ html, after } = viewLembur(ui));
           else ({ html, after } = viewPemeliharaan(ui));
         }
-        else { cr[cr.length - 1] = { t: 'Alat Bantu', i: 'calculator' }; html = viewAlat(); }
+        else { side = ['alat']; cr[cr.length - 1] = { t: 'Alat Bantu', i: 'calculator' }; html = viewAlat(); }
         break;
       case 'perubahan': setNav('alat'); side = [null, 'tool:perubahan', 'data']; cr.push(ALAT_CRUMB, { t: 'Data SBM', h: '#/perubahan', i: 'database' }, { t: 'Perubahan SBM' }); ({ html, after } = viewPerubahan({ $, $$, toast })); break;
       case 'unduh': setNav('alat'); side = [null, 'tool:unduh', 'data']; cr.push(ALAT_CRUMB, { t: 'Data SBM', h: '#/perubahan', i: 'database' }, { t: 'Unduh Tabel Biaya' }); ({ html, after } = viewUnduh({ $, $$, toast })); break;
@@ -1723,17 +1725,15 @@ function viewHitung() {
   return { html, after };
 }
 
+// Satu kelompok satu warna (c); keterangan pendek (s) supaya semua alat terbaca sekali lihat
 function viewAlat() {
-  const card = (t) => {
-    const star = (k) => (isSaved('alat:' + k) ? `<span class="al-fav" title="Favorit">${ic('star')}</span>` : '');
-    const subs = (t.sub || []).map((x) => `<a class="al-sub" href="${x.h}">${ic(x.i)}<span><b>${esc(x.t)}${x.beta ? ' <em class="beta-tag sm">Beta</em>' : ''}</b><small>${esc(x.d)}</small></span>${x.soon ? '<span class="chip sm soon">Segera</span>' : star(x.k)}</a>`).join('');
-    return `<section class="card al-card${t.soon ? ' soon' : ''}">
-      <a class="al-head" href="${t.h}"><span class="tool-ico">${ic(t.i)}</span><span class="al-tx"><b>${esc(t.t)}</b><small>${esc(t.d)}</small></span>${t.soon ? '<span class="chip">Segera hadir</span>' : ''}</a>
-      ${subs ? `<div class="al-subs">${subs}</div>` : ''}
-    </section>`;
+  const ubin = (x) => `<a class="al-t" href="${x.h}" title="${esc(x.d)}"><span class="al-i">${ic(x.i)}</span><span class="al-x"><b>${esc(x.t)}${x.beta ? ' <em class="beta-tag sm">Beta</em>' : ''}</b><small>${esc(x.s)}</small></span>${isSaved('alat:' + x.k) ? `<span class="al-fav" title="Favorit">${ic('star')}</span>` : ''}</a>`;
+  const blok = (t) => {
+    const isi = t.flat ? [{ ...t, t: 'Dalam Negeri', s: `${S.provList.length} provinsi, bisa dibandingkan` }, ...t.sub] : t.sub;
+    return `<section class="al-b ${t.c}" aria-labelledby="al-${t.k}"><header><span class="al-h">${ic(t.i)}</span><div><h2 id="al-${t.k}">${esc(t.t)}</h2><p>${esc(t.s)}</p></div></header><div class="al-l">${isi.map(ubin).join('')}</div></section>`;
   };
   return `<div class="page-head"><h1 class="title">Alat Bantu</h1><p class="subtitle">Alat untuk membaca dan menghitung dengan satuan biaya SBM. Angka diambil dari SBM TA ${Y.y} yang sedang dipilih.</p></div>
-  <div class="al-grid">${TOOLS.map(card).join('')}</div>`;
+  <div class="al-g">${['rute', 'pbj', 'provinsi', 'data'].map((k) => blok(TOOLS.find((t) => t.k === k))).join('')}</div>`;
 }
 function viewSaved() {
   const all = favItems();

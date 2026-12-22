@@ -8,6 +8,13 @@
 
 export const RILIS = [
   {
+    v: '1.12.0', d: '2026-12-22', kind: 'fitur',
+    items: [
+      '<b>Halaman Alat Bantu</b> tampil baru: tiap kelompok satu warna, dengan keterangan yang lebih singkat.',
+      'Di komputer, judul <b>Alat Bantu</b> dan <b>Bab Satuan Biaya</b> di sidebar bisa diklik untuk melihat semuanya.',
+    ],
+  },
+  {
     v: '1.11.0', d: '2026-12-22', kind: 'fitur',
     items: [
       '<b>Total di paling atas:</b> hasil Hitung Perjalanan, banyak tujuan, Luar Negeri, dan Dinas Pindah langsung menampilkan perkiraan total, rinciannya di bawah.',
