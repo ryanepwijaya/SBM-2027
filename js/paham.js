@@ -22,6 +22,8 @@ const ROM = { 1: 'i', 2: 'ii', 3: 'iii', 4: 'iv', i: 'i', ii: 'ii', iii: 'iii', 
 const KAPITAL = (s) => s.replace(/(^|[\s/])([a-z])/g, (m) => m.toUpperCase());
 
 const UMUM_SENDIRI = new Set(['sewa', 'servis', 'beli', 'pengadaan', 'uang', 'honor', 'biaya']); // terlalu umum bila berdiri sendiri
+// Kata yang muncul di judul kolom tetapi tidak menunjuk satu kolom tertentu
+const KOLOM_UMUM = new Set(['seragam', 'pakaian', 'dinas', 'kerja', 'operasional', 'gedung', 'besaran', 'satuan', 'anggota']);
 let KM = null, tahun = 0;
 
 /* ---------- persiapan kamus ---------- */
@@ -270,9 +272,11 @@ function jawabEntri(e, c) {
   if (pr.length > 20) {
     const nas = rows.filter((r) => !r.p);
     const tier = e.key === 'penginapan' && c.tk ? vc[TINGKAT.find((x) => x.k === c.tk).h] : null;
+    // Tabel yang satuannya berbeda tiap kolom (mis. Kebutuhan Dasar Perkantoran)
+    const uk = (r, i) => (/: Satuan$/.test(t.cols[i - 1] || '') ? satuan(r.v[i - 1]) : '');
     let cols = tier ? [tier] : vc;
     if (!tier && vc.length > 1) { // kolom yang disebut dalam kalimat, mis. "satpam" atau "bus besar"
-      const sk = vc.map((i) => { const x = bakuTxt(t.cols[i]).split(' '); return c.sisa.filter((y) => !HAMPA.has(y) && x.includes(y)).length + (e.key === 'uh-dn' && /delapan/.test(t.cols[i].toLowerCase()) && /\b(8|delapan) jam\b/.test(c.teks) ? 2 : 0); });
+      const sk = vc.map((i) => { const x = bakuTxt(t.cols[i]).split(' '); return c.sisa.filter((y) => !HAMPA.has(y) && !KOLOM_UMUM.has(y) && x.includes(y)).length + (e.key === 'uh-dn' && /delapan/.test(t.cols[i].toLowerCase()) && /\b(8|delapan) jam\b/.test(c.teks) ? 2 : 0); });
       const mx = Math.max(...sk); if (mx > 0 && sk.filter((x) => x === mx).length < vc.length) cols = vc.filter((_, i) => sk[i] === mx);
     }
     if (wl) {
@@ -280,12 +284,12 @@ function jawabEntri(e, c) {
       k.chips.push(wl.kota ? `${wl.kota} (${wl.n})` : wl.n); k.t += `, ${wl.n}`;
       if (!r.length) { k.note = `Tidak tercantum dalam tabel ${Y.srcKind} untuk provinsi ini.`; return k; }
       k.src = sumber(b, r[0]); k.u = unitOf(r[0]); k.acts[0].h = href(e, r[0]);
-      if (r.length === 1 && cols.length === 1) { k.big = uang(t, r[0], cols[0]); if (vc.length > 1) k.sub = shortCol(t.cols[cols[0]]); } else k.rows = r.flatMap((x) => cols.map((i) => ({ l: cols.length > 1 || r.length === 1 ? shortCol(t.cols[i]) : x.v[1], v: uang(t, x, i) })));
-      if (nas.length && nas.length <= 2 && k.big) { k.rows = [{ l: grupDari(t, r[0]) || wl.n, v: k.big }, ...nas.map((x) => ({ l: x.v[1], v: uang(t, x, vc[0]) }))]; k.big = null; } else if (nas.length === 1 && k.rows) k.rows.push(...cols.map((i) => ({ l: `${nas[0].v[1]}: ${shortCol(t.cols[i])}`, v: uang(t, nas[0], i) })));
+      if (r.length === 1 && cols.length === 1) { k.big = uang(t, r[0], cols[0]); if (vc.length > 1) k.sub = shortCol(t.cols[cols[0]]); } else k.rows = r.flatMap((x) => cols.map((i) => ({ l: cols.length > 1 || r.length === 1 ? shortCol(t.cols[i]) : x.v[1], s: uk(x, i), v: uang(t, x, i) })));
+      if (nas.length && nas.length <= 2 && k.big) { k.rows = [{ l: grupDari(t, r[0]) || wl.n, v: k.big }, ...nas.map((x) => ({ l: x.v[1], v: uang(t, x, cols[0]) }))]; k.big = null; } else if (nas.length === 1 && k.rows) k.rows.push(...cols.map((i) => ({ l: `${nas[0].v[1]}: ${shortCol(t.cols[i])}`, v: uang(t, nas[0], i) })));
     } else {
       k.u = unitOf(pr[0]);
-      if (cols.length === 1) { k.big = rentang(t, pr, cols[0]); if (vc.length > 1) k.sub = shortCol(t.cols[cols[0]]); } else k.rows = cols.map((i) => ({ l: shortCol(t.cols[i]), v: rentang(t, pr, i) }));
-      if (nas.length && nas.length <= 2 && k.big) { k.rows = [...nas.map((x) => ({ l: x.v[1], v: uang(t, x, vc[0]) })), { l: grupDari(t, pr[0]) || 'Per provinsi', v: k.big }]; k.big = null; }
+      if (cols.length === 1) { k.big = rentang(t, pr, cols[0]); if (vc.length > 1) k.sub = shortCol(t.cols[cols[0]]); } else k.rows = cols.map((i) => ({ l: shortCol(t.cols[i]), s: uk(pr[0], i), v: rentang(t, pr, i) }));
+      if (nas.length && nas.length <= 2 && k.big) { k.rows = [...nas.map((x) => ({ l: x.v[1], v: uang(t, x, cols[0]) })), { l: grupDari(t, pr[0]) || 'Per provinsi', v: k.big }]; k.big = null; }
       k.note = 'Berbeda tiap provinsi. Tambahkan nama provinsi atau kota untuk angka pastinya.';
     }
     if (e.key === 'uh-dn' || e.key === 'penginapan' || e.key === 'taksi') k.acts.push(c.ke ? { t: 'Hitung Perjalanan', h: hitungH(c), i: 'calculator' } : { t: 'Hitung Perjalanan', h: '#/hitung', i: 'calculator' });

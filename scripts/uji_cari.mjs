@@ -46,6 +46,30 @@ const rusak = [];
 for (const k of Object.keys(AWAM)) if (!ENTRIES.some((e) => e.key === k)) rusak.push('AWAM ' + k);
 for (const g of PILIHAN) for (const o of g.o) if (o[0] === 'e' ? !ENTRIES.some((e) => e.key === o[1]) : o[0] === 'a' && !alat.has(o[1])) rusak.push('PILIHAN ' + o[1]);
 for (const a of ATURAN) for (const s of ['p', 'ln']) for (const x of a[s] || []) if (!kutip(s === 'ln' ? 'ln' : 'dn', ...x)) rusak.push(`ATURAN ${a.n} ${x}`);
+// Angka di kartu harus sama persis dengan sel tabel: semua tabel per provinsi × provinsi, plus kolom yang disebut
+const { moneyTxt, valueCols } = await import('../js/store.js');
+let nAngka = 0;
+const cekAngka = (q, key, nilai) => {
+  const h = paham(q, alat), k = h && h.kartu[0]; if (!k) { rusak.push(`angka "${q}" tidak berkartu`); return; }
+  const ada = [k.big, ...(k.rows || []).map((r) => r.v)].filter(Boolean);
+  nAngka++;
+  if (ada.length !== nilai.length || nilai.some((v) => !ada.includes(v))) rusak.push(`angka "${q}": ${ada} ≠ ${nilai}`);
+};
+const TB = { 'uh-dn': 'uang harian', penginapan: 'hotel', taksi: 'taksi bandara', 'konsumsi-diklat': 'konsumsi diklat', 'sewa-gedung': 'sewa gedung', 'honor-satpam': 'gaji honorer', 'pakaian-dinas': 'seragam', 'pemeliharaan-gedung': 'pemeliharaan gedung', 'sewa-insidentil': 'sewa mobil harian', 'daya-tahan-tubuh': 'extra fooding', 'inventaris-pegawai': 'meja kursi' };
+for (const [key, kata] of Object.entries(TB)) {
+  const e = ENTRIES.find((x) => x.key === key), t = S.butir[e.butir].tables[e.table], vc = valueCols(t);
+  for (const p of S.provList) { const r = t.rows.find((x) => x.v && x.p === p.id); if (r) cekAngka(`${kata} ${p.nama}`, key, vc.map((i) => moneyTxt(t, r.n[i]))); }
+}
+{
+  const t = S.butir['L1-36'].tables[0], [mk, sn] = valueCols(t), nas = t.rows.find((x) => x.v && !x.p), ti = S.butir['L1-27'].tables[0], vi = valueCols(ti);
+  for (const p of S.provList) {
+    const r = t.rows.find((x) => x.v && x.p === p.id), h = ti.rows.find((x) => x.v && x.p === p.id);
+    cekAngka(`snack rapat ${p.nama}`, 'konsumsi-rapat', [moneyTxt(t, r.n[sn]), moneyTxt(t, nas.n[sn])]);
+    cekAngka(`makan rapat ${p.nama}`, 'konsumsi-rapat', [moneyTxt(t, r.n[mk]), moneyTxt(t, nas.n[mk])]);
+    [['eselon 1', 0], ['eselon 2', 1], ['eselon 3', 2], ['golongan 4', 2], ['eselon 4', 3], ['golongan 3', 3], ['golongan 2', 3]].forEach(([k, i]) => cekAngka(`hotel ${p.nama} ${k}`, 'penginapan', [moneyTxt(ti, h.n[vi[i]])]));
+  }
+}
+console.log(`Angka dicocokkan: ${nAngka} kartu`);
 console.log(gagal.join('\n'));
 const pct = (n) => ((n / UJI.length) * 100).toFixed(1) + '%';
 console.log(`TA ${TH}: ${UJI.length} kalimat, ketemu ${ok} (${pct(ok)}), jawaban utama ${atas} (${pct(atas)})`, rusak.length ? '\nRUSAK: ' + rusak.join('; ') : '');
