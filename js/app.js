@@ -284,6 +284,7 @@ function shell() {
       ${yearSwitch('top')}
       <nav class="crumbs" id="crumbs" aria-label="Lokasi"></nav>
       <span class="spacer"></span>
+      <span class="top-act" id="topAct"></span>
       <button class="icon-btn" id="themeBtn" data-theme-ico aria-label="Ganti tema"></button>
     </header>
     <main class="main" id="main" tabindex="-1"></main>
@@ -473,9 +474,11 @@ function sideActive(sideKey, itemKey, babKey) {
 }
 
 /* ---------------- Breadcrumb ---------------- */
-function setCrumbs(list) {
+// act: tombol di ujung kanan baris lokasi (PC), mis. rujukan PDF di halaman butir
+function setCrumbs(list, act = '') {
   const el = $('#crumbs');
   if (!el) return;
+  $('#topAct').innerHTML = act;
   el.innerHTML = list.map((c, i) => {
     const last = i === list.length - 1;
     const inner = `${c.i ? ic(c.i) : ''}<span>${esc(c.t)}</span>`;
@@ -655,6 +658,7 @@ function route() {
   const home = { t: 'Beranda', h: '#/', i: 'house' };
   let cr = [home];
   let side = [null, null, null];
+  let topAct = '';
   try {
     switch (key) {
       case 'beranda': setNav('beranda'); side = ['beranda']; ({ html, after } = viewBeranda(params)); break;
@@ -677,6 +681,7 @@ function route() {
           side = [null, it?.k, bb.key];
         }
         ({ html, after } = viewButir(parts[1], params, anchor));
+        if (S.butir[parts[1]]) topAct = pdfBtn(S.butir[parts[1]]);
         break;
       }
       case 'cari': setNav('cari'); cr.push({ t: 'Cari' }); html = viewCari(params.q || ''); after = () => afterCari(params.q || ''); break;
@@ -750,7 +755,7 @@ function route() {
     clearTimeout(main._enterT); main._enterT = setTimeout(() => main.classList.remove('enter'), 1100);
   }
   lastPath = key === 'cari' ? 'cari' : pathKey;
-  setCrumbs(cr);
+  setCrumbs(cr, topAct);
   sideActive(side[0], side[1], side[2]);
   const sk = shareKeyOf(parts);
   if (sk) addShareBtn(sk);

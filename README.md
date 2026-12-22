@@ -103,6 +103,7 @@ Bawaan tema terang (`store.get('theme', 'light')` dan skrip awal di `index.html`
 
 Satu tab, satu peran. Satu halaman memakai satu nama yang sama di menu, sidebar, judul, breadcrumb, dan pencarian.
 
+- **Rujukan PDF di halaman butir** (`pdfBtn`): di PC tampil di ujung kanan baris lokasi (`#topAct`, diisi lewat argumen kedua `setCrumbs`) supaya selalu terlihat; di HP tetap di bawah judul.
 - **Jelajah**: bacaan. Bab satuan biaya + Referensi (`REF_LINKS` di `js/bab.js`): Dasar Hukum & PDF (`#/lainnya/tentang`, seksi SBM tahun berjalan dan seksi PMK Perjalanan Dinas `#pd`), Catatan Umum KMK/PMK, Singkatan Satuan, Catatan atas Dokumen. Breadcrumb: Referensi → `#/jelajah`.
 - **Alat Bantu**: semua yang dihitung, diisi, atau diunduh. Grup Belanja Kegiatan berisi Invoice, Kalkulator Pajak, Honorarium, Paket Kegiatan, Lembur, Pemeliharaan; termasuk juga grup Data SBM (Perubahan SBM `#/perubahan`, Unduh Tabel Biaya `#/unduh`).
 - **Lainnya**: Favorit, kartu Beri Masukan (bingkai emas), Pengaturan (tahun anggaran, tampilan, pasang aplikasi), dan Tentang aplikasi (`#/lainnya/aplikasi`: penafian, sumber data dan lisensi, versi yang dibaca dari `VERSION` di `sw.js`). Link "Selengkapnya" di footer menuju Tentang aplikasi.

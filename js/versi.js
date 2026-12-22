@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.9.5', d: '2026-12-22', kind: 'lain',
+    items: ['<b>Cek di PMK/KMK asli</b> di komputer pindah ke pojok kanan atas, jadi tetap terlihat saat tabel digulir.'],
+  },
+  {
     v: '1.9.4', d: '2026-12-22', kind: 'lain',
     items: ['<b>Bilah bawah di komputer</b> sekarang putih, supaya beda dengan sidebar.'],
   },

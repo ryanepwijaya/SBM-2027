@@ -890,6 +890,13 @@ table.t td.unit abbr { text-decoration: none; border-bottom: 1px dotted var(--fa
 [data-theme="dark"] .btn.pdf-btn { background: var(--gold-2); color: var(--navy-900); border-color: var(--gold-2); box-shadow: none; }
 [data-theme="dark"] .btn.pdf-btn:hover { background: #ffe14d; color: var(--navy-900); }
 [data-theme="dark"] .btn.pdf-btn b { color: var(--navy-900); }
+/* PC: rujukan PDF ada di baris lokasi yang selalu terlihat. HP: tetap di bawah judul. */
+.top-act { display: none; }
+@media (min-width: 1024px) {
+  .top-act { display: flex; flex: none; }
+  .top-act:empty { display: none; }
+  .main .btn.pdf-btn { display: none; }
+}
 /* Judul hero di atas kotak cari agar keterangan (i) tidak tertimpa */
 
 *:has(> .tip.open), *:has(> .tip.hover) { z-index: 6; }
