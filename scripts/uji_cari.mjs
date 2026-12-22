@@ -20,7 +20,7 @@ const { ATURAN, AWAM, PILIHAN } = await import('../js/paham-kamus.js');
 await loadData(); await loadWilayah(); await loadPasal();
 
 const src = readFileSync(new URL('js/app.js', root), 'utf8');
-const alat = new Map([...src.matchAll(/\{ k: '([a-z]+)', h: '(#\/[^']*)', t: '([^']*)', i: '([a-z-]+)'(?:, beta: true)?, d: '([^']*)'/g)].map((m) => [m[1], { h: m[2], t: m[3], i: m[4], d: m[5] }]));
+const alat = new Map([...src.matchAll(/\{ k: '([a-z]+)', h: '(#\/[^']*)', t: '([^']*)', i: '([a-z-]+)'(?:, s: '[^']*')?(?:, beta: true)?, d: '([^']*)'/g)].map((m) => [m[1], { h: m[2], t: m[3], i: m[4], d: m[5] }]));
 
 const UJI = readFileSync(new URL('uji_cari.txt', import.meta.url), 'utf8').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#')).map((x) => x.split('|').map((y) => y.trim()));
 let ok = 0, atas = 0; const gagal = [];
