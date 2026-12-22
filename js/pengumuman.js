@@ -1,11 +1,11 @@
-// Halaman Pengumuman: daftar (#/pengumuman) dan rinciannya (#/pengumuman/<id>). Beranda menampilkan yang terbaru.
-// Pengumuman baru: tambah di awal PENGUMUMAN dan isi rinciannya di ISI. Titik penanda muncul lagi dengan sendirinya.
+// Halaman Pengumuman: daftar (#/pengumuman) dan rinciannya (#/pengumuman/<id>). Beranda menampilkan yang utama, lalu yang terbaru.
+// Pengumuman baru: tambah di awal SEMUA dan isi rinciannya di ISI. Titik penanda muncul lagi dengan sendirinya.
 // Pendaftaran penguji lewat DM Threads seperti Beri Masukan: pesan disusun di sini, disalin, lalu ditempel pengguna. Tidak ada data yang dikirim.
 import { esc, store } from './store.js';
 import { ic } from './icons.js';
 
-// Terbaru di atas
-export const PENGUMUMAN = [
+// Terbaru di atas. utama: true = selalu tampil paling atas dan besar di Beranda, walau ada yang lebih baru.
+const SEMUA = [
   {
     id: 'tampilan-baru', tgl: '22 Desember 2026', t: 'Cek SBM Tampil Baru', i: 'sparkles',
     d: 'Beranda, menu, dan tombolnya ditata ulang. Alatnya juga bertambah. Ini semua yang baru sejak 12 Desember.',
@@ -15,12 +15,13 @@ export const PENGUMUMAN = [
     d: 'Ketik seperti nanya ke teman, misalnya “nginep di jogja gol 3” atau “tiket hilang gimana”.',
   },
   {
-    id: 'penguji', tgl: '22 Desember 2026', t: 'Dicari: Teman-teman Penguji Cek SBM', i: 'users',
+    id: 'penguji', utama: true, tgl: '22 Desember 2026', t: 'Dicari: Teman-teman Penguji Cek SBM', i: 'users',
     d: 'Beberapa menu perlu diuji oleh yang paham proses bisnisnya: Perjadin Luar Negeri, Dinas Pindah, Paket Kegiatan, Hitung Lembur, dan Hitung Pemeliharaan.',
   },
 ].map((x) => ({ ...x, h: '#/pengumuman/' + x.id }));
-export const pgmSeen = () => store.get('seenpgm', '') === PENGUMUMAN[0].id;
-const lihat = (onSeen) => { if (!pgmSeen()) { store.set('seenpgm', PENGUMUMAN[0].id); onSeen(); } };
+export const PENGUMUMAN = [...SEMUA.filter((x) => x.utama), ...SEMUA.filter((x) => !x.utama)];
+export const pgmSeen = () => store.get('seenpgm', '') === SEMUA[0].id; // titik penanda mengikuti yang terbaru, bukan yang utama
+const lihat = (onSeen) => { if (!pgmSeen()) { store.set('seenpgm', SEMUA[0].id); onSeen(); } };
 
 const kepala = (p) => `<a class="pgm-back" href="#/pengumuman">${ic('chevron-left')} Semua pengumuman</a>
   <article class="card card-pad pgm"><p class="pgm-date">${ic('calendar')} ${p.tgl}</p><h1 class="pgm-t">${esc(p.t)}</h1>`;

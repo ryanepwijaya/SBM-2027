@@ -8,6 +8,53 @@
 
 export const RILIS = [
   {
+    v: '1.9.1', d: '2026-12-22', kind: 'perbaikan',
+    items: [
+      '<b>Pencarian:</b> harga snack rapat tingkat menteri dan harga seragam dinas yang sempat mengambil kolom keliru sudah dibetulkan. Satuan tiap kolom ikut ditampilkan.',
+      '<b>Cari Pasal:</b> salah ketik pada beberapa bunyi pasal diperbaiki.',
+    ],
+  },
+  {
+    v: '1.9.0', d: '2026-12-22', kind: 'fitur',
+    items: [
+      '<b>Pencarian paham bahasa sehari-hari,</b> termasuk singkatan dan salah ketik. Angka, perkiraan biaya dinas, dan kutipan pasal muncul langsung di kotak cari.',
+      '<b>Beranda baru:</b> video, papan pengumuman, dan angka pemakaian minggu lalu.',
+      '<b>Bilah bawah di komputer:</b> tombol sidebar, favorit, kotak cari, Beri Masukan, Pengumuman, mode gelap, dan kalkulator dalam satu baris.',
+      '<b>Lima tempat favorit</b> di bilah bawah. Di HP, favorit tampil di Beranda.',
+    ],
+  },
+  {
+    v: '1.8.0', d: '2026-12-22', kind: 'fitur',
+    items: [
+      '<b>Paket Kegiatan:</b> hari uang harian diisi terpisah dari jumlah paket, ada hari tambahan sebelum atau sesudah kegiatan, dan ada transpor peserta.',
+      'Halaman <b>Pengumuman</b>, dimulai dari ajakan menjadi penguji.',
+      '<b>Tanda Beta</b> di Dinas Pindah, Paket Kegiatan, Hitung Lembur, dan Hitung Pemeliharaan, menyusul Perjadin Luar Negeri.',
+    ],
+  },
+  {
+    v: '1.7.1', d: '2026-12-18', kind: 'perbaikan',
+    items: [
+      '<b>Perjadin Luar Negeri:</b> isian dibuat bertahap dengan penjelasan di tiap pilihan, ditambah halaman contoh kasus.',
+    ],
+  },
+  {
+    v: '1.7.0', d: '2026-12-14', kind: 'fitur',
+    items: [
+      'Fitur baru <b>Perjadin Luar Negeri</b> (Beta) sesuai PMK 164/PMK.05/2015 s.t.d.t.d. PMK 181/PMK.05/2019.',
+      '<b>Dinas Pindah</b> bisa untuk pindah ke, dari, dan antarperwakilan di luar negeri.',
+      '<b>Cari Pasal:</b> ditambah kumpulan PMK perjalanan dinas luar negeri.',
+      'Alat bantu bisa dijadikan <b>favorit</b> lewat bintang di kepala halaman.',
+    ],
+  },
+  {
+    v: '1.6.0', d: '2026-12-12', kind: 'fitur',
+    items: [
+      'Fitur baru <b>Cari Pasal Perjalanan Dinas</b>: cari bunyi pasal PMK, lengkap dengan halaman PDF-nya.',
+      '<b>Tanggal otomatis:</b> isi tanggal berangkat dan kembali, jumlah hari dan malam terhitung sendiri.',
+      '<b>Bagikan:</b> kirim hitungan lewat tautan. Isiannya ikut di dalam tautan, tidak disimpan di server.',
+    ],
+  },
+  {
     v: '1.5.2', d: '2026-12-11', kind: 'lain',
     items: ['Statistik kunjungan anonim tanpa cookie (Vercel Web Analytics) untuk memahami pemakaian aplikasi. Isian alat bantu tetap tidak dikirim ke mana pun; rinciannya ada di Tentang aplikasi.'],
   },
