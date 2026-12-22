@@ -3059,87 +3059,29 @@ table.t th.sortable { white-space: normal; }
   .bt-act > .pdf-btn { gap: 5px; padding: 0 7px 0 5px; font-size: 12.5px; }
 }
 
-/* ===== Alat Bantu: blok warna per kelompok ===== */
-.al-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.al-b { position: relative; overflow: hidden; border-radius: 18px; padding: 18px; }
-.al-b.n, .al-b.g { grid-column: 1 / -1; }
-.al-b::after { content: ""; position: absolute; right: -60px; top: -90px; width: 240px; height: 240px; border-radius: 50%; pointer-events: none; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
-.al-b:hover::after { transform: scale(1.12); }
-.al-b > * { position: relative; z-index: 1; }
-.al-b header { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
-.al-b h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
-.al-b header p { margin: 1px 0 0; font-size: 13.5px; }
-.al-h, .al-i { display: grid; place-items: center; flex: none; }
-.al-h { width: 44px; height: 44px; border-radius: 12px; }
-.al-h svg { width: 23px; height: 23px; }
-.al-i { width: 38px; height: 38px; border-radius: 10px; }
-.al-i svg { width: 20px; height: 20px; }
-.al-l { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.al-b.g .al-l { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (min-width: 1240px) { .al-b.n .al-l { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.al-t { position: relative; display: flex; align-items: center; gap: 11px; min-width: 0; padding: 13px 12px; border-radius: 13px; background: #fff; color: #1B2453; text-decoration: none; transition: transform .18s, box-shadow .18s; }
-.al-t:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(14, 20, 56, .22); }
-.al-t:focus-visible { outline: 3px solid #1B2453; outline-offset: 2px; }
-.al-b.n .al-t:focus-visible, .al-b.r .al-t:focus-visible { outline-color: #F4BE16; }
-.al-x { flex: 1; min-width: 0; }
-.al-t b { display: block; font-size: 14.5px; font-weight: 750; line-height: 1.3; }
-.al-t:has(.al-fav) b { padding-right: 14px; }
-.al-t small { display: block; text-wrap: balance; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: #5C6488; }
-.al-t .beta-tag { margin-left: 2px; }
-.al-fav { position: absolute; right: 9px; top: 8px; display: flex; }
-.al-fav svg { width: 14px; height: 14px; fill: #F4BE16; stroke: #F4BE16; }
-.al-b.n { background: #222D63; color: #fff; }
-.al-b.n::after { background: rgba(255, 255, 255, .08); }
-.al-b.n header p { color: #C9D1EE; }
-.al-b.n .al-h { background: #F4BE16; color: #1B2453; }
-.al-b.n .al-i, .al-b.b .al-i { background: #E3E9FC; color: #222D63; }
-.al-b.g { background: #F4BE16; color: #1B2453; }
-.al-b.g::after { background: #FFD34F; }
-.al-b.g .al-h { background: #1B2453; color: #F4BE16; }
-.al-b.g .al-i { background: #FFF0BF; color: #1B2453; }
-.al-b.g .beta-tag { background: #1B2453; color: #F4BE16; }
-.al-b.b { background: #DCE4FB; color: #222D63; }
-.al-b.b::after { background: #CBD6F8; }
-.al-b.b header p { color: #434D7C; }
-.al-b.b .al-h { background: #222D63; color: #F4BE16; }
-.al-b.r { background: #DA2D1D; color: #fff; }
-.al-b.r::after { background: rgba(255, 255, 255, .1); }
-.al-b.r header p { color: #FFE9E6; }
-.al-b.r .al-h { background: #fff; color: #DA2D1D; }
-.al-b.r .al-i { background: #FFE3DF; color: #C2261A; }
-[data-theme="dark"] .al-b.n { background: #1C2659; box-shadow: inset 0 0 0 1px var(--border); }
-[data-theme="dark"] .al-b.g { background: #4A3A06; color: #FFE9A8; box-shadow: inset 0 0 0 1px rgba(244, 190, 22, .3); }
-[data-theme="dark"] .al-b.g::after { background: #5B480A; }
-[data-theme="dark"] .al-b.g .al-h { background: #F4BE16; color: #1B2453; }
-[data-theme="dark"] .al-b.b { background: #243067; color: #fff; }
-[data-theme="dark"] .al-b.b::after { background: #2C3A78; }
-[data-theme="dark"] .al-b.b header p { color: #C9D1EF; }
-[data-theme="dark"] .al-b.b .al-h { background: #F4BE16; color: #1B2453; }
-[data-theme="dark"] .al-b.r { background: #8E1E13; }
-[data-theme="dark"] .al-t { background: #0F1740; color: #fff; }
-[data-theme="dark"] .al-t small { color: #B4BDE0; }
-[data-theme="dark"] .al-b .al-t .al-i { background: rgba(255, 255, 255, .1); color: #FFD34F; }
-[data-theme="dark"] .al-b.g .beta-tag { background: #F4BE16; color: #1B2453; }
-@media (max-width: 767px) {
-  .al-g { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .al-b { padding: 14px; }
-  .al-b .al-l, .al-b.g .al-l { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .al-t { flex-direction: column; align-items: flex-start; gap: 9px; padding: 12px 11px; }
-  .al-t .al-x { width: 100%; }
-  .al-b h2 { font-size: 18px; }
-  .al-t small { font-size: 12px; }
-}
-@media (prefers-reduced-motion: reduce) { .al-t, .al-b::after { transition: none; } .al-t:hover, .al-b:hover::after { transform: none; } }
+/* ===== Alat Bantu: kotak yang sama dengan Biaya Per Wilayah, ikon alat sebagai gambar garis ===== */
+.al-g .prov { height: auto; min-height: 84px; padding-block: 13px; }
+.al-g .prov > b, .al-g .prov > small { display: block; overflow: visible; white-space: normal; max-width: calc(100% - 38px); }
+.al-g .prov > small { margin-top: 2px; line-height: 1.35; text-wrap: balance; }
+.al-g .prov .beta-tag { margin-left: 2px; }
+.al-art { position: absolute; z-index: 0; right: -10px; bottom: -14px; width: 78px; height: 78px; color: var(--navy-700); opacity: .17; pointer-events: none; transition: opacity .2s ease, transform .3s ease; }
+.al-art * { stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.al-g .prov:hover .al-art { opacity: .32; transform: translateX(-3px); }
+[data-theme="dark"] .al-art { color: var(--gold-2); opacity: .14; }
+[data-theme="dark"] .al-g .prov:hover .al-art { opacity: .28; }
+.al-fav { position: absolute; z-index: 1; right: 9px; top: 9px; display: flex; }
+.al-fav svg { width: 14px; height: 14px; fill: var(--gold); stroke: var(--gold); }
+@media (min-width: 1024px) { .al-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-g > .prov-grp:not(.sdk) { grid-column: 1 / -1; } .al-g .sdk .prov-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1280px) { .al-g .prov-grp:not(.sdk) .prov-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 639px) { .al-g .prov { padding: 12px 11px; justify-content: flex-start; } .al-g .prov > b { font-size: 14px; max-width: calc(100% - 14px); } .al-g .prov > small { font-size: 12px; max-width: calc(100% - 22px); } .al-art { width: 58px; height: 58px; right: -14px; bottom: -14px; } }
 
 /* Judul kelompok di sidebar = tombol ke halaman yang memuat semuanya */
 @media (min-width: 1024px) {
   .side-all { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 2px; padding: 7px 12px; border-radius: 9px; text-decoration: none; }
   .side-all svg { display: none; }
-  .side-all em { font-style: normal; font-size: 11.5px; font-weight: 650; letter-spacing: 0; text-transform: none; color: #F4BE16; }
   .side-all:hover { background: rgba(255, 255, 255, .08); color: #fff; text-decoration: none; }
-  .side-all:hover em { text-decoration: underline; text-underline-offset: 2px; }
-  .side-all.on { background: rgba(244, 190, 22, .16); color: #F4BE16; }
+  .side-all.on { color: #F4BE16; }
   html[data-rail="1"] .side-label.side-all { display: flex; align-items: center; justify-content: center; height: 40px; margin: 8px 0 2px; padding: 0; background: none; opacity: 1; border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 0; }
   html[data-rail="1"] .side-all svg { display: block; width: 19px; height: 19px; }
-  html[data-rail="1"] .side-all :is(span, em) { display: none; }
+  html[data-rail="1"] .side-all span { display: none; }
 }

@@ -8,9 +8,9 @@
 
 export const RILIS = [
   {
-    v: '1.12.0', d: '2026-12-22', kind: 'fitur',
+    v: '1.12.1', d: '2026-12-22', kind: 'fitur',
     items: [
-      '<b>Halaman Alat Bantu</b> tampil baru: tiap kelompok satu warna, dengan keterangan yang lebih singkat.',
+      '<b>Halaman Alat Bantu</b> tampil baru: kotaknya sama dengan Biaya Per Wilayah, dengan keterangan yang lebih singkat.',
       'Di komputer, judul <b>Alat Bantu</b> dan <b>Bab Satuan Biaya</b> di sidebar bisa diklik untuk melihat semuanya.',
     ],
   },

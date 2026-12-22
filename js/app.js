@@ -49,7 +49,7 @@ const SIDE_APP = [
 // Alat Bantu: alat hitung cepat untuk menguji pengadaan/pembayaran
 const TOOLS = [
   {
-    k: 'rute', h: '#/rute', t: 'Perjalanan Dinas', i: 'route', s: 'Dari surat tugas sampai pengujian tagihan', c: 'n', d: 'Satuan biaya perjalanan dinas dari kota asal ke kota tujuan, dan perkiraan biayanya',
+    k: 'rute', h: '#/rute', t: 'Perjalanan Dinas', i: 'route', d: 'Satuan biaya perjalanan dinas dari kota asal ke kota tujuan, dan perkiraan biayanya',
     sub: [
       { k: 'rute', h: '#/rute', t: 'SBM Perjalanan', i: 'signpost', s: 'Semua tarif dari kota X ke kota Y', d: 'Dari kota X ke kota Y, semua satuan biaya perjalanan dinas langsung muncul' },
       { k: 'hitung', h: '#/hitung', t: 'Hitung Perjalanan', i: 'calculator', s: 'Perkiraan biaya, bisa unduh PDF', d: 'Perkiraan biaya dari tujuan, lama, dan pelaksana surat tugas; bisa diunduh sebagai PDF' },
@@ -62,11 +62,11 @@ const TOOLS = [
     ],
   },
   {
-    k: 'provinsi', h: '#/daerah', t: 'Biaya Per Wilayah', i: 'map', s: 'Semua tarif per provinsi dan per negara', c: 'b', d: 'Semua satuan biaya per provinsi (bisa dibandingkan sampai 3 provinsi) dan per negara untuk luar negeri',
+    k: 'provinsi', h: '#/daerah', t: 'Biaya Per Wilayah', i: 'map', d: 'Semua satuan biaya per provinsi (bisa dibandingkan sampai 3 provinsi) dan per negara untuk luar negeri',
     sub: [{ k: 'ln', h: '#/daerah/ln', t: 'Luar Negeri', i: 'globe', s: 'Uang harian dan tiket pesawat', d: 'Uang harian per negara dan tiket per kota' }], flat: true, w: -1,
   },
   {
-    k: 'pbj', h: '#/alat/invoice', t: 'Belanja Kegiatan', i: 'shopping-cart', s: 'Invoice, pajak, honor, rapat, lembur, pemeliharaan', c: 'g', d: 'Invoice dan pajaknya, honorarium, paket kegiatan rapat, lembur, serta pemeliharaan dan operasional',
+    k: 'pbj', h: '#/alat/invoice', t: 'Belanja Kegiatan', i: 'shopping-cart', d: 'Invoice dan pajaknya, honorarium, paket kegiatan rapat, lembur, serta pemeliharaan dan operasional',
     sub: [
       { k: 'invoice', h: '#/alat/invoice', t: 'Hitung Invoice Barang/Jasa', i: 'receipt', s: 'Volume × harga, tanpa mouse', d: 'Daftar barang/jasa: volume × harga satuan × frekuensi, bisa diisi tanpa mouse' },
       { k: 'pajak', h: '#/alat/pajak', t: 'Kalkulator Pajak', i: 'percent', s: 'PPN dan PPh dari satu nilai', d: 'PPN, PPh 22, PPh 23, dan PPh 4(2) dari satu nilai; bisa diambil dari Hitung Invoice' },
@@ -77,7 +77,7 @@ const TOOLS = [
     ],
   },
   {
-    k: 'data', h: '#/perubahan', t: 'Data SBM', i: 'database', s: 'Perbandingan antartahun dan unduhan', c: 'r', d: 'Perubahan satuan biaya antartahun anggaran dan unduhan tabel biaya ke Excel', w: 4,
+    k: 'data', h: '#/perubahan', t: 'Data SBM', i: 'database', d: 'Perubahan satuan biaya antartahun anggaran dan unduhan tabel biaya ke Excel', w: 4,
     sub: [
       { k: 'perubahan', h: '#/perubahan', t: 'Perubahan SBM', i: 'git-compare', s: 'Naik, turun, baru, atau dihapus', d: 'Bandingkan dengan tahun anggaran sebelumnya: naik, turun, baru, atau dihapus, lengkap dengan selisihnya' },
       { k: 'unduh', h: '#/unduh', t: 'Unduh Tabel Biaya', i: 'file-spreadsheet', s: 'Semua tabel ke Excel', d: 'Tabel satuan biaya sebagai Excel, siap dipakai untuk RAB atau lampiran' },
@@ -355,7 +355,7 @@ function sideHtml() {
     return acc(b.key, b.name, b.icon, badge, stagger(parts), b.active ? '' : ' soon');
   }).join('');
   // Judul kelompok sekaligus tombol ke halaman yang memuat semuanya
-  const lbl = (t, h, k) => `<a class="side-label side-all" href="${h}" data-side="${k}" data-tip="${t}">${ic('layout-grid')}<span>${t}</span><em>Lihat semua</em></a>`;
+  const lbl = (t, h, k) => `<a class="side-label side-all" href="${h}" data-side="${k}" data-tip="${t}">${ic('layout-grid')}<span>${t}</span></a>`;
   const toolLinks = TOOLS.map((t) => {
     if (t.sub && !t.flat) {
       const body = stagger([`<div class="fly-h">${ic(t.i)}${esc(t.t)}</div>`, ...t.sub.filter((x) => !x.hideSide).map((x) => `<a class="acc-it${x.soon ? ' soon-it' : ''}" href="${x.h}" data-item="tool:${x.k}" title="${esc(x.t)}${x.soon ? ' (segera hadir)' : ''}">${ic(x.i)}<span>${esc(x.t)}</span>${x.soon ? ic('clock', 'lk') : ''}${x.beta ? '<em class="side-beta">Beta</em>' : ''}</a>`)]);
@@ -1725,15 +1725,15 @@ function viewHitung() {
   return { html, after };
 }
 
-// Satu kelompok satu warna (c); keterangan pendek (s) supaya semua alat terbaca sekali lihat
+// Gaya kotaknya sama dengan Biaya Per Wilayah (.prov-grp, .prov), dengan ikon alat sebagai gambar garis. s = keterangan pendek.
 function viewAlat() {
-  const ubin = (x) => `<a class="al-t" href="${x.h}" title="${esc(x.d)}"><span class="al-i">${ic(x.i)}</span><span class="al-x"><b>${esc(x.t)}${x.beta ? ' <em class="beta-tag sm">Beta</em>' : ''}</b><small>${esc(x.s)}</small></span>${isSaved('alat:' + x.k) ? `<span class="al-fav" title="Favorit">${ic('star')}</span>` : ''}</a>`;
+  const ubin = (x) => `<a class="prov" href="${x.h}" title="${esc(x.d)}">${ic(x.i, 'al-art')}<b>${esc(x.t)}${x.beta ? ' <em class="beta-tag sm">Beta</em>' : ''}</b><small>${esc(x.s)}</small>${isSaved('alat:' + x.k) ? `<span class="al-fav" title="Favorit">${ic('star')}</span>` : ''}</a>`;
   const blok = (t) => {
     const isi = t.flat ? [{ ...t, t: 'Dalam Negeri', s: `${S.provList.length} provinsi, bisa dibandingkan` }, ...t.sub] : t.sub;
-    return `<section class="al-b ${t.c}" aria-labelledby="al-${t.k}"><header><span class="al-h">${ic(t.i)}</span><div><h2 id="al-${t.k}">${esc(t.t)}</h2><p>${esc(t.s)}</p></div></header><div class="al-l">${isi.map(ubin).join('')}</div></section>`;
+    return `<section class="prov-grp card${isi.length < 3 ? ' sdk' : ''}"><h2 class="prov-gh">${esc(t.t)} <span>${isi.length} alat</span></h2><div class="prov-grid">${isi.map(ubin).join('')}</div></section>`;
   };
   return `<div class="page-head"><h1 class="title">Alat Bantu</h1><p class="subtitle">Alat untuk membaca dan menghitung dengan satuan biaya SBM. Angka diambil dari SBM TA ${Y.y} yang sedang dipilih.</p></div>
-  <div class="al-g">${['rute', 'pbj', 'provinsi', 'data'].map((k) => blok(TOOLS.find((t) => t.k === k))).join('')}</div>`;
+  <div class="prov-groups al-g">${['rute', 'pbj', 'provinsi', 'data'].map((k) => blok(TOOLS.find((t) => t.k === k))).join('')}</div>`;
 }
 function viewSaved() {
   const all = favItems();
