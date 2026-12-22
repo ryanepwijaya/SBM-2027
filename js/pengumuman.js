@@ -7,6 +7,14 @@ import { ic } from './icons.js';
 export const PGM_ID = 'penguji-2026-12';
 export const pgmSeen = () => store.get('seenpgm', '') === PGM_ID;
 
+// Ringkasan untuk papan pengumuman di Beranda, terbaru di atas
+export const PENGUMUMAN = [
+  {
+    h: '#/pengumuman', tgl: '22 Desember 2026', t: 'Dicari: Teman-teman Penguji Cek SBM',
+    d: 'Beberapa menu perlu diuji oleh yang paham proses bisnisnya: Perjadin Luar Negeri, Dinas Pindah, Paket Kegiatan, Hitung Lembur, dan Hitung Pemeliharaan.',
+  },
+];
+
 export function viewPengumuman({ $, $$, toast, copy, menus, author, authorLink, site, ver, onSeen }) {
   const html = `<div class="page-head"><h1 class="title">Pengumuman</h1></div>
   <article class="card card-pad pgm">

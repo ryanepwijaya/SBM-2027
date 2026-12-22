@@ -257,6 +257,13 @@ def main():
         'lamp': [{'no': a, 't': b, 'page': c, 'src': d} for a, b, c, d in lamp],
         'lampT': 'Lampiran yang berlaku: Lampiran I dan VI PMK 164/2015, Lampiran A–H PMK 181/2019',
     }
+    # Sisa salah baca OCR (dicocokkan dengan halaman PDF)
+    OCR = [('1 00%', '100%'), ('P O LRI', 'POLRI'), ('P OLRI', 'POLRI'), ('diterimanya k Kas', 'diterimanya ke Kas'), ('dalam negeri -ke', 'dalam negeri ke'), ('anggota. POLRI', 'anggota POLRI'), ('dilakukan:Perjalanan', 'dilakukan Perjalanan'), ('biaya- biaya', 'biaya-biaya'), ('dimaksud. pada', 'dimaksud pada'), ('Perjalanan - Dinas Jabatan: sebagaimana', 'Perjalanan Dinas Jabatan sebagaimana'), ('prioritas yang. berkaitan', 'prioritas yang berkaitan'), ('se bagaimana', 'sebagaimana'), ('alas an pembatalan', 'alasan pembatalan')]
+    for x in data['pasal']:
+        for b in x['b']:
+            b[2] = re.sub(r'^\. ', '', b[2])
+            for a, c in OCR:
+                b[2] = b[2].replace(a, c)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print('pasal', len(data['pasal']), 'diubah', len(ch227) + len(ch181), 'ukuran', OUT.stat().st_size)
 

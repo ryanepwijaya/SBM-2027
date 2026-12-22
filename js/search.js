@@ -378,5 +378,5 @@ export function search(qRaw) {
   return out;
 }
 
-export const SEARCH_HINTS = ['uang harian jatim', 'penginapan dki', 'jakarta surabaya', 'taksi bali', 'fullboard sulsel', 'bekasi', 'kab sleman', 'jepang', '60%', 'diklat'];
+export const SEARCH_HINTS = ['nginep di jogja gol 3', 'dinas ke surabaya 3 hari', 'uang rapat', 'tiket hilang gimana', 'gaji ob jakarta', 'dinas ke jepang'];
 export { GROUPS };

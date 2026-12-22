@@ -1,6 +1,7 @@
 import { ENTRIES, GROUPS, SHORTCUTS, SIFAT, KEL_ORDER, DOC_NOTES, TOL, applyYear } from './catalog.js';
 import { S, Y, YEARS, switchYear, initYear, loadData, entry, entriesOf, esc, norm, ref, lampShort, fmt, valueCols, unitCol, shortCol, UNIT, rowsOfProv, rapatTiers, pdfLink, store, tip, fold, money, effPct, setEffPct, clearEff, effAll, pctTxt, setEffKey, PMKPD, REF_PD, pdRef, resetBtn, resetGuard } from './store.js';
 import { search, buildIndex, SEARCH_HINTS } from './search.js';
+import { paham, kartuHtml } from './paham.js';
 import { ic } from './icons.js';
 import { loadWilayah, suggest, resolve, routeHtml, placeLabel, routeHints, W } from './rute.js';
 import { KP, compute, formHtml, resultHtml, buildPdf, resetKP, autoMalam, summaryTxt, wizHead, wizBar, wizUpdate, wizGo, wizCols } from './hitung.js';
@@ -19,6 +20,7 @@ import { viewUji } from './uji.js';
 import { viewPindah } from './pindah.js';
 import { addBeta } from './beta.js';
 import { viewPengumuman, pgmSeen } from './pengumuman.js';
+import { viewBeranda } from './beranda.js';
 import { BABS, REF_LINKS, babByKey, babByKel, babOfButir } from './bab.js';
 import { initGlide } from './glide.js';
 import { initHyph } from './hyph.js';
@@ -35,11 +37,9 @@ const NAV = [
   { k: 'alat', h: '#/alat', t: 'Alat Bantu', i: 'calculator' },
   { k: 'lainnya', h: '#/lainnya', t: 'Lainnya', i: 'menu' },
 ];
+// Favorit, Beri Masukan, dan Pengumuman ada di bilah bawah (js/bilah.js)
 const SIDE_MAIN = [
   { k: 'beranda', h: '#/', t: 'Beranda', i: 'house' },
-  { k: 'tersimpan', h: '#/tersimpan', t: 'Favorit', i: 'star' },
-  { k: 'masukan', h: '#/lainnya/masukan', t: 'Beri Masukan', i: 'megaphone', hot: true },
-  { k: 'pengumuman', h: '#/pengumuman', t: 'Pengumuman', i: 'bell' },
 ];
 const SIDE_APP = [
   { k: 'pengaturan', h: '#/lainnya', t: 'Pengaturan', i: 'settings' },
@@ -98,6 +98,9 @@ TOOLS.forEach((t) => {
 const toolFav = (key) => (typeof key === 'string' && key.startsWith('alat:') ? TOOL_FAV.get(key.slice(5)) : null);
 // Di bilah bawah, Hitung Perjalanan memakai ikon rute supaya tidak tertukar dengan tombol kalkulator
 const barTool = (t) => (t.k === 'hitung' ? { ...t, i: 'route' } : t);
+// Alat yang bisa ditunjuk pencarian pintar (js/paham.js)
+const alatCari = () => new Map([...TOOL_FAV].map(([k, t]) => [k, t]));
+const laporCari = (q) => ({ href: '#/lainnya/masukan?' + new URLSearchParams({ jenis: 'lain', hal: `Pencarian: ${q.trim().slice(0, 120)}` }), t: 'Kurang pas? Laporkan pencarian ini', d: 'Membuka Beri Masukan. Tidak ada yang terkirim sebelum kamu mengirimnya.', i: 'megaphone' });
 const betaTools = () => TOOLS.flatMap((t) => t.sub || []).filter((x) => x.beta);
 const toolAt = (path) => [...TOOL_FAV.values()].find((t) => t.h === path);
 // Tinggi bilah di bawah layar (hanya PC)
@@ -285,12 +288,12 @@ function shell() {
     </header>
     <main class="main" id="main" tabindex="-1"></main>
   </div>
-  ${bilahHtml({ search: `<button class="task-search" id="topSearch" type="button" aria-label="Cari">${ic('search')}<span>Cari satuan biaya, kota, atau aturan…</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd></button>`, author: authorLink() })}
+  ${bilahHtml({ search: `<button class="task-search" id="topSearch" type="button" aria-label="Cari">${ic('search')}<span>Ketik bebas, mis. hotel jogja gol 3</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd></button>`, dots: { masukan: fbDot(), pengumuman: pgmDot() } })}
   <nav class="bottomnav">${bottom}</nav>
   <div class="pal" id="pal" hidden>
     <div class="pal-back" data-pal-close></div>
     <div class="pal-box" role="dialog" aria-modal="true" aria-label="Cari di SBM ${Y.y}">
-      <div class="pal-in">${ic('search')}<input id="palq" type="search" placeholder="Cari satuan biaya, provinsi, kota, rute, atau kata dalam aturan…" autocomplete="off" spellcheck="false" aria-controls="palList"><kbd data-pal-close>Esc</kbd></div>
+      <div class="pal-in">${ic('search')}<input id="palq" type="search" placeholder="Ketik bebas, mis. dinas ke surabaya 3 hari" maxlength="200" autocomplete="off" spellcheck="false" aria-controls="palList"><kbd data-pal-close>Esc</kbd></div>
       <div class="pal-list" id="palList" role="listbox"></div>
       <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> pilih</span><span><kbd>↵</kbd> buka</span><span><kbd>Esc</kbd> tutup</span><a id="palAll" href="#/cari">Lihat semua hasil ${ic('arrow-right')}</a></div>
     </div>
@@ -316,6 +319,7 @@ function shell() {
   initBilah({
     $, esc, isSaved, toggleSaved,
     tools: TOOLS.map((t) => ({ t: t.flat ? '' : t.t, items: (t.flat ? [TOOL_FAV.get(t.k)] : []).concat((t.sub || []).filter((x) => !x.soon)).map(barTool) })),
+    favAll: () => favItems().map((f) => (f.tool ? barTool(f.tool) : { h: `#/b/${f.e.butir}?t=${f.e.table}`, t: f.e.name, i: f.e.icon })),
     savedTools: () => saved().map(toolFav).filter(Boolean).map(barTool),
     // Beranda dan halaman Favorit menampilkan daftar yang sama: segarkan setelah pilihan ditutup
     onClose: () => { if (/^(#\/?|#\/tersimpan)?$/.test(location.hash.split('?')[0])) route(); },
@@ -325,7 +329,7 @@ function shell() {
 
 /* ---------------- Sidebar (PC) ---------------- */
 function sideHtml() {
-  const main = SIDE_MAIN.map((n) => `<a class="side-link${n.hot ? ' side-hot' : ''}" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.hot ? fbDot() : n.k === 'pengumuman' ? pgmDot() : ''}</a>`).join('');
+  const main = SIDE_MAIN.map((n) => `<a class="side-link" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span></a>`).join('');
   const acc = (key, name, icon, badge, body, cls = '') => `
     <div class="acc${cls}" data-acc="${key}">
       <button class="acc-h" type="button" aria-expanded="false" aria-controls="acc-${key}" data-tip="${esc(name)}">
@@ -532,8 +536,18 @@ function renderPalette(q) {
     const hist = store.get('qhist', []).slice(0, 5);
     if (hist.length) secs.push({ t: 'Pencarian terakhir', items: hist.map((h) => item({ href: '#q:' + h, t: h, i: 'history' })) });
   } else {
-    const r = search(q);
-    const nq = norm(q);
+    if (!pasalReady()) loadPasal().then(() => { if ($('#palq')?.value === q) renderPalette(q); }).catch(() => {});
+    const h = paham(q, alatCari());
+    const pas = h && h.jenis !== 'saran';
+    if (pas) {
+      const op = (x) => item({ href: x.h, t: x.t, d: x.d, i: x.i, k: x.k });
+      h.kartu.forEach((k) => secs.push({ kartu: k, items: k.acts.map((a) => ({ href: a.h })) }));
+      if (h.pilihan.length) secs.push({ t: h.tanya, tanya: true, cat: h.cat, items: h.pilihan.map(op) });
+      if (h.terkait.length) secs.push({ t: 'Terkait', items: h.terkait.slice(0, 3).map(op) });
+      secs.push({ t: '', items: [item(laporCari(q))] });
+    }
+    const r = pas ? { best: [], menus: [], rows: [], pens: [], soon: [] } : search(q);
+    const nq = pas ? '' : norm(q);
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
     if (nq.length >= 3 && norm('pmk 113 119 2012 2023 164 227 181 2015 2016 2019 perjalanan dinas dalam negeri luar negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK perjalanan dinas dalam negeri dan luar negeri (PDF dan pasal yang dipakai)', i: 'scale' });
     if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Beri Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
@@ -543,30 +557,40 @@ function renderPalette(q) {
     if (r.menus.length) secs.push({ t: 'Jenis satuan biaya', items: r.menus.slice(0, 6).map((x) => item({ ...x, i: babIconOf(x.ref.id), k: lampShort(x.ref) })) });
     if (r.rows.length) secs.push({ t: 'Baris tabel', items: r.rows.slice(0, 6).map((x) => item({ ...x, d: (x.d || '') + (x.v ? ' · ' + x.v : ''), html: true, i: 'list', v: null })) });
     if (r.pens.length) secs.push({ t: 'Dalam teks aturan', items: r.pens.slice(0, 4).map((x) => item({ ...x, snip: true, i: 'file-text', k: x.src.split(' ')[0] })) });
-    if (!pasalReady()) loadPasal().then(() => { if ($('#palq')?.value === q) renderPalette(q); }).catch(() => {});
-    const ph = pasalReady() ? pasalHits(q, 3) : [];
+    const ph = !pas && pasalReady() ? pasalHits(q, 3) : [];
     if (ph.length) secs.push({ t: 'Pasal PMK Perjalanan Dinas', items: ph.map((x) => item({ ...x, snip: true, i: 'scroll-text', k: 'PMK' })) });
     if (r.soon.length) secs.push({ t: 'Belum tersedia', items: r.soon.slice(0, 4).map((b) => item({ href: `#/b/${b.id}`, t: b.title, d: `${babByKel(b.kel)?.name || ''} · ${lampShort(b)}`, i: 'lock-keyhole', k: 'Segera' })) });
+    if (!pas) {
+      const sr = h ? h.saran.filter((x) => !r.menus.some((m) => m.href === x.h)) : [];
+      if (sr.length && !r.best.length && !r.menus.length) secs.push({ t: 'Mungkin yang ini', items: sr.map((x) => item({ href: x.h, t: x.t, d: x.d, i: x.i, k: x.k })) });
+      if (norm(q).length > 2) secs.push({ t: secs.length ? '' : `Belum ketemu yang pas untuk “${q.trim()}”`, items: [item(laporCari(q))] });
+    }
     if (r.corrected && (r.best.length || r.menus.length || r.rows.length || r.pens.length)) secs.unshift({ t: `Menampilkan hasil untuk “${r.corrected}”`, items: [] });
   }
   palItems = secs.flatMap((s) => s.items);
   palIdx = 0;
   let n = 0;
-  list.innerHTML = palItems.length || secs.length ? secs.map((s) => `<div class="pal-sec">${esc(s.t)}</div>${s.items.map((x) => {
+  list.innerHTML = palItems.length || secs.length ? secs.map((s) => {
+    if (s.kartu) { const w = kartuHtml(s.kartu, n, s === secs[0]); n += s.items.length; return w; }
+    return `${s.t ? `<div class="pal-sec${s.tanya ? ' ask' : ''}">${esc(s.t)}</div>` : ''}${s.cat ? `<p class="pal-cat">${esc(s.cat)}</p>` : ''}${s.items.map((x) => {
     const i = n++;
     return `<a class="pal-it${i === 0 ? ' on' : ''}" href="${esc(x.href)}" data-pi="${i}" role="option"><span class="pal-ico">${ic(x.i || 'arrow-right')}</span><span class="pal-tx"><span class="pal-t">${x.html ? x.t : esc(x.t)}</span>${x.d ? `<span class="pal-d">${x.dHtml ? x.d : esc(x.d)}</span>` : ''}</span>${x.k ? `<span class="pal-k">${esc(x.k)}</span>` : ''}${ic('corner-down-left', 'pal-enter')}</a>`;
-  }).join('')}`).join('') : '';
+  }).join('')}`;
+  }).join('') : '';
+  markPal();
   if (q.trim() && !palItems.length) list.innerHTML = `<div class="pal-empty">${ic('search')}<b>Tidak ada hasil untuk “${esc(q)}”</b><span>Coba nama provinsi, kota, atau jenis biaya.</span></div>`;
 }
+function markPal() { $$('#palList [data-pi]').forEach((a) => a.classList.toggle(a.classList.contains('btn') ? 'cur' : 'on', Number(a.dataset.pi) === palIdx)); }
 function palMove(d) {
   if (!palItems.length) return;
   palIdx = (palIdx + d + palItems.length) % palItems.length;
-  $$('#palList .pal-it').forEach((a) => a.classList.toggle('on', Number(a.dataset.pi) === palIdx));
+  markPal();
   $(`#palList [data-pi="${palIdx}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 function palGo(href) {
   if (href.startsWith('#q:')) { openPalette(href.slice(3)); return; }
   saveQuery($('#palq').value);
+  if (!href.startsWith('#')) { window.open(href, '_blank', 'noopener'); return; }
   closePalette();
   location.hash = href;
 }
@@ -582,13 +606,13 @@ function initPalette() {
   });
   $('#pal').addEventListener('click', (e) => {
     if (e.target.closest('[data-pal-close]')) { closePalette(); return; }
-    const a = e.target.closest('a.pal-it');
+    const a = e.target.closest('#palList [data-pi]');
     if (a) { e.preventDefault(); palGo(a.getAttribute('href')); return; }
     if (e.target.closest('#palAll')) { e.preventDefault(); palGo($('#palAll').getAttribute('href')); }
   });
   $('#palList').addEventListener('mousemove', (e) => {
-    const a = e.target.closest('.pal-it');
-    if (a && Number(a.dataset.pi) !== palIdx) { palIdx = Number(a.dataset.pi); $$('#palList .pal-it').forEach((x) => x.classList.toggle('on', x === a)); }
+    const a = e.target.closest('[data-pi]');
+    if (a && Number(a.dataset.pi) !== palIdx) { palIdx = Number(a.dataset.pi); markPal(); }
   });
   window.addEventListener('hashchange', closePalette);
 }
@@ -633,7 +657,7 @@ function route() {
   let side = [null, null, null];
   try {
     switch (key) {
-      case 'beranda': setNav('beranda'); side = ['beranda']; html = viewHome(); after = afterHome; break;
+      case 'beranda': setNav('beranda'); side = ['beranda']; ({ html, after } = viewBeranda()); break;
       case 'jelajah': setNav('jelajah'); cr.push({ t: 'Jelajah' }); html = viewJelajah(); break;
       case 'bab': {
         setNav('jelajah');
@@ -689,7 +713,7 @@ function route() {
       case 'luarnegeri': setNav('alat'); side = [null, 'tool:luarnegeri', 'rute']; if (parts[1] === 'contoh') { cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin Luar Negeri', h: '#/luarnegeri', i: 'plane-takeoff' }, { t: 'Contoh Kasus' }); ({ html, after } = viewLnContoh({ toast })); break; } cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Perjadin Luar Negeri' }); ({ html, after } = viewLuarNegeri({ $, $$, toast, effNotice, attachAC })); break;
       case 'tujuan': case 'pindah': case 'uji': { setNav('alat'); const rt = TOOLS.find((x) => x.k === 'rute'); const t = rt.sub.find((x) => x.k === key); side = [null, 'tool:' + key, 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: t.t }); ({ html, after } = (key === 'tujuan' ? viewTujuan : key === 'uji' ? viewUji : viewPindah)({ $, $$, toast, effNotice, placeField, attachAC })); break; }
       case 'pasal': setNav('alat'); side = [null, 'tool:pasal', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Cari Pasal Perjalanan Dinas' }); ({ html, after } = viewPasal({ $, $$ }, params)); break;
-      case 'hitung': setNav('alat'); side = [null, 'tool:hitung', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Hitung Perjalanan' }); ({ html, after } = viewHitung()); break;
+      case 'hitung': if (params.ke) isiHitung(params); setNav('alat'); side = [null, 'tool:hitung', 'rute']; cr.push(ALAT_CRUMB, RUTE_CRUMB, { t: 'Hitung Perjalanan' }); ({ html, after } = viewHitung()); break;
       case 'bandingkan': {
         // Bandingkan Wilayah dilebur ke Biaya Per Wilayah
         const ps = (params.p || '').split(',').filter((x) => S.prov[x]);
@@ -769,7 +793,7 @@ function addFavBtn(path) {
   const paint = (on) => {
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
-    b.title = on ? 'Hapus dari favorit' : 'Jadikan favorit: alat ini tampil di Akses cepat Beranda dan halaman Favorit';
+    b.title = on ? 'Hapus dari favorit' : 'Jadikan favorit: alat ini tampil di bilah bawah (komputer), Beranda (HP), dan halaman Favorit';
     b.innerHTML = `${ic('star')}<span>${on ? 'Favorit' : 'Jadikan favorit'}</span>`;
   };
   favPaint = () => paint(isSaved(fk));
@@ -777,6 +801,16 @@ function addFavBtn(path) {
   b.onclick = () => { const on = toggleSaved(fk); toast(on ? 'Ditambahkan ke favorit' : 'Dihapus dari favorit'); };
   const at = $('.page-share', head) || $('.page-reset', head);
   if (at) at.before(b); else head.append(b);
+}
+
+// #/hitung?dari=..&ke=..&hari=..&tk=..&org=.. (dari pencarian): isi Hitung Perjalanan lalu bersihkan alamatnya
+function isiHitung(p) {
+  history.replaceState(null, '', '#/hitung');
+  const A = resolve(p.dari || 'jakarta'), B = resolve(p.ke);
+  if (!A || !B || A.id === B.id) return;
+  const hari = Math.min(365, Math.max(1, Math.round(Number(p.hari)) || 1)), org = Math.min(999, Math.max(1, Math.round(Number(p.org)) || 1));
+  Object.assign(KP, { lingkup: 'dn', dari: A.id, ke: B.id, jenis: 'lk', hari, malam: p.malam ? Math.min(hari, Math.max(1, Math.round(Number(p.malam)) || 1)) : autoMalam(hari), malamManual: !!p.malam, tgl: ['', ''], sah: false, sahId: '', wz: 1 });
+  if (Object.hasOwn(KP.org, p.tk) || p.org) for (const k of Object.keys(KP.org)) KP.org[k] = k === (Object.hasOwn(KP.org, p.tk) ? p.tk : 'e4') ? org : 0;
 }
 
 const AUTHOR = { handle: '@ryanepwijaya', url: 'https://www.threads.com/@ryanepwijaya' };
@@ -806,7 +840,6 @@ function disclaimerCard() {
 }
 
 /* ---------------- Beranda ---------------- */
-const HOME_HINTS = ['uang harian surakarta', 'jakarta surabaya', 'penginapan bali', 'honorarium narasumber'];
 function babCard(b, i) {
   const pops = b.popular.map((k) => b.items.find((x) => x.k === k || x.butir === k)).filter(Boolean);
   return `<a class="bab-card${b.active ? '' : ' soon'}" href="#/bab/${b.key}" style="--i:${i}">
@@ -828,50 +861,6 @@ function babFeature(b, i) {
     <div class="feat-links">${links.map((x) => `<a href="${x.href}">${ic(x.icon)}<span class="fl-tx"><b>${esc(x.n)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ''}</span></a>`).join('')}</div>
     <a class="bc-foot feat-all" href="#/bab/${b.key}">Semua ${b.count} jenis satuan biaya perjalanan dinas</a>
   </div>`;
-}
-// Rekomendasi pengisi Akses cepat bila favorit belum 8
-const HOME_RECS = ['uh-dn', 'penginapan', 'tiket-dn', 'taksi', 'rapat', 'honor-narasumber', 'konsumsi-rapat', 'uang-makan'];
-function viewHome() {
-  const recent = store.get('recent', []).map(entry).filter(Boolean).slice(0, 5);
-  const favAll = favItems();
-  const fav = favAll.slice(0, 8);
-  const rec = HOME_RECS.map(entry).filter((e) => e && !fav.some((f) => f.e && f.e.key === e.key)).slice(0, 8 - fav.length);
-  const qaTool = (t) => `<a class="qa fav" href="${t.h}"><span class="qa-ico">${ic(t.i)}</span><span class="qa-tx"><b>${esc(t.t)}</b><small>${ic('star')} Alat bantu</small></span></a>`;
-  const qa = (e, isFav) => {
-    const b = S.butir[e.butir];
-    return `<a class="qa${isFav ? ' fav' : ''}" href="#/b/${e.butir}?t=${e.table}"><span class="qa-ico">${ic(e.icon)}</span><span class="qa-tx"><b>${esc(e.name)}</b><small title="${esc(lampShort(b))}">${isFav ? `${ic('star')} Favorit` : 'Rekomendasi'}</small></span></a>`;
-  };
-  const tools = [
-    { h: '#/rute', i: 'signpost', t: 'SBM Perjalanan', d: 'Dari kota X ke kota Y, semua satuan biaya langsung muncul' },
-    { h: '#/hitung', i: 'calculator', t: 'Hitung Perjalanan', d: 'Perkiraan biaya dari tujuan, lama, dan pelaksana; unduh PDF' },
-    { h: '#/daerah', i: 'map', t: 'Biaya Per Wilayah', d: 'Semua satuan biaya per provinsi atau per negara' },
-  ];
-  return `
-  <section class="hero hero-u hero-x">
-    <div class="hx-bg" aria-hidden="true"><span class="hx-grid"></span><span class="hx-glow g1"></span><span class="hx-glow g2"></span><span class="hx-glow g3"></span></div>
-    <div class="hx-in">
-      <h1>Cari satuan biaya ${tip(`Baca ${Y.y === 2026 ? 'PMK 32/2025' : 'PMK 54/2026 dan KMK 296/2026'} tanpa membuka PDF. Semua angka diambil dari tabel ${Y.srcKind} dan sudah diperiksa ulang.`)}</h1>
-      <p class="hx-sub">Honorarium, perjalanan dinas, konsumsi, sewa, dan lainnya, langsung dari tabel ${Y.srcKind} TA ${Y.y}.</p>
-      <label class="hero-search" for="hq">${ic('search')}<input id="hq" type="search" placeholder="Cari satuan biaya, provinsi, kota, atau aturan…" autocomplete="off" enterkeyhint="search"><kbd class="hide-sm">${isMac ? '⌘' : 'Ctrl'} K</kbd></label>
-      <div class="hero-tags"><span class="hx-try">Coba:</span>${HOME_HINTS.map((h) => `<a href="#/cari?q=${encodeURIComponent(h)}" data-q="${esc(h)}">${esc(h)}</a>`).join('')}</div>
-      <div class="hx-stats"><span><b>${Y.rows}</b> baris data</span><span><b>${Object.keys(S.butir).length}</b> butir</span><span><b>${S.provList.length}</b> provinsi</span><span><b>${W.data ? W.data.places.length : 514}</b> kab/kota</span></div>
-    </div>
-  </section>
-  <h2 class="sec">${ic('star')} Akses cepat ${tip(`Favorit Anda tampil di sini (maksimal 8, yang terbaru dulu). Bila belum 8, sisanya diisi rekomendasi. Tambah favorit dengan tombol ${ic('star')} Jadikan favorit di halaman satuan biaya atau alat bantu.`)}${fav.length ? `<a class="sec-more" href="#/tersimpan">Semua favorit (${favAll.length})</a>` : ''}</h2>
-  <div class="qa-grid">${fav.map((f) => (f.tool ? qaTool(f.tool) : qa(f.e, true))).join('')}${rec.map((e) => qa(e, false)).join('')}</div>
-  <h2 class="sec">${ic('calculator')} Alat bantu <a class="sec-more" href="#/alat">Semua alat bantu</a></h2>
-  <div class="ht-grid">${tools.map((t) => `<a class="ht" href="${t.h}"><span class="tool-ico">${ic(t.i)}</span><span class="ht-tx"><b>${t.t}</b><small>${t.d}</small></span></a>`).join('')}</div>
-  ${recent.length ? `<h2 class="sec">${ic('history')} Terakhir dilihat</h2><div class="card list">${recent.map(entryRow).join('')}</div>` : ''}
-`;
-}
-function afterHome() {
-  const hq = $('#hq');
-  hq.addEventListener('input', () => {
-    if (isDesk()) { const v = hq.value; hq.value = ''; openPalette(v); }
-    else location.hash = '#/cari?q=' + encodeURIComponent(hq.value);
-  });
-  hq.addEventListener('focus', () => { if (isDesk()) { hq.blur(); openPalette(''); } });
-  $$('.hero-tags [data-q]').forEach((a) => a.addEventListener('click', (e) => { if (isDesk()) { e.preventDefault(); openPalette(a.dataset.q); } }));
 }
 function entryRow(e) {
   const b = S.butir[e.butir];
@@ -1234,8 +1223,8 @@ function viewButir(id, params, anchor) {
 /* ---------------- Cari ---------------- */
 function viewCari(q) {
   return `
-  <div class="page-head"><h1 class="title">Cari</h1><p class="subtitle">Ketik jenis biaya, provinsi, kota, atau kata dalam aturan.<br>Contoh: ${SEARCH_HINTS.map((h) => `<i>${esc(h)}</i>`).join(', ')}.</p></div>
-  <div class="search-box">${ic('search')}<input id="q" type="search" value="${esc(q)}" placeholder="Cari di SBM ${Y.y}…" autocomplete="off" enterkeyhint="search" aria-label="Cari"><button id="qClear" aria-label="Hapus">${ic('x')}</button></div>
+  <div class="page-head"><h1 class="title">Cari</h1><p class="subtitle">Ketik dengan bahasa sehari-hari: jenis biaya, kota, golongan, lama dinas, atau pertanyaan aturan.<br>Contoh: ${SEARCH_HINTS.map((h) => `<i>${esc(h)}</i>`).join(', ')}.</p></div>
+  <div class="search-box">${ic('search')}<input id="q" type="search" value="${esc(q)}" placeholder="Ketik bebas, mis. hotel jogja gol 3" maxlength="200" autocomplete="off" enterkeyhint="search" aria-label="Cari"><button id="qClear" aria-label="Hapus">${ic('x')}</button></div>
   <div id="results"></div>`;
 }
 function afterCari(q) {
@@ -1251,7 +1240,7 @@ function afterCari(q) {
     }, 90);
   });
   box.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter') { const first = $('#results a.li'); if (first) { saveQuery(box.value); location.hash = first.getAttribute('href'); } }
+    if (ev.key === 'Enter') { const first = $('#results .jw-f a[href^="#"], #results a.li'); if (first) { saveQuery(box.value); location.hash = first.getAttribute('href'); } }
   });
   $('#qClear').onclick = () => { box.value = ''; history.replaceState(null, '', '#/cari'); updateResults(''); box.focus(); };
   $('#results').addEventListener('click', (ev) => { if (ev.target.closest('a')) saveQuery(box.value); });
@@ -1276,11 +1265,18 @@ function updateResults(q) {
       ${hist.length ? '' : '<div class="empty small">Ketik untuk mulai mencari.</div>'}`;
     return;
   }
-  const r = search(q);
+  const h = paham(q, alatCari()), pas = h && h.jenis !== 'saran', r = search(pas ? h.c.teks : q);
   const li = (x, kind) => `<a class="li" href="${x.href}"><div class="grow"><div class="t">${x.html ? x.t : esc(x.t)}</div>${x.d ? `<div class="${x.snip ? 'res-snip' : 'd'}">${x.html || x.snip ? x.d : esc(x.d)}</div>` : ''}${x.v ? `<div class="d"><b class="tnum">${x.v}</b></div>` : ''}${kind ? `<div class="chips" style="margin-top:6px">${kind}</div>` : ''}</div>${ic('chev', 'chev')}</a>`;
+  const op = (x) => `<a class="li" href="${esc(x.h)}"><span class="li-ico">${ic(x.i)}</span><div class="grow"><div class="t">${esc(x.t)}</div><div class="d">${esc(x.d)}</div></div>${ic('chev', 'chev')}</a>`;
   let html = '';
+  if (pas) {
+    html += h.kartu.map((k, i) => kartuHtml(k, 0, !i)).join('');
+    if (h.pilihan.length) html += `<div class="res-group"><div class="pal-sec ask">${esc(h.tanya)}</div>${h.cat ? `<p class="pal-cat">${esc(h.cat)}</p>` : ''}<div class="card list">${h.pilihan.map(op).join('')}</div></div>`;
+    if (h.terkait.length) html += `<div class="res-group"><div class="res-title">Terkait</div><div class="card list">${h.terkait.slice(0, 3).map(op).join('')}</div></div>`;
+  }
   const anySbm = r.best.length || r.menus.length || r.rows.length || r.pens.length;
-  if (r.corrected && anySbm) html += `<p class="muted small" style="margin:12px 2px 0">Menampilkan hasil untuk <b>${esc(r.corrected)}</b>.</p>`;
+  const atas = html; html = '';
+  if (r.corrected && anySbm && !pas) html += `<p class="muted small" style="margin:12px 2px 0">Menampilkan hasil untuk <b>${esc(r.corrected)}</b>.</p>`;
   if (r.best.length) html += `<div class="res-group"><div class="res-title">Langsung ke</div><div class="card list res-best">${r.best.slice(0, 8).map((x) => li(x, x.kind ? `<span class="chip">${esc(x.kind)}</span>` : '')).join('')}</div></div>`;
   if (r.menus.length) html += `<div class="res-group"><div class="res-title">Jenis satuan biaya</div><div class="card list">${r.menus.map((x) => li(x, sifatChip(x.ref) + refChip(x.ref))).join('')}</div></div>`;
   if (r.rows.length) html += `<div class="res-group"><div class="res-title">Baris tabel <span class="count muted">(${r.rows.length >= 40 ? '40+' : r.rows.length})</span></div><div class="card list">${r.rows.slice(0, 25).map((x) => li(x)).join('')}</div></div>`;
@@ -1289,9 +1285,12 @@ function updateResults(q) {
   const ph = pasalReady() ? pasalHits(q, 5) : [];
   if (ph.length) html += `<div class="res-group"><div class="res-title">Pasal PMK Perjalanan Dinas</div><div class="card list">${ph.map((x) => li({ ...x, snip: true }, `<span class="chip">${esc(x.src)}</span>`)).join('')}</div><a class="small res-more" href="${ph[0].href}">Lihat semua pasal yang memuat “${esc(q)}” ›</a></div>`;
   if (r.soon.length) html += `<div class="res-group"><div class="res-title">Belum tersedia di versi ini</div><div class="card list">${r.soon.map((b) => `<a class="li soon" href="#/b/${b.id}"><div class="grow"><div class="t">${esc(b.title)}</div><div class="d">${esc(babByKel(b.kel)?.name || '')} · ${lampShort(b)}</div></div><span class="chip soon">Segera</span></a>`).join('')}</div></div>`;
-  if (!html || (!r.best.length && !r.menus.length && !r.rows.length && !r.pens.length && !r.soon.length && !ph.length)) {
-    html += `<div class="empty">Tidak ada hasil untuk <b>${esc(q)}</b>.<br><span class="small">Coba kata lain, mis. nama provinsi, kota, atau jenis biaya.</span></div>`;
+  if (!pas && !r.best.length && !r.menus.length && !r.rows.length && !r.pens.length && !r.soon.length && !ph.length) {
+    html += h && h.saran.length ? `<div class="res-group"><div class="pal-sec ask">Belum ketemu yang pas. Mungkin yang ini?</div><div class="card list">${h.saran.map(op).join('')}</div></div>`
+      : `<div class="empty">Belum ketemu yang pas untuk <b>${esc(q)}</b>.<br><span class="small">Coba sebut jenis biaya dan kotanya, mis. hotel semarang.</span></div>`;
   }
+  if (pas) html = atas + (html ? `<details class="fold res-lain"><summary><span>Hasil pencarian lainnya</span></summary><div class="fold-body">${html}</div></details>` : '');
+  if (norm(q).length > 2) { const l = laporCari(q); html += `<a class="res-lapor" href="${esc(l.href)}">${ic(l.i)}<span>${esc(l.t)}</span></a>`; }
   host.innerHTML = html;
 }
 
@@ -1690,7 +1689,7 @@ function viewSaved() {
   const tools = all.filter((f) => f.tool).map((f) => f.tool);
   const sv = all.filter((f) => f.e).map((f) => f.e);
   const toolRow = (t) => `<a class="li" href="${t.h}"><span class="li-ico">${ic(t.i)}</span><div class="grow"><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div></div>${ic('chev', 'chev')}</a>`;
-  return `<div class="page-head"><h1 class="title">Favorit</h1><p class="subtitle">Alat bantu dan jenis satuan biaya yang Anda jadikan favorit, terbaru di atas. Delapan favorit terakhir tampil di Akses cepat Beranda. Tersimpan di perangkat ini.</p></div>
+  return `<div class="page-head"><h1 class="title">Favorit</h1><p class="subtitle">Alat bantu dan jenis satuan biaya yang Anda jadikan favorit, terbaru di atas. Di komputer, lima alat favorit terbaru tampil di bilah bawah; di HP, favorit tampil di Beranda. Tersimpan di perangkat ini.</p></div>
   ${all.length ? `${tools.length ? `<h2 class="group-title">Alat bantu</h2><div class="card list">${tools.map(toolRow).join('')}</div>` : ''}${sv.length ? `<h2 class="group-title">Satuan biaya</h2><div class="card list">${sv.map(entryRow).join('')}</div>` : ''}`
     : `<div class="empty">Belum ada favorit. Buka alat bantu atau jenis satuan biaya, lalu ketuk ${ic('star')} <b>Jadikan favorit</b>.</div>`}`;
 }
@@ -1947,7 +1946,7 @@ function viewMore(sub) {
         <tr><td>Riwayat versi</td><td><a href="#/lainnya/versi">Lihat perubahan di setiap pembaruan ›</a></td></tr>
         <tr><td>Data aktif</td><td>TA ${Y.y} · ${esc(Y.sources)}</td></tr>
         <tr><td>Penyimpanan</td><td>Isian alat bantu tidak disimpan: muat ulang atau tutup halaman, semuanya kosong lagi. Yang disimpan di perangkat ini hanya tahun anggaran, tampilan, favorit, terakhir dilihat, dan riwayat pencarian. Isian tidak pernah dikirim ke server.</td></tr>
-        <tr><td>Statistik kunjungan</td><td>Jumlah kunjungan dicatat secara anonim lewat Vercel Web Analytics, tanpa cookie, untuk memahami pemakaian aplikasi. Isian alat bantu tidak ikut tercatat.</td></tr>
+        <tr><td>Statistik kunjungan</td><td>Jumlah kunjungan dicatat secara anonim lewat Vercel Web Analytics, tanpa cookie, untuk memahami pemakaian aplikasi. Ringkasan minggu sebelumnya (jumlah kunjungan, hari dan jam tersibuk, komputer atau HP) tampil di Beranda. Isian alat bantu tidak ikut tercatat.</td></tr>
         <tr><td>Pembaruan</td><td>Otomatis saat online; tetap bisa dipakai tanpa internet setelah pernah dibuka.</td></tr>
       </tbody></table></div>
     </div>`;

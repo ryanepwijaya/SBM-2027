@@ -182,6 +182,12 @@ def main():
         'pasal': [{k: v for k, v in x.items() if k in ('no', 'bab', 'src', 'page', 'ubah', 'asli', 'b')} for x in out],
         'lamp': [{'no': a, 't': b, 'page': c} for a, b, c in lamp],
     }
+    # Pasal 14: lapisan teks PDF berisi tanda kurung dan nomor catatan yang tidak tampak di halaman cetaknya
+    for x in data['pasal']:
+        if x['no'] == '14':
+            for b in x['b']:
+                for a, c in [('Dalam (hal', 'Dalam hal'), ('melebihi 1 jumlah', 'melebihi jumlah'), ('Tugas/SPD) dan', 'Tugas/SPD dan'), ('Tambahan (uang', 'Tambahan uang'), ('representasi, 3 dan', 'representasi, dan'), ('sebagaimana) dimaksud', 'sebagaimana dimaksud'), ('jumlah 4 hari', 'jumlah hari'), ('SPD harus) meng', 'SPD harus meng'), ('Ketentuan (pengembalian', 'Ketentuan pengembalian'), ('penginapan, 5 uang', 'penginapan, uang'), ('dalam) Kota', 'dalam Kota')]:
+                    b[2] = b[2].replace(a, c)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print('pasal', len(data['pasal']), 'diubah', len(changed), 'baru', len(added), 'ukuran', OUT.stat().st_size)
 

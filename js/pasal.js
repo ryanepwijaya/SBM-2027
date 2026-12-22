@@ -183,6 +183,19 @@ export function viewPasal(ui, params) {
   return { html, after };
 }
 
+// Kutipan apa adanya untuk pencarian pintar (js/paham.js): pasal no, blok dari–sampai; plus = blok rincian tertentu saja
+export function kutip(set, no, dari, sampai, plus = null) {
+  const p = D[set]?.pasal.find((x) => x.no === no);
+  if (!p) return null;
+  const idx = [];
+  for (let i = dari; i <= sampai && i < p.b.length; i++) idx.push(i);
+  const b = idx.concat(plus || []).map((i) => p.b[i]).filter(Boolean);
+  if (!b.length) return null;
+  let ay = '';
+  for (let i = dari; i >= 0 && !ay; i--) if (p.b[i][0] === 0 && /^\(\d+[a-z]?\)$/.test(p.b[i][1])) ay = p.b[i][1];
+  return { no, t: `${labelOf(p, set)}${ay ? ` ayat ${ay}` : ''} · ${srcS(set, SETS[set].base)}${p.ubah ? ` jo. ${srcS(set, chgOf(p, set))}` : ''}`, x: b.map((y) => `${y[1] ? y[1] + ' ' : ''}${y[2]}`).join('\n'), pdf: pdfHref(set, p.src, p.page) };
+}
+
 // Untuk pencarian umum (palet dan halaman Cari): beberapa ayat teratas dari kedua kumpulan
 export function pasalHits(q, n = 3) {
   if (norm(q).length < 3) return [];

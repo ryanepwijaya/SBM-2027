@@ -1,0 +1,523 @@
+# --- perjalanan dinas: uang harian, penginapan, tiket, transpor
+uang harian surabaya | e:uh-dn
+duit makan dinas ke surabaya | d:35.78 e:uh-dn
+berapa duit yang didapat kalau dinas ke bali 3 hari | d:p-bali
+hotel jogja buat eselon 3 | e:penginapan
+nginep di medan | e:penginapan
+nginep di jogja buat gol 3 brp ya | e:penginapan
+budget hotel semarang golongan 3 | e:penginapan
+penginapan dki | e:penginapan
+penginepan makasar es 4 | e:penginapan
+tarif hotel papua | e:penginapan
+harga kamar hotel di lombok | e:penginapan
+hotel eselon 2 di bandung berapa | e:penginapan
+hotel bali | e:penginapan
+wisma di manado | e:penginapan
+batas hotel kupang gol 4 | e:penginapan
+ongkos taksi bandara | e:taksi
+naik gojek ke bandara | e:taksi
+grab dari bandara ke hotel | e:taksi
+taksi bali | e:taksi
+taksi bandara surabaya | e:taksi
+ongkos ke stasiun | e:taksi
+tiket pesawat jakarta makassar | e:tiket-dn
+tiket pp jkt sby | e:tiket-dn d:35.78
+tiket jakarta jayapura | e:tiket-dn
+tiket ke medan berapa | e:tiket-dn
+harga tiket surabaya denpasar | e:tiket-dn
+pesawat ke padang | e:tiket-dn
+tiket bisnis jakarta makassar | e:tiket-dn
+naik garuda ke palembang | e:tiket-dn
+uang harian jatim | e:uh-dn
+uang harian luar kota aceh | e:uh-dn
+uang harian diklat | e:uh-dn
+uang harian diklat bandung | e:uh-dn
+uang saku dinas ke malang | e:uh-dn d:35.73
+perdiem papua barat | e:uh-dn
+uang harian | e:uh-dn
+uang harian dalam kota 8 jam | e:uh-dn
+perjadin dalam kota lebih 8 jam | e:uh-dn
+berapa uang jalan ke lampung | e:uh-dn d:p-lampung
+lumsum ke solo | e:uh-dn p:1 d:33.72
+dinas ke surabaya | d:35.78
+dinas ke surabaya 3 hari berapa | d:35.78
+berapa duit dinas ke surabaya 3 hari | d:35.78
+perjadin jakarta bojonegoro | d:35.22
+perjadin dari bandung ke semarang 2 hari | d:33.74
+jakarta surabaya | d:35.78 e:tiket-dn
+dari jakarta ke makassar | d:73.71
+mau tugas ke ambon seminggu | d:81.71
+aku disuruh ke palu 4 hari dapat berapa | d:72.71
+monev ke kendari 3 hari 2 malam | d:74.71
+berangkat ke batam besok | d:21.71
+sppd bogor | d:32.71 d:32.01
+spd ke bekasi | d:32.75 d:32.16
+transport ke bekasi | e:bodetabek
+ongkos ke tangerang | e:bodetabek
+transport ke kab malang | e:darat
+transport darat surabaya | e:darat
+naik travel ke tasikmalaya | e:darat
+uang transport dalam kota | e:dalam-kota
+uang transport | e:dalam-kota
+transpor rapat dalam kota | e:dalam-kota
+uang transport peserta rapat | e:dalam-kota
+uang representasi eselon 2 | e:representasi
+uang representasi | e:representasi
+perjalanan dinas | a:hitung
+perjadin | a:hitung
+cara bikin spd | a:hitung a:uji
+hitung perjadin | a:hitung
+simulasi biaya perjalanan dinas | a:hitung
+sbm dari jakarta ke kab sleman | d:34.04
+kunjungan kerja ke pontianak | d:61.71
+dinas ke jakarta dari surabaya | d:jakarta
+dinas ke jakarta | d:jakarta
+# --- luar negeri
+dinas ke jepang | d:Jepang
+uang harian singapur | e:uh-ln
+uang harian ke amerika | e:uh-ln
+perjadin ke tokyo 5 hari | d:Jepang
+tiket ke tokyo | e:tiket-ln
+tiket pesawat luar negeri | e:tiket-ln
+uang saku ke korea | e:uh-ln d:Korea Selatan
+dinas ke arab saudi | e:uh-ln
+dinas ke cina | e:uh-ln
+australia golongan c | e:uh-ln
+dinas luar negeri | a:luarnegeri
+hitung perjadin luar negeri | a:luarnegeri
+hotel di london | e:uh-ln
+jepang | e:uh-ln
+tugas ke paris seminggu | d:Perancis
+uang harian belanda gol b | e:uh-ln
+uang harian luar negeri | e:uh-ln
+paspor dinas | p:11
+asuransi perjalanan luar negeri | p:13
+transit di dubai dapat uang harian? | p:13
+batal berangkat ke luar negeri | p:29
+# --- rapat dan kegiatan
+uang rapat | e:konsumsi-rapat
+rapat | e:konsumsi-rapat
+snack rapat | e:konsumsi-rapat
+snek rapat brp | e:konsumsi-rapat
+nasi kotak rapat | e:konsumsi-rapat
+konsumsi rapat jakarta | e:konsumsi-rapat
+makan siang rapat di surabaya | e:konsumsi-rapat
+katering rapat | e:konsumsi-rapat
+kue rapat | e:konsumsi-rapat
+coffee break | e:konsumsi-rapat
+katering | e:konsumsi-rapat
+makan minum rapat | e:konsumsi-rapat
+meeting di hotel | e:rapat
+rapat di hotel jogja | e:rapat
+fullbord bandung | e:rapat
+fullboard sulsel | e:rapat
+full day jakarta | e:rapat
+halfday | e:rapat
+paket meeting bali | e:rapat
+konsinyering di bogor | e:rapat
+konsinyir | e:rapat
+hitung biaya rapat fullboard | a:kegiatan
+anggaran seminar | e:honor-narasumber a:kegiatan
+mau bikin acara di hotel | e:rapat
+sewa gedung | e:sewa-gedung
+sewa ruangan rapat | e:sewa-gedung
+sewa aula di semarang | e:sewa-gedung
+konsumsi diklat | e:konsumsi-diklat
+makan peserta diklat | e:konsumsi-diklat
+# --- honorarium
+bayar pembicara seminar | e:honor-narasumber
+honor narsum eselon 2 | e:honor-narasumber
+bayaran moderator | e:honor-narasumber
+honor mc | e:honor-narasumber
+honor panitia | e:honor-narasumber
+honor narasumber | e:honor-narasumber
+narasumber dari kampus | e:honor-narasumber e:narasumber-pakar
+narasumber praktisi | e:narasumber-pakar
+pemateri bimtek dibayar berapa | e:honor-narasumber
+panitia pengadaan | e:honor-pengadaan
+honor pejabat pengadaan | e:honor-pengadaan
+honor bendahara | e:honor-keuangan
+honor ppk | e:honor-keuangan
+honor kpa pagu 10 miliar | e:honor-keuangan
+honor ppspm | e:honor-keuangan
+honor bpp | e:honor-keuangan
+gaji satpam | e:honor-satpam
+gaji ob | e:honor-satpam
+gaji office boy jakarta | e:honor-satpam
+gaji sopir kantor | e:honor-satpam
+cleaning service jakarta | e:honor-satpam
+gaji honorer | e:honor-satpam
+honor tim | e:honor-tim
+honor sk tim | e:honor-tim
+ketua tim dapat honor berapa | e:honor-tim
+honor pengajar diklat | e:honor-diklat
+instruktur pelatihan | e:honor-diklat
+bikin modul diklat | e:honor-diklat
+ustadz sumpah jabatan | e:honor-rohaniwan
+rohaniwan pelantikan | e:honor-rohaniwan
+honor pengawas ujian | e:honor-ujian
+honor bikin soal | e:honor-ujian e:honor-seleksi-nasional
+nulis artikel majalah | e:honor-jurnal
+honor dosen | e:honor-dikti
+penguji skripsi | e:honor-dikti
+honor penyuluh | e:honor-penyuluh
+petugas survey | e:honor-penunjang-penelitian
+saksi ahli | e:honor-saksi-ahli
+honor | e:honor-narasumber
+honorarium | e:honor-narasumber
+daftar honor | e:honor-narasumber
+honor pengurus barang | e:honor-bmn
+honor pengelola pnbp | e:honor-pnbp
+honor sai | e:honor-sai
+pajak honor narasumber | a:honor
+honor dipotong pajak berapa | a:honor
+# --- uang makan, lembur, fasilitas
+uang makan pns | e:uang-makan
+uang makan golongan 3 | e:uang-makan
+uang makan | e:uang-makan
+uang lauk pauk tni | e:uang-makan
+uang lembur golongan 3 | e:lembur-asn
+uang lembur | e:lembur-asn
+lembur gol 2 per jam | e:lembur-asn
+makan lembur | e:lembur-asn
+kerja sabtu minggu dapat berapa | e:lembur-asn
+masuk hari libur dibayar berapa | e:lembur-asn
+lemburan satpam | e:lembur-non-asn
+lembur ppnpn | e:lembur-non-asn
+hitung lembur | a:lembur
+seragam satpam | e:pakaian-dinas
+baju dinas | e:pakaian-dinas
+seragam ob bandung | e:pakaian-dinas
+susu pegawai | e:daya-tahan-tubuh
+extra fooding | e:daya-tahan-tubuh
+gaji pns | e:uang-makan
+uang saku magang | e:magang
+anak magang dibayar berapa | e:magang
+pkl | e:magang
+beasiswa | e:beasiswa
+tugas belajar s2 | e:beasiswa
+biaya kuliah s3 | e:beasiswa
+sekolah anak diplomat | e:bbpa
+# --- kendaraan, pemeliharaan, barang
+sewa mobil | e:sewa-insidentil
+sewa mobil sehari | e:sewa-insidentil
+rental mobil jakarta | e:sewa-insidentil
+sewa hiace | e:sewa-insidentil
+sewa bus jogja | e:sewa-insidentil
+sewa mobil operasional kantor | e:sewa-operasional
+sewa mobil eselon 1 | e:sewa-pejabat
+servis mobil dinas | e:pemeliharaan-kendaraan-ops
+bensin mobil dinas | e:pemeliharaan-kendaraan-ops
+bbm | e:pemeliharaan-kendaraan-ops
+servis motor dinas | e:pemeliharaan-kendaraan-ops
+ganti oli mobil kantor | e:pemeliharaan-kendaraan-ops
+bensin mobil sewa | e:pemeliharaan-kendaraan-sewa
+beli mobil dinas | e:kendaraan-pejabat
+harga mobil dinas eselon 2 | e:kendaraan-pejabat
+beli motor dinas | e:kendaraan-roda2
+mobil listrik | e:kendaraan-listrik
+beli bus | e:kendaraan-bus
+mobil dinas | e:kendaraan-pejabat
+ganti ac kantor | e:pemeliharaan-sarana
+servis ac | e:pemeliharaan-sarana
+laptop rusak | e:pemeliharaan-sarana
+servis printer | e:pemeliharaan-sarana
+perbaikan komputer | e:pemeliharaan-sarana
+genset 100 kva | e:pemeliharaan-sarana
+cat gedung kantor | e:pemeliharaan-gedung
+atap bocor | e:pemeliharaan-gedung
+renovasi kantor | e:pemeliharaan-gedung
+pemeliharaan gedung surabaya | e:pemeliharaan-gedung
+hitung pemeliharaan | a:pemeliharaan
+atk | e:kebutuhan-perkantoran
+beli kertas dan tinta | e:kebutuhan-perkantoran
+air galon kantor | e:kebutuhan-perkantoran
+beli meja kursi | e:inventaris-pegawai
+kursi kerja pegawai baru | e:inventaris-pegawai
+sewa mesin fotocopy | e:sewa-fotokopi
+fotokopi | e:sewa-fotokopi
+translate dokumen bahasa inggris | e:penerjemahan
+penerjemah bahasa jepang | e:penerjemahan
+makan napi | e:bama-lapas
+makanan pasien rumah sakit | e:bama-rs
+makan tahanan | e:konsumsi-tahanan
+kbri | e:ops-kepala-perwakilan
+kantong diplomatik | e:perwakilan-atk
+operasional penyuluh | e:bop-penyuluh
+# --- pajak, alat, halaman
+pajak | a:pajak
+potongan pph katering | a:pajak
+ppn sewa gedung | a:pajak
+kalkulator pajak | a:pajak
+pph 23 | a:pajak
+hitung invoice | a:invoice
+hitung honor | a:honor
+bedanya sbm 2026 sama 2027 | a:perubahan
+apa yang berubah dari tahun lalu | a:perubahan
+sbm naik berapa | a:perubahan
+download sbm excel | a:unduh
+unduh tabel biaya | a:unduh
+format rincian biaya perjalanan dinas | a:uji
+cek tagihan perjadin | a:uji
+bikin kuitansi spd | a:uji
+peserta dari banyak kota | a:massal
+dinas ke beberapa kota | a:tujuan
+# --- pindah
+pindah tugas ke papua | a:pindah
+mutasi pegawai biaya angkut barang | e:pengepakan
+angkut barang pindahan | e:pengepakan
+dimutasi ke medan | a:pindah
+pindah tugas | a:pindah
+keluarga ikut pindah dibayar? | p:17
+anak istri ikut pindah | p:17
+pindah atas permintaan sendiri | p:21
+uang harian pindah berapa hari | p:20
+# --- pertanyaan aturan
+tiket hilang gimana | p:34
+tiket pesawatku hilang gimana | p:34
+boarding pass ilang | p:34
+struk taksi tidak ada | p:34
+nota hotel sobek | p:34
+bon grab lupa minta, tanpa kwitansi | p:34
+dpr itu apa | p:34
+boleh naik bisnis gak | p:kelas
+eselon 3 boleh naik bisnis? | p:kelas
+siapa yang berhak kelas bisnis | p:kelas
+kelas pesawat golongan 4 | p:kelas
+hotel lebih mahal dari sbm | p:10
+kalau hotelnya melebihi sbm gimana | p:10
+gak nginep di hotel dapat berapa | p:8
+nginep di rumah saudara dibayar gak | p:8
+tidak menginap di hotel 30 persen | p:8
+penginapan 30% | p:8
+numpang nginap rumah teman | p:8
+dinas diperpanjang | p:14
+pesawat delay sehari dibayar gak | p:14
+nambah hari dinas | p:14
+pulang lebih cepat dari surat tugas | p:14
+selesai lebih awal uangnya dikembalikan? | p:14
+perjadin batal tiket hangus | p:33
+tiket dicancel siapa yang bayar | p:33
+refund tiket dinas | p:33
+kapan spj harus dikumpulkan | p:34
+batas waktu laporan perjadin | p:34
+berkas spj apa saja | p:34
+syarat pencairan spd | p:34
+dokumen pertanggungjawaban perjadin | p:34
+uang muka perjadin | p:13
+uang dinas kapan cair | p:13
+pakai uang sendiri dulu boleh | p:13
+berangkat dari kampung halaman pas cuti | p:8
+habis cuti langsung dinas | p:8
+tempat sah itu apa | p:8
+biaya bagasi dibayar? | p:8
+biaya admin traveloka | p:8
+dinas kurang dari 8 jam | p:6
+siapa yang tanda tangan surat tugas | p:6
+uang harian itu untuk apa aja | p:8
+uang harian sudah termasuk makan? | p:8
+sewa mobil saat dinas | p:8
+siapa yang dapat uang representasi | p:8
+sakit waktu dinas | p:5 p:8
+pegawai meninggal saat dinas | p:5 p:8
+rapat dibiayai panitia | p:11
+perjadin fiktif | p:36
+spd dobel | p:36
+geotagging | p:36C
+non asn boleh perjadin? | p:38
+tenaga ahli ikut dinas | p:38
+pppk dinas golongan berapa | p:1 p:10
+kelebihan bayar perjadin | p:31
+kurang bayar spd | p:31
+bayar pakai kkp | p:27
+naik kereta dibayar berapa | p:10
+bawa mobil pribadi dinas | p:10
+bensin dan tol | p:10
+naik kapal laut | p:12
+komponen biaya perjadin | p:8
+lumpsum itu apa | p:1
+at cost artinya | p:1
+# --- salah ketik
+uang haryan surabya | e:uh-dn
+penginpan bandng | e:penginapan
+honr narasumbr | e:honor-narasumber
+lembr golongan 3 | e:lembur-asn
+seragm satpam | e:pakaian-dinas
+kosumsi rapat | e:konsumsi-rapat
+fulbord jakrta | e:rapat
+pemelihraan gedung | e:pemeliharaan-gedung
+tiket pesawt jakrta medn | e:tiket-dn
+beasisiwa | e:beasiswa
+min mau tanya, uang harian ke makassar berapa ya | e:uh-dn
+bang kalo dinas ke lombok 2 hari dapet brp duit | d:p-ntb d:52.71 d:52.02
+berapa sih jatah hotel buat golongan 4 di balikpapan | e:penginapan
+eselon 4 nginep di pekanbaru | e:penginapan
+penginapan kepala seksi di palembang | e:penginapan
+hotel bintang 4 surabaya boleh ga | e:penginapan
+tiket garuda jakarta - denpasar pp | e:tiket-dn
+harga pesawat jkt ke ambon | e:tiket-dn
+ongkos taxi dari soekarno hatta | e:taksi
+biaya antar jemput bandara | e:taksi
+uang transport rapat di kantor kpp | e:dalam-kota
+rapat di luar kantor sehari penuh | e:rapat
+rakor eselon 1 snack berapa | e:konsumsi-rapat
+air mineral rapat | e:konsumsi-rapat e:kebutuhan-perkantoran
+beli kue buat tamu | e:konsumsi-rapat e:kebutuhan-perkantoran
+jamuan tamu menteri | e:konsumsi-rapat e:kebutuhan-perkantoran
+honor pembaca doa | e:honor-rohaniwan
+honor host acara | e:honor-narasumber
+honor notulen | e:honor-tim e:honor-narasumber
+honor operator komputer | e:honor-keuangan e:honor-tim e:honor-sai
+bayar jasa konsultan | e:narasumber-pakar e:honor-pengadaan
+honor staf pengelola keuangan pagu 50 miliar | e:honor-keuangan
+upah tukang kebun | e:honor-satpam
+gaji driver bandung 2027 | e:honor-satpam
+uang lembur sopir | e:lembur-non-asn
+lembur malam minggu | e:lembur-asn
+maksimal lembur berapa jam | e:lembur-asn
+uang makan harian cpns | e:uang-makan
+uang makan pppk golongan 9 | e:uang-makan
+sewa innova | e:sewa-insidentil
+sewa mobil bulanan buat kepala kantor | e:sewa-pejabat e:sewa-operasional
+bayar bensin mobil operasional | e:pemeliharaan-kendaraan-ops
+pajak stnk mobil dinas | e:pemeliharaan-kendaraan-ops
+harga beli innova dinas | e:kendaraan-pejabat e:kendaraan-operasional
+motor buat juru sita | e:kendaraan-roda2
+biaya perawatan lift | e:pemeliharaan-gedung
+bersihin ac | e:pemeliharaan-sarana
+tinta printer | e:kebutuhan-perkantoran e:pemeliharaan-sarana
+langganan koran | e:kebutuhan-perkantoran e:perwakilan-atk
+lemari arsip pegawai | e:inventaris-pegawai
+sewa hall hotel buat 500 orang | e:sewa-gedung
+penerjemah bahasa mandarin | e:penerjemahan
+jasa penerjemahan per halaman | e:penerjemahan
+uang saku pkl smk | e:magang
+living cost kuliah s2 di jakarta | e:beasiswa
+uang buku tubel | e:beasiswa
+perjadin ke singapur eselon 2 | d:Singapura
+uang saku ke bangkok 4 hari | e:uh-ln
+tiket jakarta sydney | e:tiket-ln
+berapa dollar uang harian di swiss | e:uh-ln
+konferensi di jenewa | e:uh-ln e:honor-konferensi
+pindah dari jakarta ke ambon bawa keluarga | p:17 a:pindah
+berapa kubik barang pindahan golongan 3 | a:pindah e:pengepakan
+truk buat pindahan | e:pengepakan
+ibu mertua ikut pindah dibayar ga | p:17
+kuitansi hotel kebakar | p:34
+ga dapet struk grab | p:34
+boarding pass ketinggalan di pesawat | p:34
+nginep di mess boleh klaim hotel? | p:8
+hotel cuma 500 ribu sisanya boleh diambil? | p:10 e:penginapan
+hotel dibayar sesuai kuitansi atau sbm | p:10
+bagasi lebih 10 kilo | p:8
+kasubbag boleh naik garuda bisnis | p:kelas
+direktur naik kelas apa | p:kelas
+tugas diperpanjang atasan | p:14
+kejebak banjir gabisa pulang | p:14
+batal berangkat karena sakit | p:33 p:5
+tiket terlanjur dibeli tapi dinasnya ga jadi | p:33
+h+berapa harus lapor spj | p:34
+apa aja yang dilampirin di spj | p:34
+bisa minta uang duluan ga sebelum dinas | p:13
+surat tugas ditandatangani siapa kalau kepala kantor yang dinas | p:6
+dinas 5 jam di dalam kota perlu spd? | p:6
+uang harian udah termasuk grab dalam kota belum | p:8
+boleh sewa mobil di tempat tujuan? | p:8
+anggota dprd ikut dinas | p:38
+dosen luar ikut perjadin | p:38
+mahasiswa ikut perjadin | p:38
+panitia nanggung hotel uang hariannya gimana | p:11
+uang harian kalau hotel sudah ditanggung panitia | p:11
+rapat fullboard dapat uang harian berapa | e:rapat
+dinas ke 3 kota sekaligus | a:tujuan
+surat tugas banyak orang beda kota asal | a:massal
+bikin rab perjadin | a:hitung
+contoh rincian biaya spd | a:uji
+pph 21 narasumber gol 4 | a:honor
+pajak makan minum rapat | a:pajak
+potong pajak sewa mobil | a:pajak
+sbm terbaru apa bedanya | a:perubahan
+file excel sbm | a:unduh
+biaya dinas papua pegunungan | d:p-papeg d:p-papua-pegunungan
+# --- kiriman kedua
+dinas wamena | d:95.01
+dinas ke kutai timur | d:64.08 d:64.04
+perjadin depok bandung | d:32.73
+jarak dekat bogor pp sehari | e:bodetabek d:32.71 d:32.01
+naik bus ke cirebon | e:darat d:32.74 d:32.09
+transport ke sidoarjo dari surabaya | e:darat d:35.15
+uang harian kpu daerah | e:uh-dn
+gaji asn | e:uang-makan
+thr satpam | e:honor-satpam
+vitamin pegawai | e:daya-tahan-tubuh
+batik pegawai | e:pakaian-dinas
+makan tentara operasi | e:bama-tni
+satuan biaya bnpb makan relawan | e:bama-rescue
+kak kalau tugas ke ternate 5 hari uangnya berapa | d:82.71
+uang makan selama dinas di manokwari | e:uh-dn d:92.02
+gimana cara ngitung uang harian | e:uh-dn a:hitung p:8
+harga hotel di jayapura untuk pelaksana | e:penginapan
+eselon 1 hotel jakarta | e:penginapan
+ada batasan harga hotel ga sih | e:penginapan
+tiket kereta jakarta solo | p:10 d:33.72
+tiket lion air batam surabaya | e:tiket-dn
+taksi ke bandara kualanamu | e:taksi
+uang transport undangan rapat | e:dalam-kota
+rapat di puncak menginap 2 malam | e:rapat
+snack 24 ribu itu buat apa | e:konsumsi-rapat
+makan siang pejabat eselon 1 rapat | e:konsumsi-rapat
+satuan biaya konsumsi rapat koordinasi tingkat menteri | e:konsumsi-rapat
+narsum menteri dibayar berapa per jam | e:honor-narasumber
+honor pembawa acara | e:honor-narasumber
+honor ketua panitia seminar | e:honor-narasumber
+moderator dari kantor sendiri dapat honor? | e:honor-narasumber
+bendahara pengeluaran pembantu honor | e:honor-keuangan
+honor staff ppk | e:honor-keuangan
+gaji cleaning servis bali | e:honor-satpam
+satpam surabaya sebulan berapa | e:honor-satpam
+tunjangan hari raya ppnpn | e:honor-satpam
+fotografer majalah kantor | e:honor-jurnal
+honor reviewer penelitian | e:honor-komite-penelitian
+honor petugas lapangan survei | e:honor-penunjang-penelitian
+widyaiswara ngajar berapa per jp | e:honor-diklat
+uang lembur golongan 2 hari libur | e:lembur-asn
+lembur cleaning service | e:lembur-non-asn
+uang makan golongan 4 per hari | e:uang-makan
+sewa bus besar medan | e:sewa-insidentil
+sewa avanza 2 hari | e:sewa-insidentil
+servis avanza dinas | e:pemeliharaan-kendaraan-ops
+perawatan genset 150 kva | e:pemeliharaan-sarana
+ngecat tembok kantor | e:pemeliharaan-gedung
+potong rumput halaman kantor | e:pemeliharaan-gedung
+beli komputer baru | e:pemeliharaan-sarana
+beli sabun dan tisu kantor | e:kebutuhan-perkantoran
+sewa printer | e:sewa-fotokopi
+terjemah dokumen bahasa arab | e:penerjemahan
+uang saku mahasiswa magang | e:magang
+biaya hidup tugas belajar bandung | e:beasiswa
+dinas ke malaysia 3 hari golongan c | d:Malaysia
+uang harian new york | e:uh-ln
+visa dinas siapa yang bayar | p:11
+tiket pesawat ke jeddah | e:tiket-ln
+pindah tugas jauh, barang diangkut pakai kapal | e:pengepakan a:pindah
+istri belum ikut pindah bisa nyusul? | p:17
+bukti parkir hilang | p:34
+bill hotel ga ada | p:34
+hotel penuh jadi dapet yang lebih mahal | p:10
+staf boleh naik bisnis class? | p:kelas
+tugas molor 2 hari | p:14
+rapat dibatalkan tiket sudah dibeli | p:33
+telat ngumpulin spj | p:34
+dokumen apa saja untuk klaim perjadin | p:34
+kapan uang perjadin dibayar | p:13
+lagi cuti di padang terus disuruh dinas | p:8
+biaya reschedule tiket | p:33
+perjadin 8 jam dalam kota dapat apa | e:uh-dn p:8
+ppk boleh nolak spj? | p:35 p:34
+kerugian negara perjadin | p:36
+ttd spd siapa | p:6
+hitung pajak konsumsi | a:pajak
+invoice sewa gedung pajaknya | a:pajak a:invoice
+perbandingan tarif 2026 dan 2027 | a:perubahan
+bikin daftar honor narasumber | a:honor e:honor-narasumber
+buat rab fullboard 3 hari 40 orang | a:kegiatan e:rapat

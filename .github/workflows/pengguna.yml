@@ -1,0 +1,24 @@
+# Angka pemakaian di Beranda: ditarik dari Vercel Web Analytics tiap Senin 07.07 WIB (00.07 UTC),
+# lalu disimpan ke data/pengguna.json. Commit ke main otomatis ditayangkan Vercel.
+name: Angka pengguna mingguan
+on:
+  schedule:
+    - cron: '7 0 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tarik:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/pengguna.mjs
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Simpan bila berubah
+        run: |
+          git diff --quiet data/pengguna.json && exit 0
+          git config user.name "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+          git commit -m "Angka pengguna mingguan" data/pengguna.json
+          git push

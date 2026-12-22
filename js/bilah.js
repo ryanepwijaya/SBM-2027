@@ -1,4 +1,5 @@
-// Bilah bawah PC: tombol sidebar, 5 tempat alat favorit, kotak cari, tautan pembuat, tema, dan kalkulator (js/calc.js).
+// Bilah bawah PC: tombol sidebar, Favorit dan 5 tempat alat favorit, kotak cari, Beri Masukan, Pengumuman, tema, dan kalkulator (js/calc.js).
+// Di HP (tanpa bilah) favorit tampil sebagai deretan tombol di Beranda lewat [data-favs].
 // Isi favorit memakai daftar 'saved' yang sama dengan halaman Favorit; tempat kosong tampil sebagai "+", tanpa saran.
 import { ic } from './icons.js';
 
@@ -6,17 +7,18 @@ const SLOTS = 5;
 let D = null; // { $, esc, tools, savedTools, isSaved, toggleSaved, onClose }
 let changed = false;
 
-export function bilahHtml({ search, author }) {
+export function bilahHtml({ search, dots }) {
   return `<div class="taskbar">
     <div class="tb-l">
       <button class="tb-b tb-first" id="railBtn" type="button" aria-label="Ciutkan sidebar" data-tt="Ciutkan sidebar">${ic('panel-left-close')}</button>
       <span class="tb-sep"></span>
+      <a class="tb-b tb-star" href="#/tersimpan" data-side="tersimpan" aria-label="Favorit" data-tt="Semua favorit">${ic('star')}</a>
       <nav class="tb-favs" id="tbFavs" aria-label="Alat favorit"></nav>
     </div>
     <div class="tb-m" role="search">${search}</div>
     <div class="tb-r">
-      <span class="tb-by">© ${author}</span>
-      <span class="tb-sep"></span>
+      <a class="tb-b tb-msk" href="#/lainnya/masukan" data-side="masukan" aria-label="Beri Masukan" data-tt="Beri Masukan">${ic('megaphone')}<span>Beri Masukan</span>${dots.masukan}</a>
+      <a class="tb-b" href="#/pengumuman" data-side="pengumuman" aria-label="Pengumuman" data-tt="Pengumuman">${ic('bell')}${dots.pengumuman}</a>
       <button class="tb-b" id="barTheme" type="button" data-theme-ico data-tt="" aria-label="Ganti tema"></button>
     </div>
   </div>
@@ -30,7 +32,15 @@ function current(list) {
   const p = location.hash.split('?')[0];
   return list.filter((t) => p === t.h || p.startsWith(t.h + '/')).sort((a, b) => b.h.length - a.h.length)[0];
 }
+// Deretan favorit di Beranda (HP)
+function drawChips() {
+  document.querySelectorAll('[data-favs]').forEach((n) => {
+    const l = D.favAll();
+    n.innerHTML = `<a class="fc st" href="#/tersimpan" aria-label="Semua favorit">${ic('star')}</a>${l.slice(0, 8).map((t) => `<a class="fc" href="${t.h}">${ic(t.i)}<span>${D.esc(t.t)}</span></a>`).join('')}<button class="fc add" type="button" data-favadd aria-haspopup="dialog">${ic('plus')}<span>${l.length ? 'Tambah' : 'Tambahkan favorit'}</span></button>`;
+  });
+}
 export function drawFavs() {
+  if (D) drawChips();
   const box = D && D.$('#tbFavs');
   if (!box) return;
   const list = shown(), cur = current(D.tools.flatMap((g) => g.items));
@@ -47,14 +57,15 @@ const pick = () => D.$('#tbPick');
 const pickOpen = () => { const p = pick(); return !!p && !p.hidden; };
 function count() {
   const n = D.savedTools().length;
+  if (!matchMedia('(min-width: 1024px)').matches) return `${n} dipilih`;
   return n > SLOTS ? `${n} dipilih, ${SLOTS} terbaru tampil` : `${n} dari ${SLOTS}`;
 }
 function openPick() {
   const p = pick();
   changed = false;
-  p.innerHTML = `<header><b id="tbPickT">Tambahkan favorit</b><small id="tbPickN" aria-live="polite">${count()}</small></header>
+  p.innerHTML = `<header><b id="tbPickT">Tambahkan favorit</b><small id="tbPickN" aria-live="polite">${count()}</small><button type="button" class="tb-x" data-pickx aria-label="Tutup">${ic('x')}</button></header>
     <div class="tb-list">${D.tools.map((g) => `${g.t ? `<h4>${D.esc(g.t)}</h4>` : ''}${g.items.map((t) => { const on = D.isSaved('alat:' + t.k); return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" data-favk="${t.k}">${ic(t.i)}<span>${D.esc(t.t)}</span>${ic('star')}</button>`; }).join('')}`).join('')}</div>`;
-  p.style.left = D.$('#tbFavs').getBoundingClientRect().left + 'px';
+  p.style.left = matchMedia('(min-width: 1024px)').matches ? D.$('#tbFavs').getBoundingClientRect().left + 'px' : '';
   p.hidden = false;
   drawFavs();
   p.querySelector('[data-favk]').focus({ preventScroll: true });
@@ -63,7 +74,7 @@ export function closePick(focusBack) {
   if (!D || !pickOpen()) return;
   pick().hidden = true;
   drawFavs();
-  if (focusBack) D.$('#tbFavs [data-favadd]')?.focus();
+  if (focusBack) [...document.querySelectorAll('[data-favadd]')].find((b) => b.offsetParent)?.focus();
   if (changed) { changed = false; D.onClose(); }
 }
 export function initBilah(deps) {
@@ -72,6 +83,7 @@ export function initBilah(deps) {
   document.addEventListener('click', (e) => {
     const add = e.target.closest('[data-favadd]');
     if (add) { if (pickOpen()) closePick(true); else openPick(); return; }
+    if (e.target.closest('[data-pickx]')) { closePick(true); return; }
     const b = e.target.closest('[data-favk]');
     if (b) {
       const on = D.toggleSaved('alat:' + b.dataset.favk);
