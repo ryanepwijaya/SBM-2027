@@ -1,25 +1,96 @@
-// Halaman Pengumuman (#/pengumuman). Isi sekarang: ajakan menjadi penguji menu beta.
-// Pendaftaran lewat DM Threads seperti Beri Masukan: pesan disusun di sini, disalin, lalu ditempel pengguna. Tidak ada data yang dikirim.
+// Halaman Pengumuman: daftar (#/pengumuman) dan rinciannya (#/pengumuman/<id>). Beranda menampilkan yang terbaru.
+// Pengumuman baru: tambah di awal PENGUMUMAN dan isi rinciannya di ISI. Titik penanda muncul lagi dengan sendirinya.
+// Pendaftaran penguji lewat DM Threads seperti Beri Masukan: pesan disusun di sini, disalin, lalu ditempel pengguna. Tidak ada data yang dikirim.
 import { esc, store } from './store.js';
 import { ic } from './icons.js';
 
-// Ganti PGM_ID setiap ada pengumuman baru supaya titik penanda muncul lagi
-export const PGM_ID = 'penguji-2026-12';
-export const pgmSeen = () => store.get('seenpgm', '') === PGM_ID;
-
-// Ringkasan untuk papan pengumuman di Beranda, terbaru di atas
+// Terbaru di atas
 export const PENGUMUMAN = [
   {
-    h: '#/pengumuman', tgl: '22 Desember 2026', t: 'Dicari: Teman-teman Penguji Cek SBM',
+    id: 'tampilan-baru', tgl: '22 Desember 2026', t: 'Cek SBM Tampil Baru', i: 'sparkles',
+    d: 'Beranda, menu, dan tombolnya ditata ulang. Alatnya juga bertambah. Ini semua yang baru sejak 12 Desember.',
+  },
+  {
+    id: 'pencarian-pintar', tgl: '22 Desember 2026', t: 'Pencarian Sekarang Paham Bahasamu', i: 'search',
+    d: 'Ketik seperti nanya ke teman, misalnya “nginep di jogja gol 3” atau “tiket hilang gimana”.',
+  },
+  {
+    id: 'penguji', tgl: '22 Desember 2026', t: 'Dicari: Teman-teman Penguji Cek SBM', i: 'users',
     d: 'Beberapa menu perlu diuji oleh yang paham proses bisnisnya: Perjadin Luar Negeri, Dinas Pindah, Paket Kegiatan, Hitung Lembur, dan Hitung Pemeliharaan.',
   },
-];
+].map((x) => ({ ...x, h: '#/pengumuman/' + x.id }));
+export const pgmSeen = () => store.get('seenpgm', '') === PENGUMUMAN[0].id;
+const lihat = (onSeen) => { if (!pgmSeen()) { store.set('seenpgm', PENGUMUMAN[0].id); onSeen(); } };
 
-export function viewPengumuman({ $, $$, toast, copy, menus, author, authorLink, site, ver, onSeen }) {
-  const html = `<div class="page-head"><h1 class="title">Pengumuman</h1></div>
-  <article class="card card-pad pgm">
-    <p class="pgm-date">${ic('calendar')} 22 Desember 2026</p>
-    <h2 class="pgm-t">Dicari: Teman-teman Penguji Cek SBM</h2>
+const kepala = (p) => `<a class="pgm-back" href="#/pengumuman">${ic('chevron-left')} Semua pengumuman</a>
+  <article class="card card-pad pgm"><p class="pgm-date">${ic('calendar')} ${p.tgl}</p><h1 class="pgm-t">${esc(p.t)}</h1>`;
+const butir = (l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const CONTOH = [
+  ['Cari angka', ['nginep di jogja buat gol 3 brp ya', 'gaji ob jakarta', 'snack rapat bandung']],
+  ['Hitung dinas', ['berapa duit dinas ke surabaya 3 hari', 'dinas ke tokyo 5 hari']],
+  ['Tanya aturan', ['tiket hilang gimana', 'boleh naik bisnis gak', 'gak nginep di hotel dapat berapa']],
+  ['Kalimat umum', ['uang rapat', 'servis mobil dinas']],
+  ['Salah ketik', ['uang haryan surabya', 'penginpan bandng']],
+];
+const ISI = {
+  'tampilan-baru': () => `<p>Cek SBM ditata ulang supaya yang sering kamu pakai lebih dekat. Alamatnya tetap sama, dan favoritmu tidak hilang.</p>
+    <p><a class="btn primary" href="#/?video=tampilan-baru">${ic('presentation')} Tonton videonya</a></p>
+    <h3>Tampilan</h3>${butir([
+    '<b>Beranda baru:</b> video, papan pengumuman, dan angka pemakaian minggu lalu.',
+    '<b>Bilah bawah di komputer:</b> tombol sidebar, Favorit, kotak cari, Beri Masukan, Pengumuman, mode gelap, dan kalkulator jadi satu baris.',
+    '<b>Lima tempat favorit</b> di bilah bawah. Klik <b>+</b>, pilih alatnya, selesai. Di HP, favorit ada di Beranda.',
+    '<b>Kalkulator</b> di komputer sekarang selalu ada di pojok kanan bawah.',
+  ])}
+    <h3>Pencarian</h3>${butir([
+    '<b>Paham bahasa sehari-hari,</b> termasuk singkatan dan salah ketik. <a href="#/pengumuman/pencarian-pintar">Lihat contohnya</a>.',
+    '<b><a href="#/pasal">Cari Pasal Perjalanan Dinas</a>:</b> cari bunyi PMK perjalanan dinas dalam negeri dan luar negeri, lengkap dengan halaman PDF-nya.',
+  ])}
+    <h3>Alat baru</h3>${butir([
+    '<b><a href="#/luarnegeri">Perjadin Luar Negeri</a></b> (Beta): isian bertahap untuk 1 sampai 3 negara, dengan penjelasan di tiap langkah dan <a href="#/luarnegeri/contoh">contoh kasus</a>.',
+    '<b><a href="#/pindah">Dinas Pindah</a></b> (Beta): sekarang bisa untuk pindah ke, dari, dan antarperwakilan di luar negeri.',
+  ])}
+    <h3>Alat yang disempurnakan</h3>${butir([
+    '<b><a href="#/alat/kegiatan">Paket Kegiatan</a></b> (Beta): jumlah paket dan hari uang harian diisi terpisah, ada hari tambahan sebelum atau sesudah kegiatan, dan ada transpor peserta.',
+    '<b>Tanggal otomatis:</b> isi tanggal berangkat dan kembali, jumlah hari dan malam terhitung sendiri. Ada di Hitung Perjalanan, Uji Perjalanan, dan Perjadin (banyak asal).',
+    '<b>Bagikan:</b> kirim hitunganmu lewat tautan. Isiannya ikut di dalam tautan, tidak disimpan di server.',
+    '<b>Favorit untuk alat bantu:</b> ketuk bintang di kepala halaman alat.',
+  ])}
+    <h3>Lainnya</h3>${butir([
+    '<b>Tanda Beta</b> di menu yang masih diuji, dengan tombol Masukan di halamannya.',
+    '<b>Halaman Pengumuman,</b> yang sedang kamu baca ini.',
+    'Perbaikan salah ketik pada beberapa bunyi pasal di Cari Pasal.',
+  ])}
+    <div class="pgm-soc">${ic('megaphone')}<div><b>Ada yang hilang atau bikin bingung?</b><p>Bilang aja lewat <a href="#/lainnya/masukan">Beri Masukan</a>. Tata letaknya masih bisa disesuaikan.</p></div></div>`,
+  'pencarian-pintar': () => `<p>Dulu kamu harus tahu istilah resminya. Sekarang cukup ketik seperti nanya ke teman, lalu angkanya muncul langsung di kotak cari, lengkap dengan sumbernya.</p>
+    <p><a class="btn primary" href="#/?video=pencarian-pintar">${ic('presentation')} Tonton videonya</a></p>
+    <h3>Coba klik salah satu</h3>
+    <div class="pgm-ct">${CONTOH.map(([t, l]) => `<div><b>${t}</b>${l.map((q) => `<a href="#/cari?q=${encodeURIComponent(q)}">${ic('search')}<span>${esc(q)}</span></a>`).join('')}</div>`).join('')}</div>
+    <h3>Yang bisa dibacanya</h3>${butir([
+    '<b>Tempat:</b> provinsi, kabupaten/kota, dan negara. Kota otomatis dicocokkan ke provinsinya.',
+    '<b>Golongan, eselon, lama dinas, dan jumlah orang.</b> Isian ini ikut terbawa ke Hitung Perjalanan.',
+    '<b>Pertanyaan aturan:</b> dijawab dengan kutipan bunyi pasal PMK, tanpa tafsiran.',
+    '<b>Kalimat yang masih umum:</b> dia bertanya balik, tidak asal menebak.',
+  ])}
+    <h3>Perlu kamu tahu</h3>${butir([
+    'Tanpa AI. Angkanya diambil dari tabel SBM yang sama dengan yang kamu buka di menu.',
+    'Ketikanmu diproses di perangkatmu dan tidak dikirim ke mana-mana.',
+    'Belum sempurna. Lihat baris <b>Dipahami sebagai</b> di atas jawabannya. Kalau meleset, ketuk <b>Laporkan pencarian ini</b>.',
+  ])}`,
+};
+
+export function viewPengumuman(o) {
+  const p = PENGUMUMAN.find((x) => x.id === o.id);
+  if (p && p.id === 'penguji') return viewPenguji(o, p);
+  if (p) return { html: `${kepala(p)}${ISI[p.id]()}</article>`, after: () => lihat(o.onSeen) };
+  return {
+    html: `<div class="page-head"><h1 class="title">Pengumuman</h1></div>
+    <div class="card list pgm-list">${PENGUMUMAN.map((x) => `<a class="li" href="${x.h}"><span class="li-ico">${ic(x.i)}</span><div class="grow"><div class="t">${esc(x.t)}</div><div class="d">${esc(x.d)}</div><small>${x.tgl}</small></div>${ic('chev', 'chev')}</a>`).join('')}</div>`,
+    after: () => lihat(o.onSeen),
+  };
+}
+
+function viewPenguji({ $, $$, toast, copy, menus, author, authorLink, site, ver, onSeen }, p) {
+  const html = `${kepala(p)}
     <p>Halo teman-teman! Beberapa menu Cek SBM perlu diuji oleh orang yang paham proses bisnisnya. Kalau kamu sehari-hari mengerjakan salah satunya, bantuanmu berarti banget.</p>
     <h3>Menu yang diuji</h3>
     <div class="pgm-menus">${menus.map((m) => `<a href="${m.h}">${ic(m.i)}<span>${esc(m.t)}</span>${ic('chevron-right')}</a>`).join('')}</div>
@@ -53,7 +124,7 @@ export function viewPengumuman({ $, $$, toast, copy, menus, author, authorLink, 
     <p class="fb-how">Tombol di atas menyalin pesan lalu membuka profil Threads ${authorLink()}: ketuk <b>Kirim pesan</b>, lalu tempel.</p>
   </div>`;
   const after = () => {
-    if (!pgmSeen()) { store.set('seenpgm', PGM_ID); onSeen(); }
+    lihat(onSeen);
     const picked = () => $$('[data-pgm]').filter((c) => c.checked).map((c) => menus[Number(c.dataset.pgm)].t);
     const exp = () => $('#pgmExp').value.trim();
     const msg = () => ['[Daftar Penguji Cek SBM]', `Menu: ${picked().join(', ') || '(belum dipilih)'}`, ...(exp() ? [`Cerita: ${exp()}`] : []), '', `Dikirim dari ${site} · versi ${ver}`].join('\n');

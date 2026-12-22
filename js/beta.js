@@ -23,7 +23,7 @@ function betaNotice(name) {
     <div class="bdlg-h"><span class="beta-tag">Beta</span><h2 id="bdlgT">Fitur Beta</h2></div>
     <div id="bdlgD"><p>Fitur ${esc(name)} masih dalam tahap uji coba dan belum diuji terhadap proses bisnis yang sebenarnya. Hasil perhitungan merupakan alat bantu dan perlu dicocokkan dengan PMK serta SBM yang berlaku.</p>
     <p>Apabila menemukan kesalahan, mohon sampaikan melalui menu <b>Beri Masukan</b>.</p></div>
-    <a class="bdlg-vol" href="#/pengumuman">${ic('users')}<span><b>Sehari-hari mengerjakan ini?</b><small>Yuk, jadi penguji Cek SBM</small></span>${ic('chevron-right')}</a>
+    <a class="bdlg-vol" href="#/pengumuman/penguji">${ic('users')}<span><b>Sehari-hari mengerjakan ini?</b><small>Yuk, jadi penguji Cek SBM</small></span>${ic('chevron-right')}</a>
     <button type="button" class="btn primary" data-bdlg-ok>Saya Mengerti</button></div>`;
   document.body.appendChild(w);
   const ok = w.querySelector('[data-bdlg-ok]');

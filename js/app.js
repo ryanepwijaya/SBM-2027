@@ -19,7 +19,7 @@ import { viewPasal, loadPasal, pasalHits, pasalReady } from './pasal.js';
 import { viewUji } from './uji.js';
 import { viewPindah } from './pindah.js';
 import { addBeta } from './beta.js';
-import { viewPengumuman, pgmSeen } from './pengumuman.js';
+import { viewPengumuman, pgmSeen, PENGUMUMAN } from './pengumuman.js';
 import { viewBeranda } from './beranda.js';
 import { BABS, REF_LINKS, babByKey, babByKel, babOfButir } from './bab.js';
 import { initGlide } from './glide.js';
@@ -551,7 +551,7 @@ function renderPalette(q) {
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
     if (nq.length >= 3 && norm('pmk 113 119 2012 2023 164 227 181 2015 2016 2019 perjalanan dinas dalam negeri luar negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK perjalanan dinas dalam negeri dan luar negeri (PDF dan pasal yang dipakai)', i: 'scale' });
     if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Beri Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
-    if (nq.length >= 3 && norm('pengumuman daftar penguji relawan volunteer uji coba beta tester').includes(nq)) tools.unshift({ h: '#/pengumuman', t: 'Pengumuman', d: 'Dicari: teman-teman penguji Cek SBM', i: 'bell' });
+    if (nq.length >= 3 && norm('pengumuman kabar terbaru pembaruan daftar penguji relawan volunteer uji coba beta tester').includes(nq)) tools.unshift({ h: '#/pengumuman', t: 'Pengumuman', d: 'Kabar terbaru Cek SBM dan ajakan menjadi penguji', i: 'bell' });
     if (tools.length) secs.push({ t: 'Alat bantu', items: tools.slice(0, 4).map((t) => item({ href: t.h, t: t.t, d: t.d, i: t.i, k: 'Alat' })) });
     if (r.best.length) secs.push({ t: 'Langsung ke', items: r.best.slice(0, 6).map((x) => item({ ...x, i: x.kind === 'Rute' ? 'route' : x.kind === 'Daerah' ? 'map' : x.kind === 'Bab' ? 'plane' : 'corner-down-left', k: x.kind })) });
     if (r.menus.length) secs.push({ t: 'Jenis satuan biaya', items: r.menus.slice(0, 6).map((x) => item({ ...x, i: babIconOf(x.ref.id), k: lampShort(x.ref) })) });
@@ -657,7 +657,7 @@ function route() {
   let side = [null, null, null];
   try {
     switch (key) {
-      case 'beranda': setNav('beranda'); side = ['beranda']; ({ html, after } = viewBeranda()); break;
+      case 'beranda': setNav('beranda'); side = ['beranda']; ({ html, after } = viewBeranda(params)); break;
       case 'jelajah': setNav('jelajah'); cr.push({ t: 'Jelajah' }); html = viewJelajah(); break;
       case 'bab': {
         setNav('jelajah');
@@ -720,7 +720,7 @@ function route() {
         location.replace(ps.length ? `#/daerah/p/${ps[0]}${ps.length > 1 ? '?vs=' + ps.slice(1, 3).join(',') : ''}` : '#/daerah');
         return;
       }
-      case 'pengumuman': setNav('lainnya'); side = ['pengumuman']; cr.push({ t: 'Pengumuman', i: 'bell' }); ({ html, after } = viewPengumuman({ $, $$, toast, copy, menus: betaTools(), author: AUTHOR, authorLink, site: SITE_URL.replace('https://', ''), ver: APP_VER, onSeen: syncDots })); break;
+      case 'pengumuman': setNav('lainnya'); side = ['pengumuman']; { const pg = PENGUMUMAN.find((x) => x.id === parts[1]); cr.push(pg ? { t: 'Pengumuman', h: '#/pengumuman', i: 'bell' } : { t: 'Pengumuman', i: 'bell' }, ...(pg ? [{ t: pg.t }] : [])); } ({ html, after } = viewPengumuman({ id: parts[1], $, $$, toast, copy, menus: betaTools(), author: AUTHOR, authorLink, site: SITE_URL.replace('https://', ''), ver: APP_VER, onSeen: syncDots })); break;
       case 'tersimpan': setNav('tersimpan'); side = ['tersimpan']; cr.push({ t: 'Favorit', i: 'star' }); html = viewSaved(); break;
       case 'lainnya': {
         // Halaman lama PMK Perjalanan Dinas sudah digabung ke Dasar Hukum & PDF (seksi Perjalanan Dinas)
@@ -1982,7 +1982,7 @@ function viewMore(sub) {
     <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${favTxt || 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
   </div>
   <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Beri Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</small></span>${ic('chev', 'chev')}</a>
-  <a class="fb-card" href="#/pengumuman"><span class="fb-ico">${ic('bell')}</span><span class="grow"><b>Pengumuman ${pgmDot()}</b><small>Dicari: teman-teman penguji Cek SBM. Bantu uji menu yang masih beta.</small></span>${ic('chev', 'chev')}</a>
+  <a class="fb-card" href="#/pengumuman"><span class="fb-ico">${ic('bell')}</span><span class="grow"><b>Pengumuman ${pgmDot()}</b><small>${esc(PENGUMUMAN[0].t)}, dan kabar lainnya.</small></span>${ic('chev', 'chev')}</a>
   <h2 class="group-title">Pengaturan</h2>
   <div class="card set-list">
     <div class="set-row"><div class="set-h"><b>Tahun anggaran</b><small>TA 2027: PMK 54/2026 dan KMK 296/2026. TA 2026: PMK 32/2025. Pilihan disimpan di perangkat ini.</small></div>${yearSwitch('more')}</div>

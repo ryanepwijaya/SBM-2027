@@ -4,13 +4,20 @@ import { ic } from './icons.js';
 import { W } from './rute.js';
 import { PENGUMUMAN } from './pengumuman.js';
 
-// Video yang tayang. null = bagian video tidak ditampilkan.
-// { file: 'video/x.mp4', poster: 'video/x.jpg', durasi: '1:36', t: 'Judul', d: 'Penjelasan', aksi: { t: 'Coba fiturnya', h: '#/hitung' } }
-export const VIDEO = {
-  file: 'video/cari-pintar.mp4', poster: 'video/cari-pintar.jpg', durasi: '1:02',
-  t: 'Ketik aja, kayak nanya ke teman', d: 'Pencarian Cek SBM sekarang paham bahasa sehari-hari, termasuk singkatan dan salah ketik.',
-  aksi: { t: 'Coba cari', h: '#/cari' },
-};
+// Video yang tayang, terbaru di depan; lebih dari satu = galeri di tempat yang sama. [] = bagian video tidak ditampilkan.
+// #/?video=<id> membuka video tertentu.
+export const VIDEO = [
+  {
+    id: 'tampilan-baru', file: 'video/tampilan-baru.mp4', poster: 'video/tampilan-baru.jpg', durasi: '1:02',
+    t: 'Cek SBM habis renovasi', d: 'Tur singkat tampilan baru: bilah bawah, favorit, dan Beranda.',
+    aksi: { t: 'Lihat yang baru', h: '#/pengumuman/tampilan-baru' },
+  },
+  {
+    id: 'pencarian-pintar', file: 'video/cari-pintar.mp4', poster: 'video/cari-pintar.jpg', durasi: '1:02',
+    t: 'Ketik aja, kayak nanya ke teman', d: 'Paham bahasa sehari-hari, singkatan, dan salah ketik.',
+    aksi: { t: 'Coba cari', h: '#/cari' },
+  },
+];
 
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -46,29 +53,67 @@ function angkaHtml() {
   </section>`;
 }
 
+let vi = 0; // video yang sedang ditampilkan (bertahan selama aplikasi terbuka)
+const posterHtml = (v) => `<button type="button" class="hm-play" data-vplay aria-label="Putar video: ${esc(v.t)}"><img src="${esc(v.poster)}" alt="" draggable="false"><i></i><s>${esc(v.durasi)}</s></button>`;
+const ketHtml = (v) => `<div><h2>${esc(v.t)}</h2><p>${esc(v.d)}</p></div>${v.aksi ? `<a class="btn primary" href="${v.aksi.h}">${esc(v.aksi.t)} ${ic('arrow-right')}</a>` : ''}`;
 function videoHtml() {
-  const v = VIDEO;
-  return `<section class="card hm-v" aria-label="Video"><div class="hm-post"><button type="button" id="hmPlay" aria-label="Putar video: ${esc(v.t)}"><img src="${esc(v.poster)}" alt=""><i></i><s>${esc(v.durasi)}</s></button></div>
-    <div class="hm-vb"><div><h2>${esc(v.t)}</h2><p>${esc(v.d)}</p></div>${v.aksi ? `<a class="btn primary" href="${v.aksi.h}">${esc(v.aksi.t)} ${ic('arrow-right')}</a>` : ''}</div></section>`;
+  const n = VIDEO.length, v = VIDEO[vi];
+  return `<section class="card hm-v" aria-label="Video" id="hmV"><div class="hm-post"><div id="hmPost">${posterHtml(v)}</div></div>
+    ${n > 1 ? `<div class="hm-dots"><button type="button" class="hm-nav" data-vgo="-1" aria-label="Video sebelumnya">${ic('chevron-left')}</button>${VIDEO.map((x, i) => `<button type="button" class="dot" data-vi="${i}" aria-label="Video ${i + 1} dari ${n}: ${esc(x.t)}"${i === vi ? ' aria-current="true"' : ''}></button>`).join('')}<span id="hmNo">${vi + 1} dari ${n}</span><button type="button" class="hm-nav" data-vgo="1" aria-label="Video berikutnya">${ic('chevron-right')}</button></div>` : ''}
+    <div class="hm-vb" id="hmKet" aria-live="polite">${ketHtml(v)}</div></section>`;
+}
+function initVideo() {
+  const sec = document.getElementById('hmV'), post = document.getElementById('hmPost');
+  if (!sec) return;
+  const show = (i, arah = 1) => {
+    vi = (i + VIDEO.length) % VIDEO.length;
+    const v = VIDEO[vi];
+    sec.classList.remove('main'); // elemen video lama ikut terhapus, jadi suaranya berhenti
+    post.innerHTML = posterHtml(v);
+    post.style.setProperty('--arah', arah);
+    post.classList.remove('geser'); void post.offsetWidth; post.classList.add('geser');
+    document.getElementById('hmKet').innerHTML = ketHtml(v);
+    sec.querySelectorAll('[data-vi]').forEach((b) => (Number(b.dataset.vi) === vi ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    const no = document.getElementById('hmNo'); if (no) no.textContent = `${vi + 1} dari ${VIDEO.length}`;
+  };
+  // Berkas video baru dimuat saat diputar
+  const play = () => {
+    const v = VIDEO[vi], el = document.createElement('video');
+    Object.assign(el, { src: v.file, poster: v.poster, controls: true, autoplay: true, playsInline: true });
+    el.addEventListener('ended', () => { if (VIDEO.length > 1) show(vi + 1); }); // selesai: tampilkan video berikutnya, tidak langsung diputar
+    post.replaceChildren(el); sec.classList.add('main'); el.focus();
+  };
+  let x0 = null, geser = false;
+  sec.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-vgo]'), d = e.target.closest('[data-vi]');
+    if (go) show(vi + Number(go.dataset.vgo), Number(go.dataset.vgo));
+    else if (d) { const i = Number(d.dataset.vi); if (i !== vi) show(i, i > vi ? 1 : -1); } else if (e.target.closest('[data-vplay]') && !geser) play();
+    geser = false;
+  });
+  // Geser jari di HP (tidak berlaku saat video diputar, supaya tidak bentrok dengan bilah waktunya)
+  if (VIDEO.length > 1) {
+    post.addEventListener('touchstart', (e) => { x0 = sec.classList.contains('main') ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    post.addEventListener('touchend', (e) => {
+      if (!x0) return;
+      const dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1]; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { geser = true; setTimeout(() => { geser = false; }, 350); show(vi + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
+    }, { passive: true });
+  }
 }
 function papanHtml() {
   const [a, ...rest] = PENGUMUMAN;
   return `<section class="card hm-pgm" aria-labelledby="hmPgmT"><h2 id="hmPgmT">${ic('bell')}Papan pengumuman${rest.length ? '<a href="#/pengumuman">Lihat semua</a>' : ''}</h2>
     <a class="hm-pg" href="${a.h}"><small>${esc(a.tgl)}</small><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p><span class="btn primary">Lihat detail ${ic('arrow-right')}</span></a>
-    ${rest.slice(0, 4).map((x) => `<a class="hm-pl" href="${x.h}"><span>${esc(x.t)}</span><small>${esc(x.tgl)}</small></a>`).join('')}</section>`;
+    ${rest.slice(0, 2).map((x) => `<a class="hm-pl" href="${x.h}">${ic(x.i)}<span>${esc(x.t)}<small>${esc(x.tgl)}</small></span>${ic('chevron-right')}</a>`).join('')}</section>`;
 }
 
-export function viewBeranda() {
+export function viewBeranda(params = {}) {
+  const k = VIDEO.findIndex((v) => v.id === params.video);
+  if (k >= 0) { vi = k; history.replaceState(null, '', '#/'); }
   const html = `<div class="hm-hd"><h1>Cek SBM</h1><span>Standar Biaya Masukan TA ${Y.y}</span></div>
-  <div class="hm${VIDEO ? '' : ' nov'}">${VIDEO ? videoHtml() : ''}<nav class="hm-favs" data-favs aria-label="Alat favorit"></nav>${papanHtml()}<div id="hmAng">${angkaHtml()}</div></div>`;
+  <div class="hm${VIDEO.length ? '' : ' nov'}">${VIDEO.length ? videoHtml() : ''}<nav class="hm-favs" data-favs aria-label="Alat favorit"></nav>${papanHtml()}<div id="hmAng">${angkaHtml()}</div></div>`;
   const after = () => {
-    const btn = document.getElementById('hmPlay');
-    // Video baru dimuat saat diputar
-    if (btn) btn.onclick = () => {
-      const el = document.createElement('video');
-      Object.assign(el, { src: VIDEO.file, poster: VIDEO.poster, controls: true, autoplay: true, playsInline: true });
-      btn.replaceWith(el); el.focus();
-    };
+    initVideo();
     const host = document.getElementById('hmAng');
     if (P) naik(host);
     else fetch('data/pengguna.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
