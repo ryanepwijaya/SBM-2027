@@ -2943,13 +2943,25 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .hm-dots .hm-nav:hover { background: rgba(255, 255, 255, .24); }
 .hm-nav svg { width: 21px; height: 21px; }
 .hm-dots .hm-nav:first-child { margin-right: 10px; }
-.hm-dots .hm-nav:last-child { margin-left: 12px; }
+.hm-dots span + .hm-nav { margin-left: 12px; }
+.hm-dots .hm-jeda { width: 34px; height: 34px; margin-left: 8px; background: none; color: #C9D1EF; }
+.hm-dots .hm-jeda svg { width: 16px; height: 16px; }
 .hm-dots .dot { width: 28px; height: 40px; }
+.hm-dots .dot { position: relative; }
 .hm-dots .dot::before { content: ""; width: 9px; height: 9px; border-radius: 9px; background: #fff; opacity: .5; transition: width .2s, background .2s; }
-.hm-dots .dot[aria-current]::before { width: 22px; background: #F4BE16; opacity: 1; }
+.hm-dots .dot[aria-current] { width: 48px; }
+.hm-dots .dot[aria-current]::before { width: 38px; opacity: .3; }
+.hm-dots .dot[aria-current]::after { content: ""; position: absolute; left: 5px; top: calc(50% - 4.5px); width: 38px; height: 9px; border-radius: 9px; background: #F4BE16; animation: hmIsi 6s linear both; }
+@keyframes hmIsi { from { clip-path: inset(0 29px 0 0 round 9px); } to { clip-path: inset(0 0 0 0 round 9px); } }
+.hm-v[data-henti] .dot::after, .hm-v.main .dot::after, .hm-v.jauh .dot::after, .hm-v:has(:focus-visible) .dot::after { animation-play-state: paused !important; }
+@media (hover: hover) { .hm-v:hover .dot::after { animation-play-state: paused !important; } }
+@media (prefers-reduced-motion: reduce) { .hm-dots .dot[aria-current]::after { animation: none; } .hm-dots .hm-jeda { display: none; } }
 .hm-dots button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .hm-dots span { margin-left: 8px; font-size: 12.5px; font-weight: 600; color: #C9D1EF; }
-.hm-dots + .hm-vb { padding-top: 8px; }
+.hm-dots + .hm-ket .hm-vb { padding-top: 8px; }
+.hm-ket { display: grid; }
+.hm-ket .hm-vb { grid-area: 1 / 1; visibility: hidden; }
+.hm-ket .hm-vb.on { visibility: visible; }
 /* Halaman Pengumuman */
 .pgm-back { display: inline-flex; align-items: center; gap: 7px; margin: 0 2px 12px; font-size: 14px; font-weight: 650; }
 .pgm-back svg { width: 17px; height: 17px; }

@@ -54,25 +54,29 @@ function angkaHtml() {
 }
 
 let vi = 0; // video yang sedang ditampilkan (bertahan selama aplikasi terbuka)
+let henti = false; // geser otomatis dijeda lewat tombolnya
 const posterHtml = (v) => `<button type="button" class="hm-play" data-vplay aria-label="Putar video: ${esc(v.t)}"><img src="${esc(v.poster)}" alt="" draggable="false"><i></i><s>${esc(v.durasi)}</s></button>`;
-const ketHtml = (v) => `<div><h2>${esc(v.t)}</h2><p>${esc(v.d)}</p></div>${v.aksi ? `<a class="btn primary" href="${v.aksi.h}">${esc(v.aksi.t)} ${ic('arrow-right')}</a>` : ''}`;
+const ketHtml = (v, i) => `<div class="hm-vb${i === vi ? ' on' : ''}"><div><h2>${esc(v.t)}</h2><p>${esc(v.d)}</p></div>${v.aksi ? `<a class="btn primary" href="${v.aksi.h}">${esc(v.aksi.t)} ${ic('arrow-right')}</a>` : ''}</div>`;
+const jedaTxt = () => (henti ? 'Lanjutkan geser otomatis' : 'Jeda geser otomatis');
 function videoHtml() {
   const n = VIDEO.length, v = VIDEO[vi];
-  return `<section class="card hm-v" aria-label="Video" id="hmV"><div class="hm-post"><div id="hmPost">${posterHtml(v)}</div></div>
-    ${n > 1 ? `<div class="hm-dots"><button type="button" class="hm-nav" data-vgo="-1" aria-label="Video sebelumnya">${ic('chevron-left')}</button>${VIDEO.map((x, i) => `<button type="button" class="dot" data-vi="${i}" aria-label="Video ${i + 1} dari ${n}: ${esc(x.t)}"${i === vi ? ' aria-current="true"' : ''}></button>`).join('')}<span id="hmNo">${vi + 1} dari ${n}</span><button type="button" class="hm-nav" data-vgo="1" aria-label="Video berikutnya">${ic('chevron-right')}</button></div>` : ''}
-    <div class="hm-vb" id="hmKet" aria-live="polite">${ketHtml(v)}</div></section>`;
+  return `<section class="card hm-v" aria-label="Video" id="hmV"${henti ? ' data-henti' : ''}><div class="hm-post"><div id="hmPost">${posterHtml(v)}</div></div>
+    ${n > 1 ? `<div class="hm-dots"><button type="button" class="hm-nav" data-vgo="-1" aria-label="Video sebelumnya">${ic('chevron-left')}</button>${VIDEO.map((x, i) => `<button type="button" class="dot" data-vi="${i}" aria-label="Video ${i + 1} dari ${n}: ${esc(x.t)}"${i === vi ? ' aria-current="true"' : ''}></button>`).join('')}<span id="hmNo">${vi + 1} dari ${n}</span><button type="button" class="hm-nav" data-vgo="1" aria-label="Video berikutnya">${ic('chevron-right')}</button><button type="button" class="hm-nav hm-jeda" data-vjeda aria-label="${jedaTxt()}" title="${jedaTxt()}">${ic(henti ? 'play' : 'pause')}</button></div>` : ''}
+    <div class="hm-ket" id="hmKet" aria-live="polite">${VIDEO.map(ketHtml).join('')}</div></section>`;
 }
 function initVideo() {
   const sec = document.getElementById('hmV'), post = document.getElementById('hmPost');
   if (!sec) return;
-  const show = (i, arah = 1) => {
+  const ket = document.getElementById('hmKet');
+  const show = (i, arah = 1, otomatis = false) => {
+    ket.setAttribute('aria-live', otomatis ? 'off' : 'polite'); // pembaca layar tidak diganggu tiap beberapa detik
     vi = (i + VIDEO.length) % VIDEO.length;
     const v = VIDEO[vi];
     sec.classList.remove('main'); // elemen video lama ikut terhapus, jadi suaranya berhenti
     post.innerHTML = posterHtml(v);
     post.style.setProperty('--arah', arah);
     post.classList.remove('geser'); void post.offsetWidth; post.classList.add('geser');
-    document.getElementById('hmKet').innerHTML = ketHtml(v);
+    [...ket.children].forEach((k, n) => k.classList.toggle('on', n === vi)); // semua keterangan bertumpuk, jadi tinggi kartu tidak berubah
     sec.querySelectorAll('[data-vi]').forEach((b) => (Number(b.dataset.vi) === vi ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
     const no = document.getElementById('hmNo'); if (no) no.textContent = `${vi + 1} dari ${VIDEO.length}`;
   };
@@ -83,10 +87,18 @@ function initVideo() {
     el.addEventListener('ended', () => { if (VIDEO.length > 1) show(vi + 1); }); // selesai: tampilkan video berikutnya, tidak langsung diputar
     post.replaceChildren(el); sec.classList.add('main'); el.focus();
   };
+  // Geser otomatis: penghitungnya animasi isi titik aktif (css .dot::after); selesai = pindah, berputar terus berapa pun jumlahnya.
+  // Berhenti saat disorot, dipilih lewat keyboard, videonya diputar, di luar layar, atau dijeda; semuanya diatur di CSS.
+  if (VIDEO.length > 1) {
+    sec.addEventListener('animationend', (e) => { if (e.animationName === 'hmIsi') show(vi + 1, 1, true); });
+    if (window.IntersectionObserver) new IntersectionObserver((es) => sec.classList.toggle('jauh', !es[es.length - 1].isIntersecting), { threshold: 0.4 }).observe(sec);
+    VIDEO.forEach((v) => { new Image().src = v.poster; });
+  }
   let x0 = null, geser = false;
   sec.addEventListener('click', (e) => {
     const go = e.target.closest('[data-vgo]'), d = e.target.closest('[data-vi]');
-    if (go) show(vi + Number(go.dataset.vgo), Number(go.dataset.vgo));
+    const j = e.target.closest('[data-vjeda]');
+    if (j) { henti = !henti; sec.toggleAttribute('data-henti', henti); j.innerHTML = ic(henti ? 'play' : 'pause'); j.title = jedaTxt(); j.setAttribute('aria-label', jedaTxt()); } else if (go) show(vi + Number(go.dataset.vgo), Number(go.dataset.vgo));
     else if (d) { const i = Number(d.dataset.vi); if (i !== vi) show(i, i > vi ? 1 : -1); } else if (e.target.closest('[data-vplay]') && !geser) play();
     geser = false;
   });

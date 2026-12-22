@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.9.3', d: '2026-12-22', kind: 'lain',
+    items: ['<b>Video di Beranda</b> bergeser sendiri tiap 6 detik. Berhenti saat disorot atau diputar, dan bisa dijeda.'],
+  },
+  {
     v: '1.9.2', d: '2026-12-22', kind: 'lain',
     items: [
       '<b>Beranda:</b> tiap bagian sekarang punya warna sendiri, dan tulisan judul di atasnya dihapus supaya video langsung terlihat.',
