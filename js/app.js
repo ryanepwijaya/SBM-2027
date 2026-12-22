@@ -97,6 +97,8 @@ TOOLS.forEach((t) => {
 const toolFav = (key) => (typeof key === 'string' && key.startsWith('alat:') ? TOOL_FAV.get(key.slice(5)) : null);
 const betaTools = () => TOOLS.flatMap((t) => t.sub || []).filter((x) => x.beta);
 const toolAt = (path) => [...TOOL_FAV.values()].find((t) => t.h === path);
+// Tinggi bilah cari di bawah layar (hanya PC)
+const taskH = () => $('.taskbar')?.offsetHeight || 0;
 const isDesk = () => window.matchMedia('(min-width: 1024px)').matches;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
 
@@ -278,11 +280,11 @@ function shell() {
       ${yearSwitch('top')}
       <nav class="crumbs" id="crumbs" aria-label="Lokasi"></nav>
       <span class="spacer"></span>
-      <button class="top-search" id="topSearch" type="button" aria-label="Cari">${ic('search')}<span>Cari satuan biaya, kota, atau aturan…</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd></button>
       <button class="icon-btn" id="themeBtn" data-theme-ico aria-label="Ganti tema"></button>
     </header>
     <main class="main" id="main" tabindex="-1"></main>
   </div>
+  <div class="taskbar" role="search"><button class="task-search" id="topSearch" type="button" aria-label="Cari">${ic('search')}<span>Cari satuan biaya, kota, atau aturan…</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd></button></div>
   <nav class="bottomnav">${bottom}</nav>
   <div class="pal" id="pal" hidden>
     <div class="pal-back" data-pal-close></div>
@@ -392,9 +394,10 @@ function openFly(acc) {
   const h = acc.querySelector('.acc-h').getBoundingClientRect();
   const p = acc.querySelector('.acc-p');
   acc.classList.add('fly');
-  const maxH = window.innerHeight - 24;
+  const winH = window.innerHeight - taskH();
+  const maxH = winH - 24;
   const ph = Math.min(p.scrollHeight, maxH);
-  p.style.top = Math.max(12, Math.min(h.top - 6, window.innerHeight - ph - 12)) + 'px';
+  p.style.top = Math.max(12, Math.min(h.top - 6, winH - ph - 12)) + 'px';
 }
 function setRail(on) {
   document.documentElement.dataset.rail = on ? '1' : '0';
@@ -2025,7 +2028,7 @@ function placeTip(t) {
   const vw = document.documentElement.clientWidth;
   // menu bawah HP menutupi bagian bawah layar; anggap batas bawah di atasnya
   const nav = document.querySelector('.bottomnav');
-  const navTop = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : window.innerHeight;
+  const navTop = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : window.innerHeight - taskH();
   const vh = Math.min(window.innerHeight, navTop);
   const r = btn.getBoundingClientRect();
   body.style.left = '0px'; body.style.top = '0px';

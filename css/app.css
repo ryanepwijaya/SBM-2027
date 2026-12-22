@@ -35,6 +35,7 @@
   --sidebar: 248px;
   --topbar: 60px;
   --bottombar: 64px;
+  --taskbar: 0px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
@@ -115,7 +116,7 @@ button { font: inherit; color: inherit; }
 }
 .icon-btn:hover { background: rgba(255,255,255,.1); }
 .icon-btn svg { width: 22px; height: 22px; }
-.top-search { display: none; }
+.taskbar { display: none; }
 
 .main { padding: 16px 14px calc(var(--bottombar) + 28px); max-width: 1180px; margin: 0 auto; }
 
@@ -156,7 +157,7 @@ button { font: inherit; color: inherit; }
   html[data-rail="1"] .app { grid-template-columns: var(--rail) minmax(0, 1fr); }
   .sidebar {
     display: flex; flex-direction: column; min-width: 0;
-    position: sticky; top: 0; height: 100vh; overflow: hidden;
+    position: sticky; top: 0; height: calc(100vh - var(--taskbar)); overflow: hidden;
     background: var(--navy); color: #fff; padding: 14px 0 10px;
     z-index: 35;
   }
@@ -300,18 +301,8 @@ button { font: inherit; color: inherit; }
   .crumbs b span { overflow: hidden; text-overflow: ellipsis; }
   .crumbs svg { width: 15px; height: 15px; flex: none; }
   .crumbs .cs { width: 14px; height: 14px; color: var(--faint); }
-  .top-search {
-    display: flex; align-items: center; gap: 10px; flex: 0 1 380px; min-width: 200px;
-    height: 40px; padding: 0 8px 0 12px; border-radius: 11px; cursor: pointer; text-align: left;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--faint); font-size: 14px;
-    transition: border-color .15s, box-shadow .2s, background .15s;
-  }
-  .top-search:hover { border-color: var(--navy-700); box-shadow: 0 0 0 3px rgba(36,53,125,.08); background: var(--surface); }
-  [data-theme="dark"] .top-search:hover { border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(255,215,13,.08); }
-  .top-search svg { width: 17px; height: 17px; flex: none; }
-  .top-search span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   kbd { font: 600 11.5px var(--font); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; color: var(--muted); background: var(--surface); white-space: nowrap; }
-  .main { padding: 24px 32px 48px; }
+  .main { padding: 24px 32px calc(48px + var(--taskbar)); }
   .bottomnav { display: none; }
   .menu-btn { display: none; }
   .page-head > .crumb { display: none; }
@@ -541,7 +532,7 @@ thead .sticky-col { z-index: 3; background: var(--surface-2); }
 .butir-layout { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1280px) {
   .butir-layout { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
-  .butir-aside { position: sticky; top: calc(var(--topbar) + 18px); max-height: calc(100vh - var(--topbar) - 36px); overflow: auto; }
+  .butir-aside { position: sticky; top: calc(var(--topbar) + 18px); max-height: calc(100vh - var(--topbar) - var(--taskbar) - 36px); overflow: auto; }
 }
 .reg { font-size: 14px; line-height: 1.65; }
 .reg h3 { font-size: 15px; color: var(--text); margin: 0 0 8px; }
@@ -628,7 +619,7 @@ table.plain th { font-size: 12px; text-transform: uppercase; color: var(--muted)
   transition: .2s; z-index: 60; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.25);
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-@media (min-width: 1024px) { .toast { bottom: 28px; } }
+@media (min-width: 1024px) { .toast { bottom: calc(28px + var(--taskbar)); } }
 
 .foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border-2); font-size: 12.5px; color: var(--faint); text-align: center; line-height: 1.6; }
 .foot p { margin: 0; }
@@ -1326,7 +1317,7 @@ table.t.pv-t tr.pv-lrow td { padding-top: 0; }
 .ms-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-2); }
 .ms-nav .btn svg { width: 17px; height: 17px; }
 .ms-2col { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 1100px) { .ms-2col { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); } .ms-sel { position: sticky; top: 76px; max-height: calc(100vh - 92px); display: flex; flex-direction: column; } .ms-sel .ms-sel-list { overflow: auto; } }
+@media (min-width: 1100px) { .ms-2col { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); } .ms-sel { position: sticky; top: 76px; max-height: calc(100vh - var(--taskbar) - 92px); display: flex; flex-direction: column; } .ms-sel .ms-sel-list { overflow: auto; } }
 .ms-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .btn.on { border-color: var(--navy); color: var(--navy); background: color-mix(in srgb, var(--navy) 7%, var(--surface)); }
 [data-theme="dark"] .btn.on { border-color: var(--gold-2); color: var(--gold-2); background: transparent; }
@@ -1782,16 +1773,6 @@ tr.k-turun .pb-d, tr.k-turun .pb-p { color: var(--red); }
 .foot .foot-meta > span:last-child { display: inline; }
 @media (max-width: 719px) { .foot .foot-meta { align-items: flex-start; text-align: left; } }
 
-/* Tombol cari di pojok kanan atas: lebih menonjol */
-@media (min-width: 1024px) {
-  .topbar .top-search { background: var(--navy); border-color: var(--navy); color: rgba(255,255,255,.82); box-shadow: 0 6px 16px -8px rgba(34, 45, 99, .6); }
-  .topbar .top-search svg { color: var(--gold); }
-  .topbar .top-search kbd { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.28); }
-  .topbar .top-search:hover { background: #2D3D8E; border-color: #2D3D8E; color: #fff; box-shadow: 0 0 0 3px rgba(244, 190, 22, .3), 0 8px 18px -8px rgba(34, 45, 99, .7); }
-  [data-theme="dark"] .topbar .top-search { background: rgba(255, 215, 13, .1); border-color: var(--gold-2); color: var(--text); box-shadow: none; }
-  [data-theme="dark"] .topbar .top-search svg { color: var(--gold-2); }
-}
-
 /* ===== Hitung Lembur / Pemeliharaan / Paket Kegiatan ===== */
 .lb-grid .iv-h, .lb-grid .iv-r { grid-template-columns: 40px minmax(240px, 320px) 76px 90px 90px 104px minmax(170px, 1fr) 36px; }
 .lb-grid .iv-h > span:nth-child(6) { display: inline-flex; align-items: center; gap: 4px; }
@@ -2095,7 +2076,7 @@ table.t.qt tr.miss td { color: var(--muted); }
 .wz-steps .ms-st:disabled { opacity: .55; cursor: not-allowed; }
 .kp.wz[data-wz="1"] > #kpHost, .kp.wz[data-wz="1"] > #tjHost, .kp.wz[data-wz="1"] > #pdHost, .kp.wz[data-wz="1"] > #ujHost, .kp.wz[data-wz="1"] > #lnHost { display: none; }
 .kp.wz[data-wz="2"] > .kp-form, .kp.wz[data-wz="2"] > .wz-bar { display: none; }
-.wz-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; bottom: 12px; z-index: 6; box-shadow: 0 6px 24px rgba(20, 28, 70, .12); }
+.wz-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; bottom: calc(12px + var(--taskbar)); z-index: 6; box-shadow: 0 6px 24px rgba(20, 28, 70, .12); }
 .wz-bar .btn svg { width: 17px; height: 17px; }
 .wz-miss { display: flex; align-items: flex-start; gap: 8px; flex: 1 1 260px; color: var(--muted); line-height: 1.45; flex-wrap: wrap; }
 .wz-miss svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
@@ -2260,7 +2241,7 @@ body.uj-noscroll { overflow: hidden; }
 .side-app { margin-top: 2px; }
 /* ===== Kalkulator melayang (js/calc.js) ===== */
 .calc-root { --calc-base: calc(var(--bottombar) + 14px + env(safe-area-inset-bottom)); --calc-lift: var(--calc-base); --calc-top: calc(var(--topbar) + 12px); --calc-left: 16px; }
-@media (min-width: 1024px) { .calc-root { --calc-base: 20px; --calc-top: 72px; --calc-left: calc(var(--sidebar) + 16px); } html[data-rail="1"] .calc-root { --calc-left: calc(var(--rail) + 16px); } }
+@media (min-width: 1024px) { .calc-root { --calc-base: calc(20px + var(--taskbar)); --calc-top: 72px; --calc-left: calc(var(--sidebar) + 16px); } html[data-rail="1"] .calc-root { --calc-left: calc(var(--rail) + 16px); } }
 .calc-fab, .calc-pill, .calc-panel { position: fixed; z-index: 80; display: none; touch-action: none; }
 .calc-root[data-corner="br"] :is(.calc-fab, .calc-pill, .calc-panel) { right: 16px; bottom: var(--calc-lift); }
 .calc-root[data-corner="bl"] :is(.calc-fab, .calc-pill, .calc-panel) { left: var(--calc-left); bottom: var(--calc-lift); }
@@ -2778,3 +2759,27 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .bdlg-vol small { font-size: 13px; color: var(--muted); }
 .bdlg-vol svg { width: 19px; height: 19px; flex: none; }
 .bdlg-vol svg:last-child { width: 16px; height: 16px; color: var(--muted); }
+
+/* ===== Bilah cari di bawah layar (PC), seperti taskbar ===== */
+@media (min-width: 1024px) {
+  :root { --taskbar: 56px; }
+  html { scroll-padding-bottom: calc(var(--taskbar) + 12px); }
+  .taskbar { display: flex; align-items: center; justify-content: center; position: fixed; inset: auto 0 0 0; height: var(--taskbar); padding: 0 24px; z-index: 40; background: var(--navy); border-top: 1px solid rgba(255, 255, 255, .14); }
+  [data-theme="dark"] .taskbar { background: var(--navy-900); border-top-color: var(--border); }
+  .task-search { display: flex; align-items: center; gap: 10px; width: min(620px, 100%); height: 40px; padding: 0 8px 0 14px; border-radius: 20px; border: 1px solid transparent; background: #fff; color: #5A6385; font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: box-shadow .2s; }
+  .task-search:hover { box-shadow: 0 0 0 3px rgba(244, 190, 22, .45); }
+  .task-search:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .task-search svg { width: 18px; height: 18px; flex: none; color: #222D63; }
+  .task-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-search kbd { background: #EEF1FA; color: #222D63; border-color: #D5DAEA; border-radius: 10px; }
+  [data-theme="dark"] .task-search { background: var(--surface-2); border-color: var(--border); color: var(--muted); }
+  [data-theme="dark"] .task-search svg { color: var(--gold-2); }
+  [data-theme="dark"] .task-search kbd { background: var(--surface); color: var(--text); border-color: var(--border); }
+  /* Jendela cari muncul dari bilah: kotak ketik tetap di bawah, hasil di atasnya */
+  .pal { align-items: flex-end; padding: 16px 16px 8px; }
+  .pal-box { transform: translateY(14px) scale(.99); }
+  .pal-list { order: 1; }
+  .pal-foot { order: 2; }
+  .pal-in { order: 3; border-bottom: 0; border-top: 1px solid var(--border); }
+}
+@media print { .taskbar { display: none !important; } }
