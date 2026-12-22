@@ -23,6 +23,7 @@ import { BABS, REF_LINKS, babByKey, babByKel, babOfButir } from './bab.js';
 import { initGlide } from './glide.js';
 import { initHyph } from './hyph.js';
 import { initCalc } from './calc.js';
+import { bilahHtml, initBilah, drawFavs, closePick } from './bilah.js';
 import { provArt } from './prov-art.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -95,9 +96,11 @@ TOOLS.forEach((t) => {
   (t.sub || []).forEach((x) => { if (!x.soon && !TOOL_FAV.has(x.k)) TOOL_FAV.set(x.k, x); });
 });
 const toolFav = (key) => (typeof key === 'string' && key.startsWith('alat:') ? TOOL_FAV.get(key.slice(5)) : null);
+// Di bilah bawah, Hitung Perjalanan memakai ikon rute supaya tidak tertukar dengan tombol kalkulator
+const barTool = (t) => (t.k === 'hitung' ? { ...t, i: 'route' } : t);
 const betaTools = () => TOOLS.flatMap((t) => t.sub || []).filter((x) => x.beta);
 const toolAt = (path) => [...TOOL_FAV.values()].find((t) => t.h === path);
-// Tinggi bilah cari di bawah layar (hanya PC)
+// Tinggi bilah di bawah layar (hanya PC)
 const taskH = () => $('.taskbar')?.offsetHeight || 0;
 const isDesk = () => window.matchMedia('(min-width: 1024px)').matches;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
@@ -110,7 +113,7 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.content = dark ? '#0F173E' : '#222D63';
-  $$('[data-theme-ico]').forEach((el) => { el.innerHTML = ic(dark ? 'sun' : 'moon'); el.title = dark ? 'Mode terang' : 'Mode gelap'; });
+  $$('[data-theme-ico]').forEach((el) => { el.innerHTML = ic(dark ? 'sun' : 'moon'); const t = dark ? 'Mode terang' : 'Mode gelap'; if (el.dataset.tt !== undefined) el.dataset.tt = t; else el.title = t; });
 }
 mq.addEventListener?.('change', applyTheme);
 function toggleTheme() {
@@ -238,6 +241,7 @@ const firstVal = (t) => { const r = t.rows.find((x) => x.n); const i = valueCols
 const pageRange = (b) => (b.pages.length > 1 ? `hal. ${b.pages[0]}–${b.pages[b.pages.length - 1]}` : `hal. ${b.pages[0]}`);
 const groupOf = (gid) => GROUPS.find((g) => g.id === gid);
 
+let favPaint = null;
 function saved() { return store.get('saved', []); }
 function isSaved(k) { return saved().includes(k); }
 function toggleSaved(k) {
@@ -245,6 +249,8 @@ function toggleSaved(k) {
   const i = s.indexOf(k);
   if (i >= 0) s.splice(i, 1); else s.unshift(k);
   store.set('saved', s);
+  drawFavs();
+  favPaint?.(); // tombol favorit di kepala alat yang sedang dibuka
   return i < 0;
 }
 // Favorit yang masih ada di data (alat bantu atau satuan biaya), urut terbaru dulu
@@ -268,11 +274,6 @@ function shell() {
     ${brand}
     <div class="side-year">${yearSwitch('side')}</div>
     <div class="side-scroll" id="sideScroll">${sideHtml()}</div>
-    <div class="side-foot">
-      <button class="side-btn" id="sideTheme" data-theme-ico aria-label="Ganti tema" data-tip="Ganti tema"></button>
-      <span class="side-ver">© ${authorLink()}</span>
-      <button class="side-btn" id="railBtn" aria-label="Ciutkan sidebar" data-tip="Lebarkan sidebar">${ic('panel-left-close')}</button>
-    </div>
   </aside>
   <div class="content">
     <header class="topbar">
@@ -284,7 +285,7 @@ function shell() {
     </header>
     <main class="main" id="main" tabindex="-1"></main>
   </div>
-  <div class="taskbar" role="search"><button class="task-search" id="topSearch" type="button" aria-label="Cari">${ic('search')}<span>Cari satuan biaya, kota, atau aturan…</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd></button></div>
+  ${bilahHtml({ search: `<button class="task-search" id="topSearch" type="button" aria-label="Cari">${ic('search')}<span>Cari satuan biaya, kota, atau aturan…</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd></button>`, author: authorLink() })}
   <nav class="bottomnav">${bottom}</nav>
   <div class="pal" id="pal" hidden>
     <div class="pal-back" data-pal-close></div>
@@ -297,7 +298,7 @@ function shell() {
   <div class="rail-tip" id="railTip" role="tooltip"></div>
   <div class="toast" id="toast" role="status"></div>`;
   $('#themeBtn').onclick = toggleTheme;
-  $('#sideTheme').onclick = toggleTheme;
+  $('#barTheme').onclick = toggleTheme;
   bindYearSwitch(document);
   $('#topSearch').onclick = () => openPalette('');
   document.addEventListener('keydown', (e) => {
@@ -312,6 +313,13 @@ function shell() {
   });
   initSidebar();
   initPalette();
+  initBilah({
+    $, esc, isSaved, toggleSaved,
+    tools: TOOLS.map((t) => ({ t: t.flat ? '' : t.t, items: (t.flat ? [TOOL_FAV.get(t.k)] : []).concat((t.sub || []).filter((x) => !x.soon)).map(barTool) })),
+    savedTools: () => saved().map(toolFav).filter(Boolean).map(barTool),
+    // Beranda dan halaman Favorit menampilkan daftar yang sama: segarkan setelah pilihan ditutup
+    onClose: () => { if (/^(#\/?|#\/tersimpan)?$/.test(location.hash.split('?')[0])) route(); },
+  });
   applyTheme();
 }
 
@@ -403,7 +411,7 @@ function setRail(on) {
   document.documentElement.dataset.rail = on ? '1' : '0';
   store.set('rail', on);
   const b = $('#railBtn');
-  if (b) { b.innerHTML = ic(on ? 'panel-left-open' : 'panel-left-close'); b.setAttribute('aria-label', on ? 'Lebarkan sidebar' : 'Ciutkan sidebar'); }
+  if (b) { b.innerHTML = ic(on ? 'panel-left-open' : 'panel-left-close'); const t = on ? 'Lebarkan sidebar' : 'Ciutkan sidebar'; b.setAttribute('aria-label', t); b.dataset.tt = t; }
   closeFly();
   setAcc(openAcc);
 }
@@ -480,6 +488,7 @@ let palIdx = 0;
 let palItems = [];
 const palOpen = () => !$('#pal').hidden;
 function openPalette(q) {
+  closePick();
   const pal = $('#pal');
   const inp = $('#palq');
   if (pal.hidden) {
@@ -722,7 +731,9 @@ function route() {
   const sk = shareKeyOf(parts);
   if (sk) addShareBtn(sk);
   const path = '#/' + parts.join('/');
+  favPaint = null;
   addFavBtn(path);
+  drawFavs();
   const bt = toolAt(path);
   if (bt?.beta) addBeta(bt.t);
   if (after) after();
@@ -761,8 +772,9 @@ function addFavBtn(path) {
     b.title = on ? 'Hapus dari favorit' : 'Jadikan favorit: alat ini tampil di Akses cepat Beranda dan halaman Favorit';
     b.innerHTML = `${ic('star')}<span>${on ? 'Favorit' : 'Jadikan favorit'}</span>`;
   };
-  paint(isSaved(fk));
-  b.onclick = () => { const on = toggleSaved(fk); paint(on); toast(on ? 'Ditambahkan ke favorit' : 'Dihapus dari favorit'); };
+  favPaint = () => paint(isSaved(fk));
+  favPaint();
+  b.onclick = () => { const on = toggleSaved(fk); toast(on ? 'Ditambahkan ke favorit' : 'Dihapus dari favorit'); };
   const at = $('.page-share', head) || $('.page-reset', head);
   if (at) at.before(b); else head.append(b);
 }

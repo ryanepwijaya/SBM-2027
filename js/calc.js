@@ -1,4 +1,4 @@
-// Kalkulator melayang: tombol di pojok kanan bawah, panel yang bisa digeser, dan pil saat diminimalkan.
+// Kalkulator melayang: tombol di pojok kanan bawah (PC: di bilah bawah), panel yang bisa digeser, dan pil saat diminimalkan.
 // Dipasang di <body> (di luar area halaman) sehingga tetap ada saat pindah menu dan tidak ikut di-scroll.
 // Tidak menyimpan apa pun ke perangkat: muat ulang = kosong.
 // "Ambil angka": klik angka mana pun di halaman untuk memasukkannya; klik berikutnya otomatis dijumlahkan.
@@ -105,6 +105,7 @@ function draw() {
   if (!el.root) return;
   el.root.dataset.mode = S.mode;
   el.root.dataset.corner = S.corner;
+  el.fab.setAttribute('aria-label', S.mode === 'open' ? 'Tutup kalkulator' : 'Buka kalkulator');
   el.ex.textContent = S.fresh ? '' : exprText();
   const r = resultText();
   el.rs.textContent = r;
@@ -121,6 +122,9 @@ function draw() {
 }
 
 /* ---------- posisi ---------- */
+// Di PC tombol kalkulator menetap di bilah bawah (selalu tampak, tidak bisa ditarik); panel dan pil tetap bisa digeser
+const docked = () => window.matchMedia('(min-width: 1024px)').matches;
+const tapFab = () => setMode(docked() && S.mode === 'open' ? 'fab' : 'open');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Tombol dan pil diangkat bila ada bilah tombol lengket di bawah (mis. "Cek estimasi") supaya tidak menutupi
 function lift() {
@@ -136,6 +140,7 @@ function lift() {
 }
 function place() {
   if (!el.root) return;
+  el.fab.title = docked() ? 'Kalkulator' : 'Kalkulator · tarik untuk pindah pojok';
   const up = lift();
   el.root.style.setProperty('--calc-lift', up ? up + 'px' : 'var(--calc-base)');
 }
@@ -267,7 +272,7 @@ function draggable(handle, node, onTap) {
     handle.setPointerCapture(e.pointerId);
   });
   handle.addEventListener('pointermove', (e) => {
-    if (!st || e.pointerId !== st.id) return;
+    if (!st || e.pointerId !== st.id || (handle === el.fab && docked())) return;
     if (!st.moved && Math.hypot(e.clientX - st.sx, e.clientY - st.sy) < 6) return;
     if (!st.moved) { st.moved = true; node.classList.add('drag'); el.root.classList.add('dragging'); }
     const x = clamp(e.clientX - st.dx, 4, window.innerWidth - st.w - 4);
@@ -288,7 +293,7 @@ function draggable(handle, node, onTap) {
 }
 function initDrag() {
   draggable(el.head, el.panel, null);
-  draggable(el.fab, el.fab, () => setMode('open'));
+  draggable(el.fab, el.fab, tapFab);
   draggable(el.pill, el.pill, () => setMode('open'));
 }
 
@@ -345,7 +350,7 @@ export function initCalc() {
   const q = (s) => root.querySelector(s);
   el = { root, fab: q('.calc-fab'), pill: q('.calc-pill'), pv: q('.calc-pv'), panel: q('.calc-panel'), head: q('.calc-head'), ex: q('.calc-ex'), rs: q('.calc-rs'), pick: q('.calc-pick'), paste: q('.calc-paste'), copy: q('.calc-copy'), hint: q('.calc-hint'), keys: q('.calc-keys'), mark: q('.calc-mark') };
   // tombol & pil: ketuk = buka, tarik = pindah pojok (lihat draggable); Enter/Spasi lewat keyboard tetap membuka
-  [el.fab, el.pill].forEach((b) => b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('open'); } }));
+  [el.fab, el.pill].forEach((b) => b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (b === el.fab) tapFab(); else setMode('open'); } }));
   root.querySelectorAll('.calc-hb').forEach((b) => { b.onclick = () => setMode(b.dataset.a === 'min' ? 'min' : 'fab'); });
   el.keys.addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b) { press(b.dataset.k); el.panel.focus({ preventScroll: true }); } });
   const clearFlash = () => { clearTimeout(flashT); flashT = 0; };

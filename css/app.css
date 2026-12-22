@@ -234,21 +234,10 @@ button { font: inherit; color: inherit; }
   .acc-soon { display: flex; gap: 8px; align-items: flex-start; margin: 4px 4px 4px 14px; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,.7); background: rgba(244,190,22,.08); border: 1px dashed rgba(244,190,22,.3); white-space: normal; }
   .acc-soon svg { width: 14px; height: 14px; flex: none; color: var(--gold-2); margin-top: 1px; }
 
-  .side-foot {
-    flex: none; display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 12px 0;
-    border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; color: rgba(255,255,255,.7);
-  }
-  .side-ver { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; transition: opacity .2s; }
-  .side-btn { width: 36px; height: 36px; border-radius: 9px; border: 0; background: rgba(255,255,255,.06); color: rgba(255,255,255,.85); display: grid; place-items: center; cursor: pointer; flex: none; transition: background .15s, transform .2s var(--ease); }
-  .side-btn:hover { background: rgba(255,255,255,.14); color: #fff; }
-  .side-btn:active { transform: scale(.94); }
-  .side-btn svg { width: 18px; height: 18px; }
-
   /* Mode ciut (rail) */
   html[data-rail="1"] .sidebar .brand { padding: 6px 0 14px; justify-content: center; }
   html[data-rail="1"] .sidebar .brand-text,
   html[data-rail="1"] .side-label,
-  html[data-rail="1"] .side-ver,
   html[data-rail="1"] .side-link span,
   html[data-rail="1"] .acc-h .acc-t,
   html[data-rail="1"] .acc-h .acc-n,
@@ -260,7 +249,6 @@ button { font: inherit; color: inherit; }
   html[data-rail="1"] .side-link.on::before { left: -12px; }
   html[data-rail="1"] .acc.open { background: transparent; }
   html[data-rail="1"] .acc.fly .acc-ico { background: var(--gold); color: var(--navy-900); }
-  html[data-rail="1"] .side-foot { flex-direction: column; padding: 10px 0 0; }
   html[data-rail="1"] .acc-p {
     position: fixed; left: calc(var(--rail) + 8px); width: 272px; max-height: calc(100vh - 24px); overflow-y: auto;
     display: block; background: var(--navy); border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
@@ -765,7 +753,6 @@ details.fold > summary:hover { background: var(--surface-2); }
 .rcomp .rhead .chips { margin-top: 0; }
 .route-line .tip { margin-left: 2px; }
 .dcard h3 { gap: 2px; }
-.side-foot { font-size: 12.5px; }
 .empty.small { padding: 22px 12px; }
 @media (min-width: 1280px) { .butir-layout { grid-template-columns: minmax(0, 1fr); } .butir-aside { display: none; } }
 .butir-main > .grid { max-width: none; }
@@ -1255,10 +1242,6 @@ table.t.pv-t tr.pv-lrow td { padding-top: 0; }
 .city-hint { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; margin: 0 0 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.45; }
 .city-hint svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--navy-700); }
 [data-theme="dark"] .city-hint svg { color: var(--gold-2); }
-@media (min-width: 1024px) {
-  .side-ver a { color: rgba(255,255,255,.82); font-weight: 600; text-decoration: none; }
-  .side-ver a:hover { color: var(--gold-2); text-decoration: underline; }
-}
 
 
 /* Beranda: Akses cepat (favorit + rekomendasi) dan alat bantu */
@@ -2760,13 +2743,14 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .bdlg-vol svg { width: 19px; height: 19px; flex: none; }
 .bdlg-vol svg:last-child { width: 16px; height: 16px; color: var(--muted); }
 
-/* ===== Bilah cari di bawah layar (PC), seperti taskbar ===== */
+/* ===== Bilah bawah (PC), seperti taskbar: sidebar, favorit, cari, tema, kalkulator (js/bilah.js) ===== */
+.tb-pick { display: none; }
 @media (min-width: 1024px) {
   :root { --taskbar: 56px; }
   html { scroll-padding-bottom: calc(var(--taskbar) + 12px); }
-  .taskbar { display: flex; align-items: center; justify-content: center; position: fixed; inset: auto 0 0 0; height: var(--taskbar); padding: 0 24px; z-index: 40; background: var(--navy); border-top: 1px solid rgba(255, 255, 255, .14); }
+  .taskbar { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; gap: 20px; align-items: center; position: fixed; inset: auto 0 0 0; height: var(--taskbar); padding: 0 14px; z-index: 40; background: var(--navy); color: #DDE2F5; border-top: 1px solid rgba(255, 255, 255, .14); }
   [data-theme="dark"] .taskbar { background: var(--navy-900); border-top-color: var(--border); }
-  .task-search { display: flex; align-items: center; gap: 10px; width: min(620px, 100%); height: 40px; padding: 0 8px 0 14px; border-radius: 20px; border: 1px solid transparent; background: #fff; color: #5A6385; font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: box-shadow .2s; }
+  .task-search { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 8px 0 14px; border-radius: 20px; border: 1px solid transparent; background: #fff; color: #5A6385; font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: box-shadow .2s; }
   .task-search:hover { box-shadow: 0 0 0 3px rgba(244, 190, 22, .45); }
   .task-search:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .task-search svg { width: 18px; height: 18px; flex: none; color: #222D63; }
@@ -2775,6 +2759,51 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
   [data-theme="dark"] .task-search { background: var(--surface-2); border-color: var(--border); color: var(--muted); }
   [data-theme="dark"] .task-search svg { color: var(--gold-2); }
   [data-theme="dark"] .task-search kbd { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .tb-l, .tb-r, .tb-favs { display: flex; align-items: center; gap: 4px; }
+  .tb-r { justify-content: flex-end; padding-right: 80px; }
+  .tb-sep { width: 1px; height: 24px; background: rgba(255, 255, 255, .2); margin: 0 8px; flex: none; }
+  .tb-b { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; transition: background .15s, color .15s; }
+  .tb-b:hover, .tb-b[aria-expanded="true"] { background: rgba(255, 255, 255, .12); color: #fff; }
+  .tb-b:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .tb-b svg { width: 20px; height: 20px; }
+  .tb-b.on { background: rgba(255, 255, 255, .13); color: #F4BE16; }
+  .tb-b.on::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 3px; height: 3px; border-radius: 2px; background: #F4BE16; }
+  .tb-add { width: 36px; height: 36px; margin: 0 2px; border: 1.5px dashed rgba(255, 255, 255, .36); color: rgba(255, 255, 255, .62); }
+  .tb-add:hover, .tb-add:focus-visible { border-color: #F4BE16; color: #F4BE16; background: rgba(244, 190, 22, .14); }
+  .tb-add svg { width: 16px; height: 16px; }
+  .tb-more { width: 28px; }
+  .tb-more svg { width: 16px; height: 16px; }
+  .tb-b[data-tt]::before { content: attr(data-tt); position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translate(-50%, 4px); padding: 7px 11px; border-radius: 8px; background: #0F173E; color: #fff; border: 1px solid rgba(255, 255, 255, .16); font-size: 12.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s, transform .16s; }
+  .tb-b[data-tt]:is(:hover, :focus-visible)::before { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .tb-b.tb-first[data-tt]::before { left: 0; transform: none; }
+  .tb-b[aria-expanded="true"]::before { display: none; }
+  .tb-by { font-size: 13px; white-space: nowrap; }
+  .tb-by a { color: inherit; font-weight: 600; text-decoration: none; }
+  .tb-by a:hover { color: var(--gold-2); text-decoration: underline; }
+  .topbar #themeBtn { display: none; }
+  /* Daftar pilihan favorit */
+  .tb-pick:not([hidden]) { display: flex; flex-direction: column; position: fixed; bottom: calc(var(--taskbar) + 10px); width: 340px; max-height: min(560px, calc(100vh - var(--taskbar) - 40px)); z-index: 70; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-float); overflow: hidden; }
+  .tb-pick header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 16px 11px; border-bottom: 1px solid var(--border-2); font-size: 14.5px; }
+  .tb-pick header small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .tb-list { overflow-y: auto; padding: 6px 8px 8px; scrollbar-width: thin; }
+  .tb-list h4 { margin: 10px 10px 4px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .tb-list button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+  .tb-list button:hover { background: var(--surface-2); }
+  .tb-list button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .tb-list button span { flex: 1; min-width: 0; line-height: 1.3; }
+  .tb-list svg { width: 18px; height: 18px; flex: none; color: var(--navy-700); }
+  [data-theme="dark"] .tb-list svg { color: var(--gold-2); }
+  .tb-list button svg:last-child { color: var(--muted); }
+  .tb-list button.on svg:last-child { color: #C98F00; fill: #F4BE16; }
+  /* Kalkulator: tombol bulat besar yang menonjol dari bilah, selalu di ujung kanan */
+  .calc-root { --calc-base: calc(36px + var(--taskbar)); }
+  .calc-root[data-corner][data-mode] .calc-fab { display: inline-flex; inset: auto 14px 6px auto; width: 66px; height: 66px; z-index: 41; background: #F4BE16; color: #222D63; box-shadow: 0 0 0 5px var(--navy), 0 10px 24px rgba(10, 16, 48, .4); }
+  [data-theme="dark"] .calc-root[data-corner][data-mode] .calc-fab { box-shadow: 0 0 0 5px var(--navy-900), 0 10px 24px rgba(0, 0, 0, .5); }
+  .calc-root .calc-fab svg { width: 31px; height: 31px; }
+  .calc-root .calc-fab:hover { transform: scale(1.05); }
+  .calc-root .calc-fab:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+  .calc-root[data-mode="open"] .calc-fab { background: #FFD65A; }
+  .wz-bar { bottom: calc(26px + var(--taskbar)); }
   /* Jendela cari muncul dari bilah: kotak ketik tetap di bawah, hasil di atasnya */
   .pal { align-items: flex-end; padding: 16px 16px 8px; }
   .pal-box { transform: translateY(14px) scale(.99); }
@@ -2782,4 +2811,4 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
   .pal-foot { order: 2; }
   .pal-in { order: 3; border-bottom: 0; border-top: 1px solid var(--border); }
 }
-@media print { .taskbar { display: none !important; } }
+@media print { .taskbar, .tb-pick { display: none !important; } }
