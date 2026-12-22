@@ -69,7 +69,7 @@ export function viewInvoice(ui) {
   const cell = (r, i, k) => k === 'v'
     ? `<span class="c-v" role="cell" data-l="Vol"><input class="iv-in" data-f="v" inputmode="decimal" autocomplete="off" value="${esc(r.v)}" placeholder="0" aria-label="Volume baris ${i + 1}"></span>`
     : k === 'h'
-      ? `<span class="c-h" role="cell" data-l="Harga satuan"><span class="iv-rp"><b>Rp</b><input class="iv-in" data-f="h" inputmode="numeric" autocomplete="off" value="${esc(r.h)}" placeholder="0" aria-label="Harga satuan baris ${i + 1}"></span></span>`
+      ? `<span class="c-h" role="cell" data-l="Harga satuan"><span class="iv-rp"><b>Rp</b><input class="iv-in" data-f="h" inputmode="numeric" autocomplete="off" value="${fmtRp(parseRp(r.h))}" placeholder="0" aria-label="Harga satuan baris ${i + 1}"></span></span>`
       : `<span class="c-f" role="cell" data-l="Frek"><input class="iv-in" data-f="f" inputmode="decimal" autocomplete="off" value="${I.lock ? '1' : esc(r.f)}" aria-label="Frekuensi baris ${i + 1}"${I.lock ? ' tabindex="-1" readonly' : ''}></span>`;
   const rowHtml = (r, i) => `<div class="iv-r" role="row" data-i="${i}">
       <span class="iv-no c-no" role="cell">${i + 1}</span>
@@ -280,7 +280,7 @@ export function viewHonor(ui) {
       <span class="c-st" role="cell" data-l="Status"><select class="sel iv-in hn-st" data-f="st" aria-label="Status baris ${i + 1}">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}"${k === r.st ? ' selected' : ''}>${s.n} · ${s.prog ? 'progresif' : pctS(s.r)}</option>`).join('')}</select></span>
       <span class="c-o" role="cell" data-l="Orang"><input class="iv-in" data-f="o" inputmode="numeric" autocomplete="off" value="${esc(r.o)}" aria-label="Jumlah orang baris ${i + 1}"></span>
       <span class="c-v" role="cell" data-l="Vol"><input class="iv-in" data-f="v" inputmode="decimal" autocomplete="off" value="${esc(H.lock ? H.lockV : r.v)}" placeholder="0" aria-label="Volume baris ${i + 1}"${H.lock ? ' tabindex="-1" readonly' : ''}></span>
-      <span class="c-t" role="cell" data-l="${H.netto ? 'Tarif netto' : 'Tarif'}"><span class="iv-rp"><b>Rp</b><input class="iv-in" data-f="t" inputmode="numeric" autocomplete="off" value="${esc(r.t)}" placeholder="0" aria-label="Tarif baris ${i + 1}"></span></span>
+      <span class="c-t" role="cell" data-l="${H.netto ? 'Tarif netto' : 'Tarif'}"><span class="iv-rp"><b>Rp</b><input class="iv-in" data-f="t" inputmode="numeric" autocomplete="off" value="${fmtRp(parseRp(r.t))}" placeholder="0" aria-label="Tarif baris ${i + 1}"></span></span>
       <span class="c-j" role="cell" data-l="Hasil">${resCell(x)}</span>
       <span class="c-x" role="cell"><button type="button" class="icon-btn sm" data-del="${i}" tabindex="-1" aria-label="Hapus baris ${i + 1}">${ic('x')}</button></span>
     </div>`;

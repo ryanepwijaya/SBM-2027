@@ -9,7 +9,8 @@ export const betaTag = (name) => `<a class="beta-tag" href="${betaFb(name)}" tit
 export function addBeta(name) {
   const head = document.querySelector('#main .page-head'), h1 = head?.querySelector('h1.title');
   if (!h1) return;
-  h1.firstChild.after(' ', document.createRange().createContextualFragment(betaTag(name)));
+  const tag = document.createRange().createContextualFragment(betaTag(name)), i = h1.querySelector('.nw > .tip');
+  if (i) i.before(tag, ' '); else h1.firstChild.after(' ', tag);
   head.insertAdjacentHTML('beforeend', `<a class="btn sm page-fb" href="${betaFb(name)}">${ic('megaphone')}<span><span class="pf-lg">Sampaikan </span>Masukan</span></a>`);
   betaNotice(name);
 }

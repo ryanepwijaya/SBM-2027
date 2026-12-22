@@ -153,7 +153,7 @@ async function copy(text, msg = 'Disalin') {
 const sifatChip = (b) => `<span class="chip ${SIFAT[b.sifat].cls}" title="${esc(SIFAT[b.sifat].text)}">${SIFAT[b.sifat].label}</span>`;
 const sifatChipTip = (b) => `<span class="tip"><button type="button" class="tip-btn chip ${SIFAT[b.sifat].cls}">${SIFAT[b.sifat].label} ${ic('info')}</button><span class="tip-body" role="tooltip"><b>${SIFAT[b.sifat].label}.</b> ${esc(SIFAT[b.sifat].text)}</span></span>`;
 const refChip = (b) => `<span class="chip ref">${lampShort(b)}</span>`;
-const pdfBtn = (b) => `<a class="btn sm pdf-btn" href="${pdfLink(b)}" target="_blank" rel="noopener" title="Buka PDF asli ${Y.src} langsung di halaman tabel ini (tab baru)"><span class="pdf-badge">PDF</span><span>Cek di ${Y.srcKind} asli <b>${pageRange(b)}</b></span>${ic('external-link', 'pdf-ext')}</a>`;
+const pdfBtn = (b) => `<a class="btn sm pdf-btn" href="${pdfLink(b)}" target="_blank" rel="noopener" title="Buka PDF asli ${Y.src} langsung di halaman tabel ini (tab baru)"><span class="pdf-badge">PDF</span><span><i>Cek di </i>${Y.srcKind} <i>asli </i><b>${pageRange(b)}</b></span>${ic('external-link', 'pdf-ext')}</a>`;
 // Daftar tabel yang sedang memakai persentase dibayar < 100%
 function effNotice() {
   const all = effAll();
@@ -751,7 +751,8 @@ function route() {
     console.error(err);
     html = `<div class="empty">Terjadi kesalahan saat menampilkan halaman. <a href="#/">Kembali ke Beranda</a></div>`;
   }
-  html = html.replace(/<\/h1>\s*<p class="subtitle">([\s\S]*?)<\/p>/g, (m, t) => ` ${tip(t)}</h1>`);
+  // Keterangan (i) menempel pada kata terakhir judul supaya tidak jatuh sendirian ke baris baru
+  html = html.replace(/([^\s<>]*)<\/h1>\s*<p class="subtitle">([\s\S]*?)<\/p>/g, (m, w, t) => `<span class="nw">${w} ${tip(t)}</span></h1>`);
   main.innerHTML = html + footer();
   if (pathKey !== lastPath) {
     window.scrollTo(0, 0); main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
@@ -956,6 +957,7 @@ function renderTable(t, opt = {}) {
   const uc = unitCol(t);
   const hideCols = new Set();
   if (uc && uc.unit) hideCols.add(uc.i);
+  if (vc.has(opt.only)) for (const i of vc) if (i !== opt.only) hideCols.add(i);
   const cols = t.cols.map((c, i) => ({ c, i })).filter((x) => !hideCols.has(x.i));
   let rows = opt.rows || t.rows;
   const f = norm(opt.filter || '');
@@ -1019,6 +1021,29 @@ function renderTable(t, opt = {}) {
   return `${hint}<div class="tbl-meta">${meta.join('<span>·</span>')}</div>
   <div class="tbl-wrap"><table class="t${hasCode ? '' : ' nocode'}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
+
+const keKet = () => $('#ket').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+// Tabel yang muat selebar layar ikut gulir halaman (satu gulir saja); kotak cari dan judul kolom menempel di atas.
+// Tabel yang lebih lebar dari layar tetap di dalam kotak supaya bisa digeser ke samping.
+let fitObs = null;
+function fitTable(host) {
+  fitObs?.disconnect();
+  const run = () => {
+    const w = host.querySelector('.tbl-wrap'); if (!w) return;
+    w.classList.remove('penuh');
+    const muat = w.scrollWidth <= w.clientWidth + 1;
+    const sec = host.closest('.tbl-sec');
+    sec?.classList.toggle('nempel', muat);
+    if (sec) sec.style.setProperty('--alat', `${sec.querySelector('.tbl-tools')?.offsetHeight || 0}px`);
+    w.classList.toggle('penuh', muat);
+  };
+  run();
+  let lebar = host.clientWidth;
+  fitObs = new ResizeObserver(() => { if (host.clientWidth !== lebar) { lebar = host.clientWidth; run(); } });
+  fitObs.observe(host);
+}
+const HP = window.matchMedia('(max-width: 640px)');
+const kolomPilih = new Map(); // tabel -> kolom nilai yang dipilih di HP; berlaku selama halaman terbuka
 
 function scrollHint(host) {
   const w = host.querySelector('.tbl-wrap');
@@ -1123,10 +1148,23 @@ function viewButir(id, params, anchor) {
     const ctl = $('.eff-ctl');
     if (ctl) ctl.classList.toggle('on', p < 100);
     const effNote = p < 100 ? `<div class="eff-note" role="status">${ic('alert')}<div><b>Ditampilkan ${pctTxt(p)} dari besaran SBM.</b> Angka dicoret di bawahnya adalah besaran resmi ${Y.src}. Dibulatkan ke rupiah terdekat.</div><button type="button" class="btn sm danger" id="effReset">Kembali ke 100%</button></div>` : '';
-    host.innerHTML = effNote + renderTable(t, { rows, filter, sort: state.sort, hl: params.r, cityToProv: !['L2-2', 'L2-3', 'L2-6'].includes(id) });
+    // HP: tabel dengan banyak kolom nilai bisa dipilih satu kolom saja
+    const vcs = valueCols(t), kk = `${Y.y}:${id}:${b.tables.indexOf(t)}`;
+    const only = HP.matches && vcs.length > 1 ? kolomPilih.get(kk) : undefined;
+    if (state.sort && only !== undefined && vcs.includes(state.sort.i) && state.sort.i !== only) state.sort = null;
+    const pilih = HP.matches && vcs.length > 1 ? `<div class="kol" role="group" aria-label="Kolom yang ditampilkan"><button type="button" data-kol="" class="${only === undefined ? 'on' : ''}" aria-pressed="${only === undefined}">Semua</button>${vcs.map((i) => `<button type="button" data-kol="${i}" class="${only === i ? 'on' : ''}" aria-pressed="${only === i}">${esc(shortCol(t.cols[i]))}</button>`).join('')}</div>` : '';
+    const geser = $('.kol', host)?.scrollLeft || 0;
+    host.innerHTML = effNote + pilih + renderTable(t, { rows, filter, sort: state.sort, hl: params.r, only, cityToProv: !['L2-2', 'L2-3', 'L2-6'].includes(id) });
+    const kol = $('.kol', host);
+    if (kol) {
+      kol.scrollLeft = geser;
+      kol.onclick = (ev) => { const bt = ev.target.closest('[data-kol]'); if (!bt) return; if (bt.dataset.kol === '') kolomPilih.delete(kk); else kolomPilih.set(kk, Number(bt.dataset.kol)); draw(); $(`[data-kol="${bt.dataset.kol}"]`, host)?.focus({ preventScroll: true }); };
+    }
+    fitTable(host);
     const rs = $('#effReset');
     if (rs) rs.onclick = () => { setEffPct(t, 100); draw(); toast('Kembali ke 100%'); };
     scrollHint(host);
+    if (HP.matches && big) { $('.tbl-meta', host)?.insertAdjacentHTML('beforeend', '<button type="button" class="ket-l">Penjelasan ↓</button>'); const kl = $('.ket-l', host); if (kl) kl.onclick = keKet; }
     $$('th.sortable', host).forEach((th) => th.onclick = () => {
       const i = Number(th.dataset.col);
       state.sort = state.sort && state.sort.i === i ? { i, dir: -state.sort.dir } : { i, dir: 1 };
@@ -1155,19 +1193,20 @@ function viewButir(id, params, anchor) {
     <h1 class="title">${esc(title)}</h1>
     <p class="subtitle">${esc(b.title)}</p>
     <div class="chips">${sifatChipTip(b)}${refChip(b)}</div>
-    <div class="actions">
+    <div class="actions bt-act">
       ${pdfBtn(b)}
       <button class="btn sm${isSaved(e.key) ? ' on' : ''}" id="saveBtn">${ic('star')} <span>${isSaved(e.key) ? 'Favorit' : 'Jadikan favorit'}</span></button>
-      <button class="btn sm" id="refBtn">${ic('copy')} Salin rujukan</button>
-      <a class="btn sm" id="fbBtn" href="#/lainnya/masukan">${ic('flag')} Laporkan angka</a>
-      ${navigator.share ? `<button class="btn sm" id="shareBtn">${ic('share')} Bagikan</button>` : ''}
+      <button class="btn sm" id="refBtn" title="Salin rujukan">${ic('copy')} <span>Salin rujukan</span></button>
+      <a class="btn sm" id="fbBtn" href="#/lainnya/masukan" title="Laporkan angka">${ic('flag')} <span>Laporkan angka</span></a>
+      ${navigator.share ? `<button class="btn sm" id="shareBtn" title="Bagikan">${ic('share')} <span>Bagikan</span></button>` : ''}
+      ${big ? `<button class="btn sm" id="ketBtn" title="Langsung ke poin penting dan penjelasan">${ic('book-open')} <span>Penjelasan</span></button>` : ''}
     </div>
   </div>
   <div class="butir-layout">
     <div class="butir-main">
-      ${tabs}${tierNote}${tools}
-      <div id="tblHost"></div>
-      <div class="grid" style="margin-top:16px">${points}${tolFold}</div>
+      ${tabs}${tierNote}
+      <div class="tbl-sec">${tools}<div id="tblHost"></div></div>
+      <div class="grid" id="ket" style="margin-top:16px">${points}${tolFold}</div>
       <div class="grid hide-wide" style="margin-top:10px">${pen}${def}</div>
       <div class="grid" style="margin-top:10px">${related}</div>
     </div>
@@ -1221,6 +1260,8 @@ function viewButir(id, params, anchor) {
       $('#fbBtn').href = '#/lainnya/masukan?' + new URLSearchParams({ jenis: 'koreksi', hal: e.name, ruj: ref(b, { code: rc }) }).toString();
     }
     $('#refBtn').onclick = () => copy(`${ref(b, { code: (params.r && b.tables[ti]?.rows.find((x) => x.c === params.r)?.v?.[0]) || params.r || b.no })} (${e.name})`, 'Rujukan disalin');
+    const kb = $('#ketBtn');
+    if (kb) kb.onclick = keKet;
     const sh = $('#shareBtn');
     if (sh) sh.onclick = () => navigator.share({ title: `${e.name} · SBM ${Y.y}`, url: location.href }).catch(() => {});
     const hl = $('#hlrow');
@@ -1408,7 +1449,7 @@ function viewDaerah(mode, params) {
   <div class="chips" style="margin:-2px 0 10px">${sifatChip(b)}${refChip(b)}</div>
   <div id="lnHost"${rujAttr(b.id)}></div>`;
   const after = () => {
-    const draw = (f) => { $('#lnHost').innerHTML = renderTable(b.tables[0], { filter: f, sortable: false }); scrollHint($('#lnHost')); };
+    const draw = (f) => { $('#lnHost').innerHTML = renderTable(b.tables[0], { filter: f, sortable: false }); scrollHint($('#lnHost')); fitTable($('#lnHost')); };
     draw('');
     $('#lnq').oninput = (ev) => draw(ev.target.value);
     $$('[data-ln]').forEach((bt) => bt.onclick = () => { location.hash = `#/daerah/ln?tab=${bt.dataset.ln}`; });

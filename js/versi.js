@@ -8,6 +8,16 @@
 
 export const RILIS = [
   {
+    v: '1.11.0', d: '2026-12-22', kind: 'fitur',
+    items: [
+      '<b>Total di paling atas:</b> hasil Hitung Perjalanan, banyak tujuan, Luar Negeri, dan Dinas Pindah langsung menampilkan perkiraan total, rinciannya di bawah.',
+      '<b>Tabel di HP:</b> tabel dengan beberapa kolom angka bisa dipilih satu kolom saja, misalnya satu tingkat jabatan, dan tombol di atasnya diringkas jadi ikon.',
+      '<b>Tabel ikut gulir halaman.</b> Kotak cari dan judul kolom tetap terlihat di atas, dan ada tombol Penjelasan untuk langsung ke bawah.',
+      'Di HP, tombol kalkulator menyingkir saat halaman digulir ke bawah supaya tidak menutupi angka.',
+      'Rekap Hitung Lembur di HP tidak bertumpuk lagi.',
+    ],
+  },
+  {
     v: '1.10.0', d: '2026-12-22', kind: 'fitur',
     items: ['<b>Cek di PMK/KMK asli</b> sekarang ada juga di Alat Bantu (komputer), di pojok kanan atas. Daftar rujukannya mengikuti isian dan langsung membuka halaman PDF yang dipakai.'],
   },

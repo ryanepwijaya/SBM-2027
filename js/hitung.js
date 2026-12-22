@@ -394,6 +394,15 @@ function sahHtml(res) {
 }
 
 // Tabel komponen + ringkasan per orang (dipakai Hitung Perjalanan, banyak tujuan, dinas pindah)
+// Angka yang dicari orang tampil paling atas; tabel di bawahnya menjelaskan asalnya.
+function resTop(res) {
+  const rows = totalRows(res), [k, v] = rows[rows.length - 1];
+  const lain = rows.slice(0, -1).map(([a, b]) => `<span>${esc(a)} <b>${b}</b></span>`);
+  if (res.sah) lain.push(`<span>Bila memakai Tempat Sah <b>${fmt(sahTxt(res).alt)}</b></span>`);
+  if (res.perPerson.length === 1 && res.perPerson[0].c > 1) lain.push(`<span>Per orang <b>${sumsTxt(res.perPerson[0].sums)}</b></span>`);
+  const miss = res.missing.length ? `<p>${ic('info')}<span>${res.missing.length} komponen tidak tercantum di tabel SBM atau belum diisi, jadi belum termasuk.</span></p>` : '';
+  return `<div class="kp-top"><div class="kp-top-v"><span>${esc(k)}</span><b>${v}</b></div>${lain.length ? `<div class="kp-top-l">${lain.join('')}</div>` : ''}${miss}</div>`;
+}
 export function resTable(res) {
   const rows = groupsOf(res.lines).map((g) => {
     const ls = res.lines.filter((l) => l.g === g);
@@ -406,7 +415,7 @@ export function resTable(res) {
   }).join('');
   const foot = totalRows(res).map(([k, v], i, a) => `<tr${i < a.length - 1 ? ' class="sub"' : ''}><td colspan="2">${esc(k)}</td><td colspan="2" class="n">${v}</td></tr>`).join('');
   const per = res.perPerson.length ? `<div class="kp-pps"><div class="kp-pps-h">Per orang</div>${res.perPerson.map((p) => `<div class="kp-pp"><span>${esc(p.n)}${p.c > 1 ? ` <small>× ${p.c}</small>` : ''}</span><b>${sumsTxt(p.sums)}</b></div>`).join('')}</div>` : '';
-  const table = `<div class="tbl-wrap kp-tbl"><table class="t kp-t">
+  const table = `${resTop(res)}<div class="tbl-wrap kp-tbl"><table class="t kp-t">
       <thead><tr><th>Komponen</th><th class="n">Satuan biaya</th><th>Volume</th><th class="n">Jumlah</th></tr></thead>
       <tbody>${rows}</tbody>
       <tfoot>${foot}</tfoot>

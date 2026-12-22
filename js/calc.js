@@ -365,7 +365,15 @@ export function initCalc() {
   document.addEventListener('click', onPickClick, true);
   document.addEventListener('pointermove', onPickMove, { passive: true });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.pick || S.paste) && !el.panel.contains(document.activeElement)) { S.pick = false; S.paste = false; draw(); } });
-  window.addEventListener('scroll', () => { el.mark.style.display = 'none'; schedule(); }, { passive: true });
+  // HP: tombol kalkulator menyingkir saat halaman digulir ke bawah supaya tidak menutupi angka, dan kembali saat digulir ke atas
+  let y0 = window.scrollY;
+  window.addEventListener('scroll', () => {
+    el.mark.style.display = 'none'; schedule();
+    const y = Math.max(0, window.scrollY);
+    if (Math.abs(y - y0) < 8) return;
+    root.classList.toggle('minggir', y > y0 && y > 60);
+    y0 = y;
+  }, { passive: true });
   window.addEventListener('resize', () => place());
   window.addEventListener('hashchange', () => setTimeout(place, 60));
   new MutationObserver(schedule).observe(document.getElementById('main') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-wz'] });
