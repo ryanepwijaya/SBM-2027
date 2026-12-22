@@ -17,6 +17,8 @@ import { shareKeyOf, shareLink, openShared, shareTitle } from './bagi.js';
 import { viewPasal, loadPasal, pasalHits, pasalReady } from './pasal.js';
 import { viewUji } from './uji.js';
 import { viewPindah } from './pindah.js';
+import { addBeta } from './beta.js';
+import { viewPengumuman, pgmSeen } from './pengumuman.js';
 import { BABS, REF_LINKS, babByKey, babByKel, babOfButir } from './bab.js';
 import { initGlide } from './glide.js';
 import { initHyph } from './hyph.js';
@@ -36,6 +38,7 @@ const SIDE_MAIN = [
   { k: 'beranda', h: '#/', t: 'Beranda', i: 'house' },
   { k: 'tersimpan', h: '#/tersimpan', t: 'Favorit', i: 'star' },
   { k: 'masukan', h: '#/lainnya/masukan', t: 'Beri Masukan', i: 'megaphone', hot: true },
+  { k: 'pengumuman', h: '#/pengumuman', t: 'Pengumuman', i: 'bell' },
 ];
 const SIDE_APP = [
   { k: 'pengaturan', h: '#/lainnya', t: 'Pengaturan', i: 'settings' },
@@ -52,7 +55,7 @@ const TOOLS = [
       { k: 'massal', h: '#/massal', t: 'Perjadin (banyak asal)', i: 'users', d: 'Satu kegiatan di satu kota, peserta dari banyak kota asal; unduh PDF dan Excel' },
       { k: 'tujuan', h: '#/tujuan', t: 'Perjadin (banyak tujuan)', i: 'map-pin', d: 'Satu surat tugas, rute berantai sampai 3 kota tujuan; unduh PDF' },
       { k: 'luarnegeri', h: '#/luarnegeri', t: 'Perjadin Luar Negeri', i: 'plane-takeoff', beta: true, d: 'Perjalanan dinas jabatan ke 1 sampai 3 negara: golongan A–D, kelas pesawat, uang harian kegiatan dan waktu perjalanan; unduh PDF' },
-      { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
+      { k: 'pindah', h: '#/pindah', t: 'Dinas Pindah', i: 'package', beta: true, d: 'Perkiraan biaya perjalanan dinas pindah dalam dan luar negeri: tiket, uang harian, angkutan barang' },
       { k: 'pasal', h: '#/pasal', t: 'Cari Pasal Perjalanan Dinas', i: 'scroll-text', d: 'Cari ketentuan PMK perjalanan dinas dalam negeri (113/2012 jo. 119/2023) dan luar negeri (164/2015 jo. 227/2016 dan 181/2019): bunyi pasal apa adanya, dengan tautan ke halaman PDF' },
     ],
   },
@@ -66,9 +69,9 @@ const TOOLS = [
       { k: 'invoice', h: '#/alat/invoice', t: 'Hitung Invoice Barang/Jasa', i: 'receipt', d: 'Daftar barang/jasa: volume × harga satuan × frekuensi, bisa diisi tanpa mouse' },
       { k: 'pajak', h: '#/alat/pajak', t: 'Kalkulator Pajak', i: 'percent', d: 'PPN, PPh 22, PPh 23, dan PPh 4(2) dari satu nilai; bisa diambil dari Hitung Invoice' },
       { k: 'honor', h: '#/alat/honor', t: 'Hitung Honorarium', i: 'hand-coins', d: 'Honor narasumber, panitia, dan kegiatan: PPh 21 per status, rekap per golongan' },
-      { k: 'kegiatan', h: '#/alat/kegiatan', t: 'Paket Kegiatan', i: 'presentation', d: 'Biaya rapat/pertemuan: konsumsi rapat atau paket halfday, fullday, fullboard, ditambah honor, transpor, dan sewa gedung' },
-      { k: 'lembur', h: '#/alat/lembur', t: 'Hitung Lembur', i: 'clock', d: 'Uang lembur dan uang makan lembur per golongan, ASN dan Non-ASN' },
-      { k: 'pemeliharaan', h: '#/alat/pemeliharaan', t: 'Hitung Pemeliharaan dan Operasional', i: 'wrench', d: 'Pagu pemeliharaan gedung, kendaraan dinas, dan sarana kantor per tahun' },
+      { k: 'kegiatan', h: '#/alat/kegiatan', t: 'Paket Kegiatan', i: 'presentation', beta: true, d: 'Biaya rapat/pertemuan: konsumsi rapat atau paket halfday, fullday, fullboard, ditambah honor, transpor, dan sewa gedung' },
+      { k: 'lembur', h: '#/alat/lembur', t: 'Hitung Lembur', i: 'clock', beta: true, d: 'Uang lembur dan uang makan lembur per golongan, ASN dan Non-ASN' },
+      { k: 'pemeliharaan', h: '#/alat/pemeliharaan', t: 'Hitung Pemeliharaan dan Operasional', i: 'wrench', beta: true, d: 'Pagu pemeliharaan gedung, kendaraan dinas, dan sarana kantor per tahun' },
     ],
   },
   {
@@ -92,6 +95,7 @@ TOOLS.forEach((t) => {
   (t.sub || []).forEach((x) => { if (!x.soon && !TOOL_FAV.has(x.k)) TOOL_FAV.set(x.k, x); });
 });
 const toolFav = (key) => (typeof key === 'string' && key.startsWith('alat:') ? TOOL_FAV.get(key.slice(5)) : null);
+const betaTools = () => TOOLS.flatMap((t) => t.sub || []).filter((x) => x.beta);
 const toolAt = (path) => [...TOOL_FAV.values()].find((t) => t.h === path);
 const isDesk = () => window.matchMedia('(min-width: 1024px)').matches;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
@@ -115,9 +119,16 @@ function toggleTheme() {
 
 /* ---------------- Util UI ---------------- */
 // Titik emas penanda menu Masukan sampai halamannya pernah dibuka sekali
-const fbDot = () => (store.get('seenfb', 0) ? '' : '<i class="new-dot" data-fbdot aria-label="Baru"></i>');
+const newDot = (attr) => `<i class="new-dot" ${attr} aria-label="Baru"></i>`;
+const fbDot = () => (store.get('seenfb', 0) ? '' : newDot('data-fbdot'));
+const pgmDot = () => (pgmSeen() ? '' : newDot('data-pgmdot'));
+// Titik di menu Lainnya (HP): masih ada Masukan atau Pengumuman yang belum dibuka
+const moreDot = () => (store.get('seenfb', 0) && pgmSeen() ? '' : newDot('data-moredot'));
 function syncDots() {
-  if (store.get('seenfb', 0)) $$('[data-fbdot]').forEach((d) => d.remove());
+  const fb = !!store.get('seenfb', 0), pg = pgmSeen();
+  if (fb) $$('[data-fbdot]').forEach((d) => d.remove());
+  if (pg) $$('[data-pgmdot]').forEach((d) => d.remove());
+  if (fb && pg) $$('[data-moredot]').forEach((d) => d.remove());
 }
 function toast(msg) {
   const el = $('#toast');
@@ -248,7 +259,7 @@ function pushRecent(k) {
 function shell() {
   const bottom = NAV.map((n) => n.k === 'cari'
     ? `<a href="${n.h}" data-nav="${n.k}" class="search-fab"><span class="fab">${ic('search')}</span><span class="lbl">${n.t}</span></a>`
-    : `<a href="${n.h}" data-nav="${n.k}">${ic(n.i)}<span>${n.t}</span>${n.k === 'lainnya' ? fbDot() : ''}</a>`).join('');
+    : `<a href="${n.h}" data-nav="${n.k}">${ic(n.i)}<span>${n.t}</span>${n.k === 'lainnya' ? moreDot() : ''}</a>`).join('');
   const brand = `<a class="brand" href="#/"><span class="brand-mark"><span>SBM</span></span><span class="brand-text"><b>Standar Biaya Masukan</b><small>${Y.sources}</small></span></a>`;
   $('#app').innerHTML = `
   <aside class="sidebar" aria-label="Navigasi">
@@ -304,7 +315,7 @@ function shell() {
 
 /* ---------------- Sidebar (PC) ---------------- */
 function sideHtml() {
-  const main = SIDE_MAIN.map((n) => `<a class="side-link${n.hot ? ' side-hot' : ''}" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.hot ? fbDot() : ''}</a>`).join('');
+  const main = SIDE_MAIN.map((n) => `<a class="side-link${n.hot ? ' side-hot' : ''}" href="${n.h}" data-side="${n.k}" data-tip="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.hot ? fbDot() : n.k === 'pengumuman' ? pgmDot() : ''}</a>`).join('');
   const acc = (key, name, icon, badge, body, cls = '') => `
     <div class="acc${cls}" data-acc="${key}">
       <button class="acc-h" type="button" aria-expanded="false" aria-controls="acc-${key}" data-tip="${esc(name)}">
@@ -514,6 +525,7 @@ function renderPalette(q) {
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
     if (nq.length >= 3 && norm('pmk 113 119 2012 2023 164 227 181 2015 2016 2019 perjalanan dinas dalam negeri luar negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK perjalanan dinas dalam negeri dan luar negeri (PDF dan pasal yang dipakai)', i: 'scale' });
     if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Beri Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
+    if (nq.length >= 3 && norm('pengumuman daftar penguji relawan volunteer uji coba beta tester').includes(nq)) tools.unshift({ h: '#/pengumuman', t: 'Pengumuman', d: 'Dicari: teman-teman penguji Cek SBM', i: 'bell' });
     if (tools.length) secs.push({ t: 'Alat bantu', items: tools.slice(0, 4).map((t) => item({ href: t.h, t: t.t, d: t.d, i: t.i, k: 'Alat' })) });
     if (r.best.length) secs.push({ t: 'Langsung ke', items: r.best.slice(0, 6).map((x) => item({ ...x, i: x.kind === 'Rute' ? 'route' : x.kind === 'Daerah' ? 'map' : x.kind === 'Bab' ? 'plane' : 'corner-down-left', k: x.kind })) });
     if (r.menus.length) secs.push({ t: 'Jenis satuan biaya', items: r.menus.slice(0, 6).map((x) => item({ ...x, i: babIconOf(x.ref.id), k: lampShort(x.ref) })) });
@@ -672,6 +684,7 @@ function route() {
         location.replace(ps.length ? `#/daerah/p/${ps[0]}${ps.length > 1 ? '?vs=' + ps.slice(1, 3).join(',') : ''}` : '#/daerah');
         return;
       }
+      case 'pengumuman': setNav('lainnya'); side = ['pengumuman']; cr.push({ t: 'Pengumuman', i: 'bell' }); ({ html, after } = viewPengumuman({ $, $$, toast, copy, menus: betaTools(), author: AUTHOR, authorLink, site: SITE_URL.replace('https://', ''), ver: APP_VER, onSeen: syncDots })); break;
       case 'tersimpan': setNav('tersimpan'); side = ['tersimpan']; cr.push({ t: 'Favorit', i: 'star' }); html = viewSaved(); break;
       case 'lainnya': {
         // Halaman lama PMK Perjalanan Dinas sudah digabung ke Dasar Hukum & PDF (seksi Perjalanan Dinas)
@@ -705,7 +718,10 @@ function route() {
   sideActive(side[0], side[1], side[2]);
   const sk = shareKeyOf(parts);
   if (sk) addShareBtn(sk);
-  addFavBtn('#/' + parts.join('/'));
+  const path = '#/' + parts.join('/');
+  addFavBtn(path);
+  const bt = toolAt(path);
+  if (bt?.beta) addBeta(bt.t);
   if (after) after();
 }
 
@@ -1952,6 +1968,7 @@ function viewMore(sub) {
     <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${favTxt || 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
   </div>
   <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Beri Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</small></span>${ic('chev', 'chev')}</a>
+  <a class="fb-card" href="#/pengumuman"><span class="fb-ico">${ic('bell')}</span><span class="grow"><b>Pengumuman ${pgmDot()}</b><small>Dicari: teman-teman penguji Cek SBM. Bantu uji menu yang masih beta.</small></span>${ic('chev', 'chev')}</a>
   <h2 class="group-title">Pengaturan</h2>
   <div class="card set-list">
     <div class="set-row"><div class="set-h"><b>Tahun anggaran</b><small>TA 2027: PMK 54/2026 dan KMK 296/2026. TA 2026: PMK 32/2025. Pilihan disimpan di perangkat ini.</small></div>${yearSwitch('more')}</div>

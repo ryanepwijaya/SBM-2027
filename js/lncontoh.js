@@ -4,7 +4,10 @@
 import { esc, fmt, store, fold, pdRef, Y } from './store.js';
 import { ic } from './icons.js';
 import { resTable, fmtUsd } from './hitung.js';
-import { computeLNJ, lnLoad, lnAnswers, lnjWz, LN_FB } from './luarnegeri.js';
+import { computeLNJ, lnLoad, lnAnswers, lnjWz } from './luarnegeri.js';
+import { betaFb, betaTag } from './beta.js';
+
+const LN_FB = betaFb('Perjadin Luar Negeri');
 
 const O = (o) => ({ a1: 0, a2: 0, b: 0, c: 0, d: 0, ...o });
 export const CASES = [
@@ -84,7 +87,7 @@ export function viewLnContoh(ui) {
       ${table ? fold('Rincian hitungan', table + per) : ''}
     </article>`;
   }).join('');
-  const html = `<div class="page-head"><h1 class="title">Contoh Kasus Perjadin Luar Negeri <a class="beta-tag" href="${LN_FB}" title="Fitur beta: sampaikan masukan bila ada kesalahan">Beta</a></h1>
+  const html = `<div class="page-head"><h1 class="title">Contoh Kasus Perjadin Luar Negeri ${betaTag('Perjadin Luar Negeri')}</h1>
       <p class="subtitle">Delapan contoh untuk aturan yang paling sering membingungkan. Hasilnya dihitung dengan kalkulator yang sama dan SBM TA ${Y.y}.</p></div>
     <div class="callout warn lx-note">${ic('info')}<div>Contoh ini ilustrasi dan belum diuji terhadap proses bisnis yang sebenarnya. Jam perjalanan dan tiket antarnegara adalah misalan. Cocokkan dengan PMK dan SBM yang berlaku; bila menemukan kesalahan, <a href="${LN_FB}">sampaikan melalui Beri Masukan</a>.</div></div>
     <nav class="lx-toc">${CASES.map((c, i) => `<a href="#/luarnegeri/contoh" data-go="${c.id}"><span>${i + 1}</span>${esc(c.t)}</a>`).join('')}</nav>
