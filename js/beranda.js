@@ -44,11 +44,11 @@ function angkaHtml() {
     <h2 id="hmAngT">${ic('users')}Siapa aja yang bareng kita?<small>Minggu lalu, ${rentang(P.dari, P.sampai)}</small></h2>
     <div class="hm-tl">
       <div class="hm-t g">${ic('users')}${num(P.dibuka)}<p>kali dibuka dalam seminggu</p></div>
-      <div class="hm-t n1">${num(rata)}<p>pengguna per hari, rata-rata</p></div>
-      <div class="hm-t n2"><b>${hi}</b><p>hari paling ramai, ${nf(top)} pengguna</p></div>
-      <div class="hm-t n3"><b>${String(P.jam).padStart(2, '0')}.00</b><p>jam paling sibuk, WIB</p></div>
+      <div class="hm-t">${num(rata)}<p>pengguna per hari, rata-rata</p></div>
+      <div class="hm-t"><b>${hi}</b><p>hari paling ramai, ${nf(top)} pengguna</p></div>
+      <div class="hm-t"><b>${String(P.jam).padStart(2, '0')}.00</b><p>jam paling sibuk, WIB</p></div>
       ${P.pc == null ? '' : `<div class="hm-t w"><div class="hm-pp" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i${i < n10 ? ' class="y"' : ''}></i>`).join('')}</div><div><b>${n10} dari 10</b><p>membuka lewat ${viaPc ? 'komputer' : 'HP'}, sisanya lewat ${viaPc ? 'HP' : 'komputer'}</p></div></div>`}
-      <div class="hm-t n4">${seri}</div>
+      <div class="hm-t">${seri}</div>
     </div>
   </section>`;
 }

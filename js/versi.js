@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.12.2', d: '2026-12-22', kind: 'lain',
+    items: ['<b>Beranda</b> dibuat lebih tenang: papan pengumuman, angka pengguna, dan Dari Aceh sampai Papua sekarang berlatar putih.'],
+  },
+  {
     v: '1.12.1', d: '2026-12-22', kind: 'fitur',
     items: [
       '<b>Halaman Alat Bantu</b> tampil baru: kotaknya sama dengan Biaya Per Wilayah, dengan keterangan yang lebih singkat.',
