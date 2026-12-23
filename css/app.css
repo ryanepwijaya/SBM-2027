@@ -592,16 +592,14 @@ table.plain th { font-size: 12px; text-transform: uppercase; color: var(--muted)
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 @media (min-width: 1024px) { .toast { bottom: calc(28px + var(--taskbar)); } }
 
-.foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border-2); font-size: 12.5px; color: var(--faint); text-align: center; line-height: 1.6; }
-.foot p { margin: 0; }
-.foot-disc { display: flex; justify-content: center; align-items: flex-start; gap: 6px; max-width: 760px; margin: 0 auto 6px !important; color: var(--muted); }
-.foot-disc svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
-.foot-disc span { text-align: left; }
-.foot-meta { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
-.foot-meta > span { display: inline-flex; align-items: center; gap: 2px; }
-.foot-meta > span:last-child { display: inline; }
-.foot-meta .dot { color: var(--border); }
-.foot a { font-weight: 600; }
+.foot { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--border-2); font-size: 13px; line-height: 1.55; color: var(--muted); }
+.foot p { margin: 0; max-width: 520px; }
+.foot-k { display: grid; grid-template-columns: minmax(0, 1.9fr) 1fr 1fr; gap: 20px 48px; padding-bottom: 18px; }
+.foot-k b { display: block; margin-bottom: 5px; font-weight: 700; color: var(--text); }
+.foot-k a { display: block; width: fit-content; padding: 3px 0; font-weight: 500; }
+.foot-b { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-top: 14px; border-top: 1px solid var(--border-2); }
+.foot-b a { font-weight: 600; }
+@media (max-width: 719px) { .foot { padding-bottom: 20px; } .foot-k { grid-template-columns: 1fr 1fr; gap: 16px; } .foot-k > :first-child { grid-column: 1 / -1; } .foot-k a { padding: 6px 0; } .foot-b { flex-direction: column; } }
 .disc-card { border-left: 3px solid var(--gold); }
 .disc-h { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0 0 10px; }
 .disc-h svg { width: 18px; height: 18px; color: #9A6B00; }
@@ -1683,14 +1681,6 @@ tr.k-turun .pb-d, tr.k-turun .pb-p { color: var(--red); }
 
 
 /* Footer: dua kolom rapi (PC), bertumpuk rata kiri (HP) */
-.foot { text-align: left; }
-.foot-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 40px; flex-wrap: wrap; }
-.foot .foot-disc { flex: 1 1 420px; max-width: 680px; margin: 0 !important; justify-content: flex-start; }
-.foot .foot-meta { flex: 0 1 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
-.foot .foot-meta > span { display: inline-flex; align-items: center; gap: 4px; }
-.foot .foot-meta > span:last-child { display: inline; }
-@media (max-width: 719px) { .foot .foot-meta { align-items: flex-start; text-align: left; } }
-
 /* ===== Hitung Lembur / Pemeliharaan / Paket Kegiatan ===== */
 .lb-grid .iv-h, .lb-grid .iv-r { grid-template-columns: 40px minmax(240px, 320px) 76px 90px 90px 104px minmax(170px, 1fr) 36px; }
 .lb-grid .iv-h > span:nth-child(6) { display: inline-flex; align-items: center; gap: 4px; }
@@ -2123,7 +2113,7 @@ body.uj-noscroll { overflow: hidden; }
 /* ===== Paragraf penjelasan: rata kiri-kanan (seperti dokumen PMK), baris terakhir rata kiri =====
    Hanya teks penjelasan/catatan beberapa baris. Label, tombol, judul, tabel, angka, dan deskripsi kartu pendek tetap rata kiri/kanan sesuai fungsinya. */
 :is(.reg p, .reg li, .reg > .muted, .def, .points li, .disc-list li, .callout > div, .kp-foot, .kp-note, .qt-note, .tx-foot, .pb-foot,
-  .pd-it > span, .uj-mb p, .uj-mb li, .tip-body, .eff-note > div, .foot-disc, .ms-card > .muted.small, .kp-sah p, .uj-k span, .rv-items li, .ps-t) {
+  .pd-it > span, .uj-mb p, .uj-mb li, .tip-body, .eff-note > div, .ms-card > .muted.small, .kp-sah p, .uj-k span, .rv-items li, .ps-t) {
   text-align: justify; text-align-last: left; text-justify: inter-word;
   hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
 }

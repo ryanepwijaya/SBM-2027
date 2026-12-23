@@ -828,15 +828,16 @@ function isiHitung(p) {
 
 const AUTHOR = { handle: '@ryanepwijaya', url: 'https://www.threads.com/@ryanepwijaya' };
 const authorLink = (cls = '') => `<a class="${cls}" href="${AUTHOR.url}" target="_blank" rel="noopener" title="Buka Threads ${AUTHOR.handle}">${AUTHOR.handle}</a>`;
+// Kaki halaman: tidak menyebut tahun anggaran satu per satu; daftar tahunnya ada di /sbm/ (scripts/build_seo.mjs)
 function footer() {
-  const about = Y.y === 2026
-    ? 'PMK Nomor 32 Tahun 2025 tentang Standar Biaya Masukan Tahun Anggaran 2026.'
-    : 'PMK Nomor 54 Tahun 2026 tentang Standar Biaya Masukan dan KMK Nomor 296 Tahun 2026 tentang Rincian Besaran Standar Biaya Masukan (TA 2027).';
+  const th = new Date().getFullYear();
   return `<footer class="foot">
-    <div class="foot-row">
-      <p class="foot-disc">${ic('info')}<span>Aplikasi ini alat bantu baca, bukan dokumen resmi. Selalu cek ulang ke ketentuan aslinya, dan konsultasikan kebijakan internal satker dengan pejabat perbendaharaan di satker Anda. <a href="#/lainnya/aplikasi">Selengkapnya</a> · Ada angka yang keliru? <a href="#/lainnya/masukan?jenis=koreksi">Laporkan</a> · Versi teks: <a href="/sbm-2027/">SBM 2027</a>, <a href="/sbm-2026/">SBM 2026</a></span></p>
-      <div class="foot-meta"><span>Sumber: ${Y.sources} ${tip(about)}</span><span>© 2026 Dibuat oleh ${authorLink()} · Versi ${APP_VER}</span></div>
+    <div class="foot-k">
+      <div><b>Alat bantu baca, bukan dokumen resmi</b><p>Selalu cek ulang ke ketentuan aslinya, dan konsultasikan kebijakan internal satker dengan pejabat perbendaharaan di satker Anda.</p></div>
+      <nav aria-label="Bantuan"><b>Bantuan</b><a href="#/lainnya/aplikasi">Tentang aplikasi</a><a href="#/lainnya/masukan?jenis=koreksi">Laporkan angka keliru</a></nav>
+      <nav aria-label="Referensi"><b>Referensi</b><a href="#/lainnya/tentang">Dasar hukum dan PDF</a><a href="/sbm/">Versi teks semua tahun</a></nav>
     </div>
+    <div class="foot-b"><span>Sumber: ${Y.sources}</span><span>© 2026${th > 2026 ? `–${th}` : ''} Dibuat oleh ${authorLink()} · Versi ${APP_VER}</span></div>
   </footer>`;
 }
 // Penafian lengkap (halaman Tentang)

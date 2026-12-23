@@ -3,6 +3,7 @@
 //   /sbm-2027/                 daftar semua satuan biaya TA 2027
 //   /sbm-2027/<slug>/          satu satuan biaya (tabel lengkap + ketentuan) TA 2027
 //   /sbm-2026/... sama untuk TA 2026
+//   /sbm/                      daftar semua tahun; dibuat dari YEARS, jadi tahun baru ikut muncul sendiri
 // plus sitemap.xml dan robots.txt. Jalankan ulang setiap kali data/sbm*.json atau js/catalog.js berubah:
 //   node scripts/build_seo.mjs
 import fs from 'fs';
@@ -16,6 +17,7 @@ const YEARS = {
   2027: { file: 'data/sbm.json', src: 'KMK 296/2026', norm: 'PMK 54/2026', sources: 'PMK 54/2026 dan KMK 296/2026', docs: [['PMK 54/2026', 'docs/pmk-54-2026.pdf'], ['KMK 296/2026', 'docs/kmk-296-2026.pdf']] },
   2026: { file: 'data/sbm-2026.json', src: 'PMK 32/2025', norm: 'PMK 32/2025', sources: 'PMK 32/2025', docs: [['PMK 32/2025', 'docs/pmk-32-2025.pdf']] },
 };
+const TAHUN = Object.keys(YEARS).map(Number).sort((a, b) => b - a);
 const KEL_ORDER = ['C', 'A', 'B', 'D', 'P', 'E'];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,7 +61,7 @@ function page({ y, title, desc, canon, crumbs, body, alt }) {
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="32" height="32"><span>Cek <b>SBM</b></span></a>
-  <nav><a href="/sbm-2027/"${y === 2027 ? ' aria-current="page"' : ''}>SBM 2027</a><a href="/sbm-2026/"${y === 2026 ? ' aria-current="page"' : ''}>SBM 2026</a><a class="go" href="/">Buka aplikasi</a></nav>
+  <nav>${TAHUN.slice(0, 2).map((t) => `<a href="/sbm-${t}/"${y === t ? ' aria-current="page"' : ''}>SBM ${t}</a>`).join('')}<a class="go" href="/">Buka aplikasi</a></nav>
 </div></header>
 <main class="wrap">
 <nav class="crumb" aria-label="Lokasi">${crumbs.map((c, i) => (i < crumbs.length - 1 ? `<a href="${c.h.replace(SITE, '')}">${esc(c.t)}</a><span>›</span>` : `<span aria-current="page">${esc(c.t)}</span>`)).join('')}</nav>
@@ -67,8 +69,8 @@ ${body}
 ${alt ? `<p class="alt">Lihat juga versi <a href="${alt.h}">${esc(alt.t)}</a>.</p>` : ''}
 </main>
 <footer class="foot"><div class="wrap">
-  <p>Cek SBM adalah alat bantu baca, bukan dokumen resmi dan bukan aplikasi resmi instansi mana pun. Angka diambil dari ${y === 2027 ? 'PMK 54/2026 dan KMK 296/2026' : 'PMK 32/2025'}; selalu cek ulang ke peraturan aslinya.</p>
-  <p><a href="/">Buka aplikasi Cek SBM</a> · <a href="/sbm-2027/">Daftar SBM 2027</a> · <a href="/sbm-2026/">Daftar SBM 2026</a> · <a href="/#/lainnya/masukan">Beri masukan</a></p>
+  <p>Cek SBM adalah alat bantu baca, bukan dokumen resmi dan bukan aplikasi resmi instansi mana pun. Angka diambil dari ${y ? YEARS[y].sources : 'PMK dan KMK tiap tahun anggaran'}; selalu cek ulang ke peraturan aslinya.</p>
+  <p><a href="/">Buka aplikasi Cek SBM</a> · <a href="/sbm/">SBM semua tahun</a> · <a href="/#/lainnya/masukan">Beri masukan</a></p>
   <p>© ${new Date().getFullYear()} Dibuat oleh <a href="https://www.threads.com/@ryanepwijaya" rel="noopener">@ryanepwijaya</a></p>
 </div></footer>
 </body>
@@ -171,10 +173,27 @@ ${KEL_ORDER.filter((k) => byKel[k]).map((k) => `<h2>${esc(d.kelompok[k])}</h2>
   urls.push({ loc: hub, pri: '0.9' });
 }
 
+// Halaman daftar semua tahun
+{
+  const hub = `${SITE}/sbm/`;
+  write('sbm/index.html', page({
+    y: null, title: 'SBM Semua Tahun Anggaran: Versi Teks | Cek SBM',
+    desc: `Daftar Standar Biaya Masukan (SBM) per tahun anggaran dalam bentuk teks: ${TAHUN.map((t) => `SBM ${t}`).join(', ')}. Lengkap dengan dasar hukum dan PDF.`,
+    canon: hub, crumbs: [{ t: 'Cek SBM', h: `${SITE}/` }, { t: 'Semua tahun', h: hub }],
+    body: `<article>
+<p class="kick">Standar Biaya Masukan</p>
+<h1>SBM semua tahun</h1>
+<p class="lead">Pilih tahun anggarannya. Isinya sama dengan aplikasi, dalam bentuk halaman teks biasa.</p>
+<ul class="list">${TAHUN.map((t) => `<li><a href="/sbm-${t}/">SBM ${t}</a><small>Tahun Anggaran ${t}, sesuai ${esc(YEARS[t].sources)}</small></li>`).join('')}</ul>
+</article>`,
+  }));
+  urls.push({ loc: hub, pri: '0.7' });
+}
+
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${TODAY}</lastmod><priority>${u.pri}</priority></url>`).join('\n')}
 </urlset>
 `);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`halaman satuan biaya: ${count}, daftar: 2, sitemap: ${urls.length} URL`);
+console.log(`halaman satuan biaya: ${count}, daftar: ${TAHUN.length + 1}, sitemap: ${urls.length} URL`);

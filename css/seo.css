@@ -56,3 +56,4 @@ tbody tr:last-child > * { border-bottom: 0; }
 .foot { border-top: 1px solid var(--border); background: #fff; padding: 18px 0 28px; font-size: 13.5px; color: var(--muted); }
 .foot p { margin: 6px 0; }
 @media (max-width: 600px) { article { padding: 16px; border-radius: 12px; } main { padding: 12px 12px 32px; } .wrap { padding-left: 14px; padding-right: 14px; } }
+@media (max-width: 640px) { main.wrap { padding-top: 14px; padding-bottom: 24px; } header .wrap { padding-top: 10px; padding-bottom: 10px; } }
