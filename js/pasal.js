@@ -4,17 +4,17 @@
 //     (data/pmk-perjadin-ln.json, scripts/build_pasal_ln.py)
 // Tidak ada tafsiran: hasil pencarian adalah bunyi pasal apa adanya, dengan tautan ke halaman PDF aslinya.
 import { esc, norm, tip } from './store.js';
-import { ic } from './icons.js';
+import { ic, kotakTab } from './icons.js';
 
 const SETS = {
   dn: {
-    file: 'data/pmk-perjadin.json', seg: 'Dalam negeri', base: 'p113', chg: 'p119', lampT: 'Lampiran PMK 113/2012',
+    file: 'data/pmk-perjadin.json', seg: 'Dalam negeri', segD: 'PMK 113/2012, diubah PMK 119/2023', base: 'p113', chg: 'p119', lampT: 'Lampiran PMK 113/2012',
     sub: 'Cari ketentuan di PMK 113/PMK.05/2012 tentang Perjalanan Dinas Dalam Negeri sebagaimana diubah PMK 119 Tahun 2023.',
     ph: 'Kata kunci, mis. penginapan 30%, Tempat Sah, pasal 8',
     sug: ['uang harian', 'penginapan 30%', 'Tempat Sah', 'biaya riil', 'daftar pengeluaran riil', 'uang muka', 'dalam kota', 'perjalanan dinas pindah', 'biaya layanan', 'pembatalan'],
   },
   ln: {
-    file: 'data/pmk-perjadin-ln.json', seg: 'Luar negeri', base: 'l164', chg: 'l227', lampT: 'Lampiran yang berlaku',
+    file: 'data/pmk-perjadin-ln.json', seg: 'Luar negeri', segD: 'PMK 164/2015, diubah PMK 227/2016 dan PMK 181/2019', base: 'l164', chg: 'l227', lampT: 'Lampiran yang berlaku',
     sub: 'Cari ketentuan di PMK 164/PMK.05/2015 tentang Tata Cara Pelaksanaan Perjalanan Dinas Luar Negeri sebagaimana diubah PMK 227/PMK.05/2016 dan PMK 181/PMK.05/2019.',
     ph: 'Kata kunci, mis. uang harian 40%, golongan, pasal 13',
     sug: ['uang harian 40%', 'uang harian 100%', 'waktu perjalanan', 'golongan', 'klasifikasi Moda Transportasi', 'asuransi perjalanan', 'Pihak Lain', 'pengikut', 'pembatalan', 'uang representasi'],
@@ -132,7 +132,7 @@ export function viewPasal(ui, params) {
   let set = okSet(params.set);
   const S0 = SETS[set];
   const html = `<div class="page-head"><h1 class="title">Cari Pasal Perjalanan Dinas</h1><p class="subtitle"><span id="psSub">${esc(S0.sub)}</span> Pasal yang diubah ditampilkan dengan bunyi setelah perubahan. Teks disalin dari salinan PDF; yang berlaku tetap dokumen resminya, buka lewat tombol halaman PDF di tiap pasal.</p></div>
-  <div class="seg ps-set" role="tablist" aria-label="Kumpulan PMK">${PASAL_SETS.map((k) => `<a href="${qHref(q0, k)}" role="tab" data-psset="${k}" class="${k === set ? 'on' : ''}" aria-selected="${k === set}">${ic(k === 'ln' ? 'plane-takeoff' : 'map')} ${SETS[k].seg}</a>`).join('')}</div>
+  ${kotakTab(PASAL_SETS.map((k) => ({ t: SETS[k].seg, d: SETS[k].segD, i: k === 'ln' ? 'plane-takeoff' : 'map', on: k === set, href: qHref(q0, k), attr: `data-psset="${k}"` })), 'Kumpulan PMK', 'ps-set')}
   <div class="search-box ps-search">${ic('search')}<input id="psQ" type="search" value="${esc(q0)}" placeholder="${esc(S0.ph)}" autocomplete="off" enterkeyhint="search" aria-label="Cari pasal"><button id="psClear" aria-label="Hapus">${ic('x')}</button></div>
   <div class="hint-list ps-sug" id="psSug"></div>
   <div id="psOut" aria-live="polite"><div class="empty small">Memuat teks pasal…</div></div>`;

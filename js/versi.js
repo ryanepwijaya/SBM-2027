@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.13.10', d: '2026-12-23', kind: 'lain',
+    items: ['<b>Pilihan bagian halaman</b> memakai kotak besar yang sama dengan Masukan &amp; Dukungan: Cari Pasal, Biaya Per Wilayah, dan tabel yang punya beberapa bagian, mis. pengadaan kendaraan dan bahan makanan.'],
+  },
+  {
     v: '1.13.9', d: '2026-12-23', kind: 'lain',
     items: ['<b>Sudut kotak</b> di Beranda, Masukan &amp; Dukungan, dan hasil pencarian disamakan dengan halaman lain.'],
   },

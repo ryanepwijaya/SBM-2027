@@ -1,6 +1,13 @@
 // Ikon: Lucide (lucide-static v1.75.0) — https://lucide.dev — Lisensi ISC
 // Copyright (c) Lucide Contributors. Disematkan agar berfungsi offline.
 const P = {
+"motorbike": "<path d=\"m18 14-1-3\" /><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\" /><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\" /><circle cx=\"19\" cy=\"17\" r=\"3\" /><circle cx=\"5\" cy=\"17\" r=\"3\" />",
+"plug-zap": "<path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\" /><path d=\"m2 22 3-3\" /><path d=\"M7.5 13.5 10 11\" /><path d=\"M10.5 16.5 13 14\" /><path d=\"m18 3-4 4h6l-4 4\" />",
+"heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />",
+"lighthouse": "<path d=\"M12 3V2\" /><path d=\"M16.066 16.865 7 22l2-11V6a3 3 0 016 0v5l2 11\" /><path d=\"m19.792 4.5.866-.5\" /><path d=\"m19.797 13.5.866.5\" /><path d=\"M21 9h1\" /><path d=\"M3 9H2\" /><path d=\"m4.203 13.5-.866.5\" /><path d=\"M4.208 4.5 3.342 4\" /><path d=\"M5.5 22h13\" /><path d=\"m7.932 16.875 7.377-4.178\" /><path d=\"M8 11h8\" /><path d=\"M8 7h8\" />",
+"life-buoy": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m4.93 4.93 4.24 4.24\" /><path d=\"m14.83 9.17 4.24-4.24\" /><path d=\"m14.83 14.83 4.24 4.24\" /><path d=\"m9.17 14.83-4.24 4.24\" /><circle cx=\"12\" cy=\"12\" r=\"4\" />",
+"truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" />",
+"siren": "<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /><path d=\"M21 12h1\" /><path d=\"M18.5 4.5 18 5\" /><path d=\"M2 12h1\" /><path d=\"M12 2v1\" /><path d=\"m4.929 4.929.707.707\" /><path d=\"M12 12v6\" />",
 "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>",
 "sliders-horizontal": "<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>",
 "chevrons-up-down": "<path d=\"m7 15 5 5 5-5\" /><path d=\"m7 9 5-5 5 5\" />",
@@ -141,3 +148,11 @@ export function ic(name, cls = '') {
   return `<svg class="lc ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 }
 export const hasIcon = (n) => !!(P[n] || P[A[n]]);
+
+// Pilihan bagian halaman berupa kotak besar (Masukan & Dukungan, Cari Pasal, tabel berbagian).
+// items: { t judul, d keterangan, i ikon, on, href, attr }. Tanpa keterangan, kotaknya otomatis lebih ringkas.
+export function kotakTab(items, label, cls = '') {
+  const n = items.length;
+  const isi = items.map((x) => `<${x.href ? `a href="${x.href}"` : 'button type="button"'} role="tab" ${x.attr || ''} class="${x.on ? 'on' : ''}" aria-selected="${!!x.on}"><span class="fb-bi">${ic(x.i)}</span><span><b>${x.t}</b>${x.d ? `<small>${x.d}</small>` : ''}</span></${x.href ? 'a' : 'button'}>`).join('');
+  return `<div class="fb-big${items.some((x) => x.d) ? '' : ' fb-sm'}${cls ? ' ' + cls : ''}" style="--n:${n > 5 ? Math.ceil(n / 2) : n}" role="tablist" aria-label="${label}">${isi}</div>`;
+}

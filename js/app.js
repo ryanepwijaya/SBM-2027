@@ -2,7 +2,7 @@ import { ENTRIES, GROUPS, SHORTCUTS, SIFAT, KEL_ORDER, DOC_NOTES, TOL, applyYear
 import { S, Y, YEARS, switchYear, initYear, loadData, entry, entriesOf, esc, norm, ref, lampShort, fmt, valueCols, unitCol, shortCol, UNIT, rowsOfProv, rapatTiers, pdfLink, store, tip, fold, money, effPct, setEffPct, clearEff, effAll, pctTxt, setEffKey, PMKPD, REF_PD, pdRef, resetBtn, resetGuard } from './store.js';
 import { search, buildIndex, SEARCH_HINTS } from './search.js';
 import { paham, kartuHtml } from './paham.js';
-import { ic } from './icons.js';
+import { ic, kotakTab } from './icons.js';
 import { loadWilayah, suggest, resolve, routeHtml, placeLabel, routeHints, W } from './rute.js';
 import { KP, compute, formHtml, resultHtml, buildPdf, resetKP, autoMalam, summaryTxt, wizHead, wizBar, wizUpdate, wizGo, wizCols } from './hitung.js';
 import { viewMassal } from './massal.js';
@@ -1106,9 +1106,9 @@ function viewButir(id, params, anchor) {
       if (ti === 1) tier = 3;
     }
     const labels = ['Menteri/Wamen', 'Eselon I–II/JF Utama', 'Eselon III/JF Madya ke bawah', 'Uang Harian Fullboard'];
-    tabs = `<div class="tabs">${labels.map((l, k) => `<button class="tab${k === tier ? ' on' : ''}" data-tier="${k}">${l}</button>`).join('')}</div>`;
+    tabs = kotakTab(labels.map((l, k) => ({ t: l, i: ['landmark', 'award', 'users', 'wallet'][k], on: k === tier, attr: `data-tier="${k}"` })), 'Bagian tabel');
   } else if (ents.length > 1) {
-    tabs = `<div class="tabs">${ents.map((x) => `<button class="tab${x.table === ti ? ' on' : ''}" data-t="${x.table}">${esc(x.tab || x.name)}</button>`).join('')}</div>`;
+    tabs = kotakTab(ents.map((x) => ({ t: esc(x.tab || x.name), i: TAB_IC[x.key] || x.icon, on: x.table === ti, attr: `data-t="${x.table}"` })), 'Bagian tabel');
   }
 
   const big = b.tables[ti].rows.length > 12;
@@ -1177,7 +1177,7 @@ function viewButir(id, params, anchor) {
   };
 
   const tierNote = '';
-  if (id === 'L1-29') tabs = tabs.replace(/<\/div>$/, `<span class="tabs-tip">${tip('Tarif fullboard dihitung untuk 1 kamar berdua. Untuk eselon II/JF utama ke atas (1 kamar sendiri), indeks paling tinggi 1,5 kali tarif fullboard.')}</span></div>`);
+  if (id === 'L1-29') tabs = `<div class="fb-tip">${tabs}${tip('Tarif fullboard dihitung untuk 1 kamar berdua. Untuk eselon II/JF utama ke atas (1 kamar sendiri), indeks paling tinggi 1,5 kali tarif fullboard.')}</div>`;
   const pts = [...new Set(ents.flatMap((x) => x.points || []))];
   const notes = [...new Set(ents.map((x) => x.appNote).filter(Boolean))];
   const points = pts.length ? fold('Poin penting', `<ul class="points">${pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${notes.map((n) => `<div class="callout warn" style="margin-top:12px">${ic('alert')}<div>${esc(n)}</div></div>`).join('')}<div class="points-note">Diringkas dari Penjelasan ${Y.src}.</div>`, { meta: pts.length + ' poin' }) : '';
@@ -1230,7 +1230,7 @@ function viewButir(id, params, anchor) {
     }
     draw();
     $$('[data-t]').forEach((bt) => bt.onclick = () => { location.hash = `#/b/${id}?t=${bt.dataset.t}`; });
-    $$('[data-tier]').forEach((bt) => bt.onclick = () => { tier = Number(bt.dataset.tier); $$('[data-tier]').forEach((x) => x.classList.toggle('on', x === bt)); state.sort = null; draw(); });
+    $$('[data-tier]').forEach((bt) => bt.onclick = () => { tier = Number(bt.dataset.tier); $$('[data-tier]').forEach((x) => { x.classList.toggle('on', x === bt); x.setAttribute('aria-selected', x === bt); }); state.sort = null; draw(); });
     const q = $('#tblq');
     if (q) q.oninput = () => { state.filter = q.value; draw(); };
     const ps = $('#provSel');
@@ -1350,8 +1350,19 @@ function updateResults(q) {
 }
 
 /* ---------------- Daerah ---------------- */
+// Ikon pembeda tiap bagian pada butir yang punya beberapa tabel
+const TAB_IC = {
+  'kendaraan-pejabat': 'briefcase-business', 'kendaraan-operasional': 'car', 'kendaraan-bus': 'bus-front', 'kendaraan-roda2': 'motorbike', 'kendaraan-listrik': 'plug-zap',
+  'sewa-insidentil': 'clock', 'sewa-pejabat': 'briefcase-business', 'sewa-operasional': 'building-2',
+  'bama-lapas': 'lock', 'bama-tni': 'shield', 'bama-rs': 'heart-pulse', 'bama-laut': 'lighthouse', 'bama-navigasi': 'compass', 'bama-kedinasan': 'graduation-cap', 'bama-rescue': 'life-buoy',
+  'perwakilan-atk': 'paperclip', 'perwakilan-pemeliharaan': 'wrench',
+  'pemeliharaan-kendaraan-pejabat': 'briefcase-business', 'pemeliharaan-kendaraan-ops': 'car', 'pemeliharaan-kendaraan-khusus': 'truck', 'pemeliharaan-pjr': 'siren', 'pemeliharaan-kendaraan-sewa': 'key-round',
+};
 function daerahSeg(mode) {
-  return `<div class="seg"><a href="#/daerah" class="${mode === 'dn' ? 'on' : ''}">Dalam negeri<small> · per provinsi</small></a><a href="#/daerah/ln" class="${mode === 'ln' ? 'on' : ''}">Luar negeri<small> · per negara</small></a></div>`;
+  return kotakTab([
+    { t: 'Dalam negeri', d: 'Semua satuan biaya per provinsi', i: 'map', on: mode === 'dn', href: '#/daerah' },
+    { t: 'Luar negeri', d: 'Uang harian per negara dan tiket per kota', i: 'plane-takeoff', on: mode === 'ln', href: '#/daerah/ln' },
+  ], 'Wilayah');
 }
 
 /* ---------------- Rute ---------------- */
@@ -1422,7 +1433,7 @@ function viewDaerah(mode, params) {
   const seg = daerahSeg(mode);
   if (mode === 'dn') {
     const html = `
-    <div class="page-head"><h1 class="title">Biaya Per Wilayah</h1><p class="subtitle">Pilih provinsi untuk melihat semua satuan biaya SBM yang ditetapkan per provinsi, dikelompokkan per jenis biaya. Di halaman provinsi, Anda bisa menambahkan sampai 2 provinsi pembanding. Untuk luar negeri, buka tab Luar negeri.</p></div>
+    <div class="page-head"><h1 class="title">Biaya Per Wilayah</h1><p class="subtitle">Pilih provinsi untuk melihat semua satuan biaya SBM yang ditetapkan per provinsi, dikelompokkan per jenis biaya. Di halaman provinsi, Anda bisa menambahkan sampai 2 provinsi pembanding. Untuk luar negeri, pilih kotak Luar negeri.</p></div>
     ${seg}
     <div class="tbl-tools"><label class="field">${ic('search')}<input id="pq" type="search" placeholder="Cari provinsi atau kabupaten/kota, mis. jatim, surakarta…"></label></div>
     <div id="provHint"></div>
@@ -1448,7 +1459,10 @@ function viewDaerah(mode, params) {
   const html = `
   <div class="page-head"><h1 class="title">Luar Negeri</h1><p class="subtitle">Uang harian per negara dan tiket pesawat per kota tujuan, dalam US$.</p></div>
   ${seg}
-  <div class="tabs"><button class="tab${tab === 'uh' ? ' on' : ''}" data-ln="uh">Uang harian<small> per negara</small></button><button class="tab${tab === 'tiket' ? ' on' : ''}" data-ln="tiket">Tiket PP<small> dari Jakarta per kota</small></button></div>
+  ${kotakTab([
+    { t: 'Uang harian per negara', i: 'wallet', on: tab === 'uh', attr: 'data-ln="uh"' },
+    { t: 'Tiket PP dari Jakarta', i: 'plane', on: tab === 'tiket', attr: 'data-ln="tiket"' },
+  ], 'Jenis biaya')}
   <div class="tbl-tools"><label class="field">${ic('search')}<input id="lnq" type="search" placeholder="${tab === 'uh' ? 'Cari negara, mis. jepang, belanda…' : 'Cari kota, mis. tokyo, amsterdam…'}"></label><a class="btn" href="#/b/${b.id}">${ic('book')} Buka butir & penjelasan</a></div>
   <div class="chips" style="margin:-2px 0 10px">${sifatChip(b)}${refChip(b)}</div>
   <div id="lnHost"${rujAttr(b.id)}></div>`;
@@ -1775,11 +1789,10 @@ function viewFeedback(params) {
     : `<input class="fb-in" id="fb_${id}" type="text" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off">`}</label>`;
   const html = `<div class="page-head"><div class="crumb"><a href="#/lainnya">Lainnya</a></div><h1 class="title">Masukan &amp; Dukungan</h1>
     <p class="subtitle">Cek SBM disusun dari PMK dan KMK yang berlaku dan dikembangkan sendiri di waktu luang. Masukanmu membantu menjaga ketepatannya untuk semua pengguna, dan dukunganmu membantu aplikasi ini terus berjalan.</p></div>
-  <div class="fb-big" role="tablist" aria-label="Bagian halaman">${[
-    ['masukan', '#/lainnya/masukan', 'megaphone', 'Kasih masukan', 'Ada angka keliru, fitur yang kurang pas, atau ide baru'],
-    ['dukung', '#/lainnya/masukan?tab=dukung', 'hand-heart', 'Dukung Cek SBM', 'Bagikan ke rekan, atau bantu biaya hosting dan langganan Claude'],
-  ].map(([k, h, i, t, d]) => `<a href="${h}" role="tab" data-fbtab="${k}" class="${tab0 === k ? 'on' : ''}" aria-selected="${tab0 === k}"><span class="fb-bi">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}
-  </div>
+  ${kotakTab([
+    { t: 'Kasih masukan', d: 'Ada angka keliru, fitur yang kurang pas, atau ide baru', i: 'megaphone', on: tab0 === 'masukan', href: '#/lainnya/masukan', attr: 'data-fbtab="masukan"' },
+    { t: 'Dukung Cek SBM', d: 'Bagikan ke rekan, atau bantu biaya hosting dan langganan Claude', i: 'hand-heart', on: tab0 === 'dukung', href: '#/lainnya/masukan?tab=dukung', attr: 'data-fbtab="dukung"' },
+  ], 'Bagian halaman')}
   <div data-fbp="masukan" role="tabpanel"${tab0 === 'masukan' ? '' : ' hidden'}>
   <h2 class="group-title sec-h">${ic('megaphone')} Masukanmu sangat penting</h2>
   <div class="card card-pad fb-form">
