@@ -95,7 +95,7 @@ export function viewLembur(ui) {
     <div class="iv-tot"><div class="hn-sum" id="lbSum"></div><div class="iv-tot-a">${copyBtn('lbCopy', 'Salin total')}</div></div>
   </div>
   <h2 class="group-title sec-h">${ic('list')} Tarif SBM TA ${Y.y}</h2>
-  <div class="card lb-tarif"><table class="plain"><thead><tr><th>Status</th><th class="n">Uang lembur per jam</th><th class="n">Uang makan per hari</th></tr></thead><tbody>${Object.values(R).map((x) => `<tr><td>${esc(x.s || x.n)}</td><td class="n">${fmt(x.l)}</td><td class="n">${fmt(x.m)}</td></tr>`).join('')}</tbody></table>
+  <div class="card lb-tarif"><table class="plain"><thead><tr><th>Status</th><th class="n">Uang lembur per jam</th><th class="n">Uang makan per hari</th></tr></thead><tbody>${Object.values(R).map((x) => `<tr><td>${esc(x.s || x.n).replace(/\//g, '/<wbr>')}</td><td class="n">${fmt(x.l)}</td><td class="n">${fmt(x.m)}</td></tr>`).join('')}</tbody></table>
   <p class="muted small">Di hari libur kerja, uang lembur 200% dari tarif. Sumber: ${lampRef('L1-22')} dan ${lampRef('L1-30')}.</p></div>`;
   const { $, $$, toast } = ui;
   const res = (x) => `<span class="hn-x"><b>${fmt(x.total)}</b><small>Lembur ${fmt(x.lembur)}${x.lb ? ' <em>200%</em>' : ''}</small><small>Makan ${fmt(x.makan)}${x.j && x.j < 2 ? ' <em>kurang 2 jam</em>' : ''}</small></span>`;

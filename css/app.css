@@ -3087,3 +3087,5 @@ table.t th.sortable { white-space: normal; }
 .rc dt { color: var(--muted); line-height: 1.4; }
 .rc dd { margin: 0; flex: none; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) { .kp-ptab:not(.nk) > :is(.kp-ph, .kp-p) { grid-template-columns: minmax(0, 1fr) 76px 120px; gap: 8px; } .kp-ptab.nk > :is(.kp-ph, .kp-p) { grid-template-columns: minmax(0, 1fr) 120px; } }
+@media (max-width: 639px) { .lb-tarif { padding: 4px 4px 0; } .lb-tarif :is(th, td) { padding: 8px 6px; } .lb-tarif th { font-size: 11px; letter-spacing: 0; } .lb-tarif .n { width: 27%; } .lb-tarif td.n { white-space: nowrap; } }
+@media (max-width: 639px) { .ln .kp-p .kp-pn { gap: 2px; overflow: visible; } }

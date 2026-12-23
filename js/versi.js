@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.14.1', d: '2026-12-23', kind: 'lain',
+    items: ['<b>Tabel tarif di Hitung Lembur</b> tidak lagi terpotong di HP.'],
+  },
+  {
     v: '1.14.0', d: '2026-12-23', kind: 'lain',
     items: [
       '<b>Isian perjalanan lebih ringkas:</b> hanya tingkat atau golongan yang berangkat yang tampil, sisanya lewat tombol Tambah. Bagian opsional dilipat. Berlaku di Hitung Perjalanan, Perjadin (banyak tujuan), dan Perjadin Luar Negeri.',
