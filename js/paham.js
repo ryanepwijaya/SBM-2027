@@ -445,7 +445,7 @@ function cariIstilah(qRaw) {
   if (!tanya.test(m) && !singkat) return null;
   const s = m.replace(tanya, ' ').replace(/ (apa|itu|sih|dari|ya|dong|kak|min|pak|bu|sbm|adalah|dengan|dimaksud|yang|dalam|satuan|kata|istilah|apa) /g, ' ').replace(/ (apa|itu|sih|dari|ya|dong|sbm|adalah|dengan|yang|dalam|satuan|kata|istilah) /g, ' ').trim();
   const u = S.data.singkatan.find((x) => x[0].toLowerCase() === s);
-  if (u) return { chips: ['Satuan di tabel SBM'], t: `${u[0]} = ${u[1]}`, j: `Tarif bersatuan ${u[0]} dihitung ${u[1].toLowerCase().replace('/', ' per ').replace('orang', 'per orang')}.`, src: `Daftar singkatan satuan ${Y.src}.`, acts: [{ t: 'Semua singkatan', h: '#/singkatan', i: 'book-open' }] };
+  if (u) return { chips: ['Satuan di tabel SBM'], t: `${u[0]} = ${u[1]}`, j: `Tarif bersatuan ${u[0]} dihitung ${u[1].toLowerCase().replace('/', ' per ').replace('orang', 'per orang')}.`, src: `Daftar singkatan satuan ${Y.src}.`, acts: [{ t: 'Semua singkatan', h: '#/lainnya/singkatan', i: 'book-open' }] };
   if (!tanya.test(m)) return null;
   return KM.istilah.get(s) || KM.istilah.get(bakuTxt(s)) || null;
 }

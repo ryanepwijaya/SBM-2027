@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.13.6', d: '2026-12-23', kind: 'perbaikan',
+    items: ['Tombol <b>Semua singkatan</b> di hasil pencarian satuan (mis. arti OJ) sekarang membuka halaman yang benar.'],
+  },
+  {
     v: '1.13.5', d: '2026-12-23', kind: 'lain',
     items: ['Keterangan <b>Dukung Cek SBM</b> diperjelas: untuk hosting dan langganan Claude.'],
   },
