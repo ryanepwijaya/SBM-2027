@@ -2903,6 +2903,8 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .jw-b p { margin: 7px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 .jw-b .jw-s { margin: 0; }
 .jw-b .jw-src { font-size: 12.5px; }
+.jw-b .jw-j { margin: 5px 0 14px; font-size: 15.5px; line-height: 1.55; color: var(--text); }
+.jw-b .jw-k { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .jw-n { font-size: 29px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--navy); font-variant-numeric: tabular-nums; }
 [data-theme="dark"] .jw-n { color: var(--gold-2); }
 .jw-n small { margin-left: 8px; font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--muted); }

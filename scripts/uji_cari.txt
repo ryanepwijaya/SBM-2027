@@ -309,7 +309,7 @@ uang dinas kapan cair | p:13
 pakai uang sendiri dulu boleh | p:13
 berangkat dari kampung halaman pas cuti | p:8
 habis cuti langsung dinas | p:8
-tempat sah itu apa | p:8
+tempat sah itu apa | p:1
 biaya bagasi dibayar? | p:8
 biaya admin traveloka | p:8
 dinas kurang dari 8 jam | p:6
@@ -497,7 +497,7 @@ uang saku mahasiswa magang | e:magang
 biaya hidup tugas belajar bandung | e:beasiswa
 dinas ke malaysia 3 hari golongan c | d:Malaysia
 uang harian new york | e:uh-ln
-visa dinas siapa yang bayar | p:11
+visa dinas siapa yang bayar | p:11 p:13
 tiket pesawat ke jeddah | e:tiket-ln
 pindah tugas jauh, barang diangkut pakai kapal | e:pengepakan a:pindah
 istri belum ikut pindah bisa nyusul? | p:17
@@ -521,3 +521,451 @@ invoice sewa gedung pajaknya | a:pajak a:invoice
 perbandingan tarif 2026 dan 2027 | a:perubahan
 bikin daftar honor narasumber | a:honor e:honor-narasumber
 buat rab fullboard 3 hari 40 orang | a:kegiatan e:rapat
+
+# --- tanya jawab ketentuan (t: = judul kartu di js/paham-tanya.js)
+rapat cuma sejam boleh pesan snack gak | t:Rapat_berapa_lama_baru_boleh_ada_konsumsi?
+minimal berapa jam rapat baru dapat konsumsi | t:Rapat_berapa_lama_baru_boleh_ada_konsumsi?
+zoom meeting dapat konsumsi gak | t:Rapat_online,_konsumsinya_bagaimana?
+rapat daring boleh beli makan siang? | t:Rapat_online,_konsumsinya_bagaimana?
+rapat internal satu unit boleh ada makan | t:Rapat_dengan_siapa_yang_boleh_ada_makan_dan_snack?
+rapat sama eselon 1 lain dapat konsumsi | t:Rapat_dengan_siapa_yang_boleh_ada_makan_dan_snack?
+rapat koordinasi tingkat menteri itu yang gimana | t:Kapan_disebut_rapat_koordinasi_tingkat_menteri?
+konsumsi diklat buat diklat apa aja | t:Konsumsi_diklat_untuk_diklat_yang_seperti_apa?
+beda fullboard sama fullday apa ya | t:Apa_bedanya_fullboard,_fullday,_dan_halfday?
+fullboard fullday halfday bedanya | t:Apa_bedanya_fullboard,_fullday,_dan_halfday?
+fullboard sekamar berdua ya | t:Fullboard,_sekamar_sendiri_atau_berdua?
+kamar fullboard boleh sendiri gak | t:Fullboard,_sekamar_sendiri_atau_berdua?
+fullday dapat uang harian gak | t:Rapat_fullboard,_fullday,_atau_halfday_dapat_uang_harian?
+halfday dalam kota dapat uang harian | t:Rapat_fullboard,_fullday,_atau_halfday_dapat_uang_harian?
+datang H-1 acara fullboard dibiayai gak | t:Datang_sehari_sebelum_atau_pulang_sehari_sesudah_acara,_dibiayai?
+peserta pulang besoknya setelah acara boleh nginep | t:Datang_sehari_sebelum_atau_pulang_sehari_sesudah_acara,_dibiayai?
+halfday boleh di luar kota gak | t:Fullday_atau_halfday_boleh_di_luar_kota?
+kapan boleh rapat di hotel | t:Kapan_boleh_rapat_di_luar_kantor_atau_di_hotel?
+syarat rapat di luar kantor | t:Kapan_boleh_rapat_di_luar_kantor_atau_di_hotel?
+sewa gedung udah termasuk sound system belum | t:Sewa_gedung_pertemuan_sudah_termasuk_apa_saja?
+sewa gedung termasuk apa aja | t:Sewa_gedung_pertemuan_sudah_termasuk_apa_saja?
+narasumber internal dapat honor gak | t:Narasumber_dari_kantor_sendiri_dapat_honor?
+narsum dari unit sendiri honornya | t:Narasumber_dari_kantor_sendiri_dapat_honor?
+1 jam narasumber berapa menit | t:Satu_jam_narasumber_itu_berapa_menit?
+narsum online dibayar gak | t:Narasumber_online_dapat_honor?
+narasumber lewat zoom dapat honor | t:Narasumber_online_dapat_honor?
+honor narasumber dibayar panitia atau kantor asal | t:Siapa_yang_membayar_honor_narasumber?
+narasumber diklat pakai honor apa | t:Narasumber_di_acara_diklat_pakai_honor_yang_mana?
+mc kapan dapat honor | t:Kapan_pembawa_acara_(MC)_dapat_honor?
+syarat honor mc | t:Kapan_pembawa_acara_(MC)_dapat_honor?
+kapan panitia seminar bisa dapat honor | t:Kapan_panitia_dapat_honor?
+maksimal panitia yang dapat honor berapa orang | t:Panitia_yang_dapat_honor_paling_banyak_berapa_orang?
+jumlah panitia seminar maksimal | t:Panitia_yang_dapat_honor_paling_banyak_berapa_orang?
+panitia non asn dapat honor? | t:Panitia_dari_non_ASN_dapat_honor?
+narasumber praktisi itu siapa aja | t:Narasumber_pakar_atau_praktisi_itu_siapa?
+narasumber kelas a itu siapa | t:Narasumber_kelas_A,_B,_dan_C_itu_siapa?
+kelas b narasumber siapa saja | t:Narasumber_kelas_A,_B,_dan_C_itu_siapa?
+jadi saksi ahli tapi pengundang gak kasih honor | t:Pengundang_tidak_memberi_honor_saksi_ahli,_lalu_bagaimana?
+saksi ahli praktisi honornya ikut mana | t:Saksi_ahli_dari_pakar_atau_praktisi,_honornya_mengacu_ke_mana?
+honor beracara buat siapa kapan dikasih | t:Kapan_honor_beracara_dapat_diberikan?
+ppk pegang 2 dipa honornya gimana | t:KPA_atau_PPK_pegang_lebih_dari_satu_DIPA,_honornya_bagaimana?
+kpa merangkap dua dipa | t:KPA_atau_PPK_pegang_lebih_dari_satu_DIPA,_honornya_bagaimana?
+jumlah spk maksimal berapa orang | t:Staf_pengelola_keuangan_(SPK)_paling_banyak_berapa_orang?
+staf pengelola keuangan maksimal berapa | t:Staf_pengelola_keuangan_(SPK)_paling_banyak_berapa_orang?
+total honor pengelola keuangan maksimal setahun | t:Total_honor_pengelola_keuangan_setahun_dibatasi_berapa?
+honor ppk dihitung dari pagu apa | t:Honor_pengelola_keuangan_dihitung_dari_apa?
+dasar hitung honor bendahara | t:Honor_pengelola_keuangan_dihitung_dari_apa?
+ppk digabung staf pengelolanya gimana | t:Ada_penggabungan_PPK_di_tengah_tahun,_staf_pengelolanya_bagaimana?
+pokja dapat honor mulai paket ke berapa | t:Pokja_pemilihan_dapat_honor_setelah_berapa_paket?
+batas honor pengadaan setahun | t:Honor_pengadaan_setahun_paling_banyak_berapa?
+honor pokja setahun maksimal | t:Honor_pengadaan_setahun_paling_banyak_berapa?
+pejabat pengadaan punya tunjangan fungsional masih dapat honor? | t:Pejabat_pengadaan_sudah_dapat_tunjangan_fungsional,_honornya?
+kapan pa dapat honor pengadaan | t:Kapan_Pengguna_Anggaran_dapat_honor_pengadaan?
+honor ukpbj kapan bisa dikasih | t:Perangkat_UKPBJ_selalu_dapat_honor?
+jumlah pengelola pnbp maksimal | t:Pengelola_PNBP_yang_dapat_honor_paling_banyak_berapa?
+jumlah pengelola sai maksimal berapa orang | t:Pengelola_SAI_yang_dapat_honor_berapa_orang?
+pengelola sai boleh dapat honor tim pelaksana kegiatan juga? | t:Pengelola_SAI_boleh_pakai_honor_tim_pelaksana_kegiatan?
+penyimpan barang maksimal berapa orang yang dapat honor | t:Pengurus_atau_penyimpan_barang_yang_dapat_honor_berapa_orang?
+pembantu peneliti boleh dapat lembur juga gak | t:Honor_pembantu_peneliti_boleh_barengan_uang_lembur?
+ump lebih tinggi dari honor pembantu lapangan | t:Upah_minimum_daerah_lebih_tinggi_dari_honor_pembantu_lapangan?
+komite penelitian maksimal berapa orang | t:Honor_komite_atau_reviewer_penelitian_paling_banyak_berapa?
+honor kegiatan pendidikan tinggi sumber dananya dari mana | t:Honor_kegiatan_pendidikan_tinggi_dibayar_dari_mana?
+dosen kapan dapat honor nguji skripsi | t:Dosen_dapat_honor_akademik_kalau_bagaimana?
+umr lebih besar dari honor penyuluh non pns | t:Upah_minimum_lebih_tinggi_dari_honor_penyuluh?
+rohaniwan online dapat honor gak | t:Rohaniwan_pelantikan_online_dapat_honor?
+syarat sk tim dapat honor | t:Syarat_tim_yang_boleh_diberi_honor_apa_saja?
+tim seperti apa yang boleh dikasih honor | t:Syarat_tim_yang_boleh_diberi_honor_apa_saja?
+satu orang maksimal dapat berapa honor tim | t:Satu_orang_boleh_terima_berapa_honor_tim?
+eselon 3 boleh terima berapa honor tim setahun | t:Satu_orang_boleh_terima_berapa_honor_tim?
+maksimal anggota tim berapa orang | t:Anggota_tim_paling_banyak_berapa_orang?
+sekretariat tim maksimal berapa | t:Sekretariat_tim_paling_banyak_berapa_orang?
+tim udah 3 tahun jalan terus masih boleh honor? | t:Tim_sudah_berjalan_3_tahun_berturut-turut?
+honor reviewer jurnal | t:Mitra_bestari_(peer_review)_jurnal_dibayar_berapa?
+yang bayar honor penulis artikel siapa | t:Honor_penulis_artikel_dibayar_siapa?
+panitia konferensi internasional dapat honor sama uang harian sekaligus | t:Panitia_acara_internasional_boleh_dapat_uang_harian_juga?
+pengawas ujian dapat transpor lagi gak | t:Honor_pengawas_ujian_sudah_termasuk_transpor?
+koreksi ujian pakai komputer dapat honor pemeriksa? | t:Ujian_diperiksa_mesin,_pemeriksanya_dapat_honor?
+penceramah diklat itu siapa | t:Penceramah_diklat_itu_siapa?
+1 jp berapa menit | t:Satu_jam_pelajaran_(JP)_diklat_berapa_menit?
+jam pelajaran diklat berapa menit | t:Satu_jam_pelajaran_(JP)_diklat_berapa_menit?
+widyaiswara internal ngajar dapat honor? | t:Pengajar_diklat_dari_kantor_sendiri_dapat_honor?
+pengajar dari unit sendiri dapat honor | t:Pengajar_diklat_dari_kantor_sendiri_dapat_honor?
+pengajar diklat luar satker boleh dibayar? | t:Pengajar_diklat_dari_luar_satker_boleh?
+panitia diklat maksimal berapa orang | t:Panitia_diklat_yang_dapat_honor_berapa_orang?
+panitia diklat daring dapat honor gak | t:Panitia_diklat_online_dapat_honor?
+revisi modul diklat dapat honor? | t:Merevisi_modul_lama,_dapat_honor_modul?
+uang harian diklat buat diklat apa | t:Uang_harian_diklat_untuk_diklat_yang_mana?
+satpam dapat thr gak | t:Satpam,_pengemudi,_dan_pramubakti_dapat_THR?
+pengemudi kantor dapat gaji ke 13? | t:Satpam,_pengemudi,_dan_pramubakti_dapat_THR?
+satpam outsourcing honornya boleh ditambah? | t:Satpam_atau_petugas_kebersihan_lewat_pihak_ketiga,_honornya_boleh_ditambah?
+bpjs satpam dari anggaran mana | t:BPJS_satpam_dan_pramubakti_dianggarkan_dari_mana?
+iuran bpjs pramubakti | t:BPJS_satpam_dan_pramubakti_dianggarkan_dari_mana?
+umr lebih tinggi dari honor satpam gimana | t:Upah_minimum_lebih_tinggi_dari_honor_satpam?
+ump di atas honor pramubakti | t:Upah_minimum_lebih_tinggi_dari_honor_satpam?
+uang makan pns dihitung hari apa | t:Uang_makan_ASN_dihitung_per_hari_apa?
+lembur minimal berapa jam biar dapat uang makan | t:Lembur_berapa_jam_baru_dapat_uang_makan?
+satpam lembur dapat uang makan kapan | t:Satpam_dan_pengemudi_lembur,_kapan_dapat_uang_makan?
+lembur harus pakai surat perintah gak | t:Lembur_harus_ada_surat_perintah?
+satpam outsourcing lembur dapat uang lembur gak | t:Satpam_atau_pengemudi_outsourcing_dapat_uang_lembur_SBM_ini?
+susu penambah daya tahan tubuh buat siapa | t:Makanan_penambah_daya_tahan_tubuh_untuk_siapa?
+setahun dapat berapa baju seragam | t:Seragam_setahun_dapat_berapa_setel?
+seragam dinas berapa setel per tahun | t:Seragam_setahun_dapat_berapa_setel?
+harga pdl berapa | t:Pakaian_dinas_lapangan_(PDL)_dan_upacara_(PDU)_berapa?
+pdu itu berapa | t:Pakaian_dinas_lapangan_(PDL)_dan_upacara_(PDU)_berapa?
+kantor boleh beli seragam pegawai gak | t:Semua_kantor_boleh_menganggarkan_pakaian_dinas_pegawai?
+pakaian dinas udah sama ongkos jahit? | t:Pakaian_dinas_sudah_termasuk_ongkos_jahit?
+seragam satpam udah termasuk sepatu? | t:Seragam_satpam_sudah_termasuk_sepatu_dan_atribut?
+dinas ke beberapa tempat dalam satu kota transpornya gimana | t:Dinas_ke_beberapa_lokasi_di_kota_yang_sama,_transpor_lokalnya_bagaimana?
+negara tujuan gak ada di daftar uang harian | t:Negara_tujuan_tidak_ada_di_tabel_uang_harian?
+ajudan nginep di hotel menteri boleh gak | t:Hotel_menteri_mahal,_ajudan_menginap_di_mana?
+hotel acara presiden lebih mahal dari sbm | t:Acara_dihadiri_kepala_negara,_hotelnya_melebihi_SBM?
+tiket pesawat udah termasuk pajak bandara? | t:Tiket_pesawat_SBM_sudah_termasuk_apa?
+harga tiket sbm termasuk apa aja | t:Tiket_pesawat_SBM_sudah_termasuk_apa?
+tiket luar negeri termasuk apa | t:Tiket_luar_negeri_sudah_termasuk_apa?
+taksi bandara lebih mahal dari sbm | t:Taksi_ke_bandara_lebih_mahal_dari_SBM?
+jakarta ke bogor lebih mahal dari sbm | t:Jakarta_ke_Bodetabek_lebih_mahal_dari_SBM?
+kabupatennya gak ada di tabel transpor darat | t:Kabupaten_tujuan_belum_ada_di_tabel_transpor_darat?
+acara masih satu komplek kantor dapat transpor gak | t:Kegiatan_masih_satu_kompleks_kantor,_dapat_transpor?
+pakai mobil dinas dapat uang transpor? | t:Naik_kendaraan_dinas,_dapat_transpor_dalam_kota?
+panitia gak kasih transpor kantor boleh bayar? | t:Penyelenggara_tidak_memberi_transpor,_kantor_pengirim_boleh?
+transpor lokal lebih mahal dari sbm | t:Transpor_dalam_kota_lebih_mahal_dari_SBM?
+jaksel ke jakpus dihitung dalam kota gak | t:Jakarta_Selatan_ke_Jakarta_Pusat_dihitung_dalam_kota?
+tiket pindah luar negeri mencakup apa | t:Tiket_pindah_tugas_ke_luar_negeri_mencakup_apa?
+cross posting antar perwakilan tiketnya gimana | t:Pindah_antarperwakilan_(cross-posting),_harga_tiketnya_dari_mana?
+biaya angkut barang pindah udah termasuk packing? | t:Biaya_angkut_barang_pindahan_sudah_termasuk_apa?
+sewa mobil udah termasuk bensin? | t:Sewa_mobil_sudah_termasuk_bensin_dan_sopir?
+sewa mobil include supir gak | t:Sewa_mobil_sudah_termasuk_bensin_dan_sopir?
+sewa hiace pakai tarif apa | t:Sewa_mobil_lebih_dari_7_kursi_(Hiace,_Elf)?
+sewa elf berapa | t:Sewa_mobil_lebih_dari_7_kursi_(Hiace,_Elf)?
+siapa yang boleh sewa kendaraan harian | t:Siapa_yang_boleh_memakai_sewa_kendaraan_harian?
+mobil sewaan rusak siapa yang bayar servis | t:Mobil_sewaan_kantor_rusak,_biaya_servisnya?
+biaya operasional mobil sewa buat apa | t:Kendaraan_sewaan,_biaya_operasionalnya_untuk_apa?
+udah sewa mobil boleh beli mobil lagi gak | t:Sudah_sewa_kendaraan,_boleh_beli_lagi?
+beli mobil listrik termasuk charger gak | t:Beli_mobil_listrik_sudah_termasuk_pasang_charger?
+pemeliharaan mobil dinas termasuk bensin gak | t:Pemeliharaan_kendaraan_dinas_sudah_termasuk_bensin?
+mobil dinas turun mesin | t:Kendaraan_dinas_rusak_berat_atau_turun_mesin?
+renovasi gedung maksimal rusak berapa persen | t:Perbaikan_gedung_sampai_tingkat_kerusakan_berapa?
+gedung sewa boleh dipelihara pakai apbn | t:Gedung_sewa_atau_pinjam_pakai_boleh_dibiayai_pemeliharaannya?
+pemeliharaan genset termasuk solar | t:Pemeliharaan_genset_sudah_termasuk_solar?
+sewa fotokopi termasuk tinta? | t:Sewa_mesin_fotokopi_sudah_termasuk_toner?
+keperluan sehari hari kantor itu apa aja | t:Kebutuhan_dasar_perkantoran_itu_untuk_beli_apa_saja?
+ganti kursi meja semua pegawai boleh? | t:Ganti_meja_kursi_pegawai_boleh_untuk_semua_orang?
+penerjemah buat siapa | t:Biaya_penerjemah_untuk_siapa?
+anak magang dapat uang harian gak | t:Magang_seperti_apa_yang_dapat_uang_harian?
+bantuan sekolah anak diplomat sampai sma? | t:Bantuan_sekolah_anak_di_luar_negeri_sampai_jenjang_apa?
+beasiswa mencakup apa aja | t:Bantuan_beasiswa_mencakup_apa_saja?
+tubel biaya sendiri dapat beasiswa gak | t:Tugas_belajar_biaya_mandiri_dapat_bantuan_beasiswa_ini?
+beasiswa boleh lebih dari sbm | t:Beasiswa_boleh_lebih_tinggi_dari_SBM?
+bahan makanan rescue boleh makanan jadi | t:Bahan_makanan_tim_rescue_boleh_makanan_siap_saji?
+sbm itu apa sih | t:Apa_itu_Standar_Biaya_Masukan_(SBM)?
+apa itu standar biaya masukan | t:Apa_itu_Standar_Biaya_Masukan_(SBM)?
+beda batas tertinggi sama dapat dilampaui | t:Apa_bedanya_batas_tertinggi_dan_dapat_dilampaui?
+sbm boleh dilampaui gak | t:Apa_bedanya_batas_tertinggi_dan_dapat_dilampaui?
+sbm ini buat tahun berapa | t:SBM_ini_berlaku_untuk_tahun_berapa?
+sbm ngatur apa aja | t:SBM_mengatur_satuan_biaya_apa_saja? @2027
+efisiensi anggaran di sbm | t:Apa_pesan_efisiensi_di_ketentuan_SBM?
+wajib beli produk umkm gak | t:Belanja_harus_mengutamakan_produk_UMKM?
+siapa yang ngawasin sbm | t:Siapa_yang_mengawasi_penggunaan_SBM?
+spj perjadin ikut aturan mana | t:Pertanggungjawaban_perjalanan_dinas_ikut_aturan_mana?
+perjalanan dinas pakai pmk berapa | t:Pertanggungjawaban_perjalanan_dinas_ikut_aturan_mana?
+tujuan perjalanan dinas apa aja | t:Perjalanan_dinas_boleh_untuk_keperluan_apa_saja?
+dinas boleh buat keperluan apa | t:Perjalanan_dinas_boleh_untuk_keperluan_apa_saja?
+isi surat tugas apa aja | t:Surat_tugas_minimal_memuat_apa?
+tanda tangan surat tugas boleh didelegasikan | t:Penerbitan_surat_tugas_bisa_didelegasikan?
+siapa yang nentuin kelas pesawat di spd | t:Siapa_yang_menentukan_kelas_transpor_dan_tingkat_biaya_di_SPD?
+undangan harus nulis biaya ditanggung siapa gak | t:Undangan_rapat_harus_menyebut_siapa_yang_menanggung_biaya?
+peserta rapat boleh nginep satu hotel | t:Peserta_rapat_boleh_menginap_di_hotel_yang_sama?
+dinas dadakan dibayar kapan | t:Dinas_mendadak,_biayanya_dibayar_kapan?
+pesawat delay harus bikin surat apa | t:Pesawat_delay_atau_tugas_diperpanjang,_suratnya_apa?
+anak umur 26 masih ditanggung pindah gak | t:Anak_umur_berapa_yang_masih_ditanggung_saat_pindah_tugas?
+pindah boleh bawa art | t:Pindah_tugas_boleh_membawa_asisten_rumah_tangga?
+biaya pindah tugas dapat apa aja | t:Biaya_pindah_tugas_terdiri_dari_apa_saja?
+biaya pindah ditanggung kantor lama apa baru | t:Pindah_tugas_dibayar_kantor_lama_atau_kantor_baru?
+pindah deket biaya barangnya berapa | t:Pindah_jarak_dekat,_biaya_angkut_barangnya_berapa?
+pindah kurang dari 1 jam ongkos barang | t:Pindah_jarak_dekat,_biaya_angkut_barangnya_berapa?
+ngukur jarak pindah pakai apa | t:Jarak_pindah_tugas_diukur_dari_mana?
+pensiun pulang kampung dapat biaya pindah | t:Pensiun_dan_pulang_kampung,_dapat_biaya_pindah?
+spj pindah tugas berkasnya apa | t:Berkas_pertanggungjawaban_pindah_tugas_apa_saja?
+beli tiket lewat travel agent boleh gak | t:Tiket_dan_hotel_boleh_lewat_travel_atau_EO?
+harga travel lebih mahal dari harga resmi | t:Harga_di_kontrak_travel_boleh_di_atas_harga_resmi?
+dokumen pembatalan dinas apa aja | t:Pembatalan_dinas,_dokumennya_apa_saja?
+uang dinas paling cepat cair kapan | t:Kapan_uang_dinas_paling_cepat_bisa_cair?
+lupa geotagging gimana | t:Lupa_atau_gagal_geotagging?
+geotagging kapan aja | t:Geotagging_dilakukan_kapan_saja?
+transit harus geotagging gak | t:Transit_perlu_geotagging?
+golongan 1 boleh dinas gak | t:Golongan_I_boleh_ikut_dinas?
+kapan perlu spd | t:Kapan_surat_tugas_perlu_SPD?
+masyarakat ikut dinas masuk tingkat apa | t:Ajudan,_tenaga_ahli,_atau_masyarakat_ikut_dinas,_masuk_tingkat_apa?
+ajudan dinas ikut golongan apa | t:Ajudan,_tenaga_ahli,_atau_masyarakat_ikut_dinas,_masuk_tingkat_apa?
+istri boleh ikut dinas ke luar negeri | t:Istri_atau_suami_boleh_ikut_dinas_ke_luar_negeri?
+perjalanan ke luar negeri dihitung berapa hari | t:Lama_perjalanan_ke_luar_negeri_dihitung_berapa_hari?
+transit nginep ke luar negeri uang hariannya berapa persen | t:Transit_perlu_menginap,_uang_hariannya_berapa_persen?
+biaya visa bisa diganti | t:Biaya_visa_boleh_dibayarkan?
+siapa yang dapat uang representasi luar negeri | t:Siapa_yang_dapat_uang_representasi_di_luar_negeri?
+pesawat pulang dari luar negeri delay dapat tambahan uang harian | t:Penerbangan_pulang_dari_luar_negeri_tertunda,_tambahan_uang_hariannya?
+sakit di luar negeri siapa yang bayar | t:Sakit_saat_dinas_di_luar_negeri,_siapa_yang_menanggung?
+batas spj dinas luar negeri | t:Batas_waktu_SPJ_perjalanan_dinas_luar_negeri?
+pindah ke luar negeri uang harian berapa hari | t:Pindah_tugas_ke_luar_negeri,_uang_hariannya_berapa_hari?
+pindah luar negeri bawa baby sitter | t:Pindah_ke_luar_negeri_boleh_membawa_pengasuh_anak?
+dinas luar negeri pakai ls atau up | t:Dinas_luar_negeri_dibayar_lewat_LS_atau_UP?
+berkas uang muka dinas luar negeri | t:Uang_muka_dinas_luar_negeri,_berkasnya_apa_saja?
+dinas luar negeri batal biaya apa yang diganti | t:Dinas_luar_negeri_batal,_biaya_apa_yang_bisa_dibebankan?
+isi surat tugas luar negeri | t:Surat_tugas_ke_luar_negeri_memuat_apa_saja?
+
+# --- arti istilah
+apa itu lumpsum | t:Lumpsum
+lumpsum itu apa sih | t:Lumpsum
+arti at cost | t:Biaya_riil
+biaya riil maksudnya apa | t:Biaya_riil
+ppk itu apa | t:PPK_(Pejabat_Pembuat_Komitmen)
+kepanjangan kpa | t:KPA_(Kuasa_Pengguna_Anggaran)
+apa itu spd | t:SPD_(Surat_Perjalanan_Dinas)
+detasering itu apa | t:Detasering_(pengumandahan)
+apa itu tempat kedudukan | t:Tempat_kedudukan
+apa itu daftar pengeluaran riil | t:Daftar_Pengeluaran_Riil
+dpr itu apa | t:Daftar_Pengeluaran_Riil
+apa itu fullboard | t:Paket_fullboard
+fullday itu apa | t:Paket_fullday
+halfday artinya apa | t:Paket_halfday
+ukpbj itu apa | t:UKPBJ
+kepanjangan sai | t:SAI
+apa itu pmks | t:PMKS
+exit permit itu apa | t:Exit_permit
+apa itu uang harian | t:Uang_harian
+apa itu uang representasi | t:Uang_representasi
+perhitungan rampung itu apa | t:Perhitungan_rampung
+apa itu geotagging | t:Geotagging
+arti OH | t:OH_=_Orang/Hari
+oj itu apa | t:OJ_=_Orang/Jam
+kepanjangan OB | t:OB_=_Orang/Bulan
+apa itu OP | t:OP_=_
+pihak lain itu siapa | t:Pihak_lain
+apa itu uang persediaan | t:UP_(Uang_Persediaan)
+siapa yang tanda tangan spd | t:Siapa_yang_menerbitkan_SPD?
+narasumber dari kanwil lain dapat honor ga | t:Narasumber_dari_kantor_sendiri_dapat_honor?
+panitia 10 orang peserta 50 boleh dapat honor semua | t:Panitia_yang_dapat_honor_paling_banyak_berapa_orang?
+acara fullboard peserta dapat uang saku | t:Rapat_fullboard,_fullday,_atau_halfday_dapat_uang_harian?
+harga pasar lebih tinggi dari sbm | t:Apa_bedanya_batas_tertinggi_dan_dapat_dilampaui?
+visa jepang siapa bayar | t:Biaya_visa_boleh_dibayarkan?
+honor tim boleh dobel sama tukin | t:Satu_orang_boleh_terima_berapa_honor_tim?
+hp mati ga bisa geotagging | t:Lupa_atau_gagal_geotagging?
+satuan OJ | t:OJ_=_Orang/Jam
+
+# --- uji buta: ditulis tanpa melihat kamus, sasaran diperiksa satu per satu
+rapat dari pagi sampai sore dapat makan berapa kali | t:Rapat_berapa_lama_baru_boleh_ada_konsumsi?
+rapat sama bps dapat nasi kotak gak | t:Rapat_dengan_siapa_yang_boleh_ada_makan_dan_snack?
+rapat hybrid boleh beli snack | t:Rapat_online,_konsumsinya_bagaimana?
+paket meeting 5 jam namanya apa | t:Apa_bedanya_fullboard,_fullday,_dan_halfday?
+fullboard eselon 2 sekamar sendiri boleh | t:Fullboard,_sekamar_sendiri_atau_berdua?
+gedung kapasitas 100 orang bisa disewa | t:Sewa_gedung_pertemuan_sudah_termasuk_apa_saja?
+narasumber ngomong 90 menit dihitung berapa jam | t:Satu_jam_narasumber_itu_berapa_menit?
+narasumber rekaman video dapat honor | t:Narasumber_online_dapat_honor?
+dosen ui jadi narasumber | t:Narasumber_dari_kantor_sendiri_dapat_honor?
+panitia acara internal kemenkeu dapat honor? | t:Kapan_panitia_dapat_honor?
+pengadaan honor maksimal 44 juta itu apa | t:Honor_pengadaan_setahun_paling_banyak_berapa?
+spk itu berapa orang sih maksimalnya | t:Staf_pengelola_keuangan_(SPK)_paling_banyak_berapa_orang?
+ppk merangkap 3 dipa | t:KPA_atau_PPK_pegang_lebih_dari_satu_DIPA,_honornya_bagaimana?
+petugas pnbp 8 orang boleh semua dikasih honor | t:Pengelola_PNBP_yang_dapat_honor_paling_banyak_berapa?
+operator sai berapa orang | t:Pengelola_SAI_yang_dapat_honor_berapa_orang?
+honor jaga gudang barang berapa orang | t:Pengurus_atau_penyimpan_barang_yang_dapat_honor_berapa_orang?
+pembimbing tesis honornya | t:Dosen_dapat_honor_akademik_kalau_bagaimana?
+nguji sidang skripsi diluar bkd | t:Dosen_dapat_honor_akademik_kalau_bagaimana?
+penyuluh lulusan sma umrnya lebih gede | t:Upah_minimum_lebih_tinggi_dari_honor_penyuluh?
+tim lintas kementerian maksimal berapa anggota | t:Anggota_tim_paling_banyak_berapa_orang?
+tim jalan terus tiap tahun gimana | t:Tim_sudah_berjalan_3_tahun_berturut-turut?
+reviewer jurnal nasional | t:Mitra_bestari_(peer_review)_jurnal_dibayar_berapa?
+penulis artikel majalah kantor dibayar? | t:Honor_penulis_artikel_dibayar_siapa?
+satu jp itu 45 menit ya | t:Satu_jam_pelajaran_(JP)_diklat_berapa_menit?
+widyaiswara dapat honor ngajar | t:Pengajar_diklat_dari_kantor_sendiri_dapat_honor?
+modul diklat direvisi sedikit dapat honor? | t:Merevisi_modul_lama,_dapat_honor_modul?
+satpam dapat bpjs | t:BPJS_satpam_dan_pramubakti_dianggarkan_dari_mana?
+gaji satpam di bawah umr | t:Upah_minimum_lebih_tinggi_dari_honor_satpam?
+lembur 1 jam dapat uang makan gak | t:Lembur_berapa_jam_baru_dapat_uang_makan?
+uang makan dihitung kalender apa hari kerja | t:Uang_makan_ASN_dihitung_per_hari_apa?
+petugas lab dapat susu | t:Makanan_penambah_daya_tahan_tubuh_untuk_siapa?
+dokter dapat jas berapa | t:Seragam_setahun_dapat_berapa_setel?
+baju satpam termasuk topi gak | t:Seragam_satpam_sudah_termasuk_sepatu_dan_atribut?
+kantor baru mau bikin seragam syaratnya apa | t:Semua_kantor_boleh_menganggarkan_pakaian_dinas_pegawai?
+kunjungan ke 3 tempat di surabaya transpornya gimana | t:Dinas_ke_beberapa_lokasi_di_kota_yang_sama,_transpor_lokalnya_bagaimana?
+dinas ke uganda uang hariannya ikut mana | t:Negara_tujuan_tidak_ada_di_tabel_uang_harian?
+airport tax masuk tiket gak | t:Tiket_pesawat_SBM_sudah_termasuk_apa?
+naik mobil sendiri ke bandara dapat taksi? | t:Taksi_ke_bandara_lebih_mahal_dari_SBM?
+taksi ke bandara 400 ribu gimana | t:Taksi_ke_bandara_lebih_mahal_dari_SBM?
+kegiatan di gedung sebelah kantor dapat uang transpor | t:Kegiatan_masih_satu_kompleks_kantor,_dapat_transpor?
+jakbar ke jaktim dapat uang transpor dalam kota | t:Jakarta_Selatan_ke_Jakarta_Pusat_dihitung_dalam_kota?
+naik speedboat dalam kabupaten | t:Transpor_dalam_kota_lebih_mahal_dari_SBM?
+barang pindahan udah termasuk kuli? | t:Biaya_angkut_barang_pindahan_sudah_termasuk_apa?
+sewa mobil 12 kursi | t:Sewa_mobil_lebih_dari_7_kursi_(Hiace,_Elf)?
+bensin mobil sewaan ditanggung? | t:Sewa_mobil_sudah_termasuk_bensin_dan_sopir?
+mobil listrik termasuk colokan gak | t:Beli_mobil_listrik_sudah_termasuk_pasang_charger?
+stnk masuk pemeliharaan? | t:Pemeliharaan_kendaraan_dinas_sudah_termasuk_bensin?
+mesin mobil dinas rusak total | t:Kendaraan_dinas_rusak_berat_atau_turun_mesin?
+gedung bocor parah lebih dari 2 persen | t:Perbaikan_gedung_sampai_tingkat_kerusakan_berapa?
+kantor ngontrak boleh direnovasi | t:Gedung_sewa_atau_pinjam_pakai_boleh_dibiayai_pemeliharaannya?
+fotokopi lebih dari 6000 lembar | t:Sewa_mesin_fotokopi_sudah_termasuk_toner?
+meja kursi diganti semua | t:Ganti_meja_kursi_pegawai_boleh_untuk_semua_orang?
+mahasiswa magang d3 dapat uang gak | t:Magang_seperti_apa_yang_dapat_uang_harian?
+anak diplomat kuliah s2 dibiayai? | t:Bantuan_sekolah_anak_di_luar_negeri_sampai_jenjang_apa?
+beasiswa spp dibayar siapa | t:Bantuan_beasiswa_mencakup_apa_saja?
+apa yang dimaksud standar biaya masukan | t:Apa_itu_Standar_Biaya_Masukan_(SBM)?
+aturan biar hemat anggaran rapat | t:Apa_pesan_efisiensi_di_ketentuan_SBM?
+apip ngawasin apa | t:Siapa_yang_mengawasi_penggunaan_SBM?
+surat tugas harus ada apa aja | t:Surat_tugas_minimal_memuat_apa?
+plh boleh tanda tangan surat tugas | t:Penerbitan_surat_tugas_bisa_didelegasikan?
+undangan ga nyebut biaya ditanggung siapa | t:Undangan_rapat_harus_menyebut_siapa_yang_menanggung_biaya?
+dinas mendadak malam ini uangnya kapan | t:Dinas_mendadak,_biayanya_dibayar_kapan?
+anak umur 27 ikut pindah | t:Anak_umur_berapa_yang_masih_ditanggung_saat_pindah_tugas?
+bawa pembantu pindah tugas | t:Keluarga_yang_ikut_pindah,_siapa_saja_yang_ditanggung?
+sk pindah dari kantor pusat siapa yang bayar | t:Pindah_tugas_dibayar_kantor_lama_atau_kantor_baru?
+booking tiket lewat eo | t:Tiket_dan_hotel_boleh_lewat_travel_atau_EO?
+acara batal tiket udah dibeli | t:Dinasnya_batal,_biayanya_bagaimana?
+lupa scan lokasi waktu dinas | t:Lupa_atau_gagal_geotagging?
+suami ikut dinas ke jepang | t:Istri_atau_suami_boleh_ikut_dinas_ke_luar_negeri?
+penerbangan 30 jam dihitung berapa hari | t:Lama_perjalanan_ke_luar_negeri_dihitung_berapa_hari?
+ketua delegasi dapat apa | t:Siapa_yang_dapat_uang_representasi_di_luar_negeri?
+opname di luar negeri pas dinas | t:Sakit_atau_musibah_saat_dinas?
+pindah ke kbri bawa pengasuh | t:Pindah_ke_luar_negeri_boleh_membawa_pengasuh_anak?
+apa itu perhitungan rampung | t:Perhitungan_rampung
+detasering artinya | t:Detasering_(pengumandahan)
+arti OT | t:OT_=_Orang/Tahun
+golongan satu dinas | t:Golongan_I_boleh_ikut_dinas?
+kapan spd ga perlu | t:Kapan_surat_tugas_perlu_SPD?
+konsumsi rapat cuma boleh kalo ada orang luar ya | t:Rapat_dengan_siapa_yang_boleh_ada_makan_dan_snack?
+rapat 1 jam setengah boleh dapat kue? | t:Rapat_berapa_lama_baru_boleh_ada_konsumsi?
+raker dirjen termasuk rapat setingkat menteri gak | t:Kapan_disebut_rapat_koordinasi_tingkat_menteri?
+kenapa harus fullboard di luar kantor | t:Kapan_boleh_rapat_di_luar_kantor_atau_di_hotel?
+fullday di puncak boleh gak | t:Kapan_boleh_rapat_di_luar_kantor_atau_di_hotel?
+uang saku peserta halfday | t:Rapat_fullboard,_fullday,_atau_halfday_dapat_uang_harian?
+moderator online dibayar? | t:Narasumber_online_dapat_honor?
+siapa yang tanggung honor pembicara | t:Siapa_yang_membayar_honor_narasumber?
+peserta 200 orang mc boleh dibayar gak | t:Kapan_pembawa_acara_(MC)_dapat_honor?
+peserta 30 orang panitianya boleh berapa | t:Panitia_yang_dapat_honor_paling_banyak_berapa_orang?
+jaksa pengacara negara sidang dapat honor? | t:Kapan_honor_beracara_dapat_diberikan?
+honor kpa dihitung dari pagu apa | t:Honor_pengelola_keuangan_dihitung_dari_apa?
+total honor satker maksimal berapa persen dari dipa | t:Total_honor_pengelola_keuangan_setahun_dibatasi_berapa?
+pejabat pengadaan fungsional honornya dipotong? | t:Pejabat_pengadaan_sudah_dapat_tunjangan_fungsional,_honornya?
+ukpbj udah dapat remun masih boleh honor | t:Perangkat_UKPBJ_selalu_dapat_honor?
+sai pakai sk menteri berapa orang | t:Pengelola_SAI_yang_dapat_honor_berapa_orang?
+pembantu lapangan umr | t:Upah_minimum_daerah_lebih_tinggi_dari_honor_pembantu_lapangan?
+honor reviewer proposal penelitian sebulan | t:Honor_komite_atau_reviewer_penelitian_paling_banyak_berapa?
+rohaniwan sumpah jabatan zoom | t:Rohaniwan_pelantikan_online_dapat_honor?
+sk tim ada 30 orang boleh? | t:Anggota_tim_paling_banyak_berapa_orang?
+staf sekretariat tim ada berapa | t:Sekretariat_tim_paling_banyak_berapa_orang?
+pengawas ujian dikasih ongkos lagi gak | t:Honor_pengawas_ujian_sudah_termasuk_transpor?
+penceramah eselon 3 boleh? | t:Penceramah_diklat_itu_siapa?
+diklat zoom panitianya dapat honor? | t:Panitia_diklat_online_dapat_honor?
+diklat dalam kota dapat uang harian? | t:Uang_harian_diklat_untuk_diklat_yang_mana?
+gaji ob lebaran dapat dobel? | t:Satpam,_pengemudi,_dan_pramubakti_dapat_THR?
+cleaning service vendor honornya ditambah berapa persen | t:Satpam_atau_petugas_kebersihan_lewat_pihak_ketiga,_honornya_boleh_ditambah?
+uang makan tni dihitung gimana | t:Uang_makan_ASN_dihitung_per_hari_apa?
+lembur tanpa surat perintah boleh | t:Lembur_harus_ada_surat_perintah?
+sopir lembur 3 jam dapat makan | t:Satpam_dan_pengemudi_lembur,_kapan_dapat_uang_makan?
+baju pdl kena berapa | t:Pakaian_dinas_lapangan_(PDL)_dan_upacara_(PDU)_berapa?
+seragam udah include jahit? | t:Pakaian_dinas_sudah_termasuk_ongkos_jahit?
+uang harian kepotong jadi 60 persen kenapa | t:Dinas_ke_beberapa_lokasi_di_kota_yang_sama,_transpor_lokalnya_bagaimana?
+kamar ajudan | t:Hotel_menteri_mahal,_ajudan_menginap_di_mana?
+hotel buat acara ktt | t:Acara_dihadiri_kepala_negara,_hotelnya_melebihi_SBM?
+grab ke bandara lebih dari batas | t:Taksi_ke_bandara_lebih_mahal_dari_SBM?
+ke bekasi mahal lebih dari sbm | t:Jakarta_ke_Bodetabek_lebih_mahal_dari_SBM?
+desa terpencil ga ada di tabel transport | t:Kabupaten_tujuan_belum_ada_di_tabel_transpor_darat?
+panitia ga ngasih uang transport | t:Penyelenggara_tidak_memberi_transpor,_kantor_pengirim_boleh?
+pindah luar negeri dapat tiket buat keluarga? | t:Tiket_pindah_tugas_ke_luar_negeri_mencakup_apa?
+packing barang pindah termasuk? | t:Biaya_angkut_barang_pindahan_sudah_termasuk_apa?
+sewa elf 15 orang tarifnya | t:Sewa_mobil_lebih_dari_7_kursi_(Hiace,_Elf)?
+kapan boleh sewa mobil harian | t:Siapa_yang_boleh_memakai_sewa_kendaraan_harian?
+servis mobil rental kantor | t:Mobil_sewaan_kantor_rusak,_biaya_servisnya?
+udah nyewa mobil dinas mau beli juga | t:Sudah_sewa_kendaraan,_boleh_beli_lagi?
+genset pakai solar masuk pemeliharaan? | t:Pemeliharaan_genset_sudah_termasuk_solar?
+sewa fotokopi termasuk servis? | t:Sewa_mesin_fotokopi_sudah_termasuk_toner?
+translate dokumen sama pegawai sendiri dibayar? | t:Biaya_penerjemah_untuk_siapa?
+magang 6 bulan boleh? | t:Magang_seperti_apa_yang_dapat_uang_harian?
+lpdp sama beasiswa sbm | t:Beasiswa_boleh_lebih_tinggi_dari_SBM?
+makan tim basarnas | t:Bahan_makanan_tim_rescue_boleh_makanan_siap_saji?
+sbm 2027 dasarnya apa | t:Apa_itu_Standar_Biaya_Masukan_(SBM)?
+prioritas produk dalam negeri | t:Belanja_harus_mengutamakan_produk_UMKM?
+dinas buat ujian jabatan boleh | t:Perjalanan_dinas_boleh_untuk_keperluan_apa_saja?
+isi spt minimal apa | t:Surat_tugas_minimal_memuat_apa?
+yang nentuin tingkat biaya siapa | t:Aku_masuk_tingkat_A,_B,_atau_C?
+delay pesawat perlu surat apa | t:Dinas_jadi_lebih_lama_dari_surat_tugas?
+umur maksimal anak ikut pindah | t:Anak_umur_berapa_yang_masih_ditanggung_saat_pindah_tugas?
+biaya mutasi terdiri apa aja | t:Biaya_pindah_tugas_terdiri_dari_apa_saja?
+mutasi jarak 40 km | t:Pindah_jarak_dekat,_biaya_angkut_barangnya_berapa?
+ukuran jarak pindah siapa yang nentuin | t:Jarak_pindah_tugas_diukur_dari_mana?
+laporan pindah tugas dokumennya | t:Berkas_pertanggungjawaban_pindah_tugas_apa_saja?
+eo boleh urus tiket dinas | t:Tiket_dan_hotel_boleh_lewat_travel_atau_EO?
+harga travel kemahalan | t:Harga_di_kontrak_travel_boleh_di_atas_harga_resmi?
+surat apa aja kalo dinas batal | t:Dinasnya_batal,_biayanya_bagaimana?
+uang dinas bisa cair h min berapa | t:Uang_dinas_dibayar_sebelum_atau_sesudah_berangkat?
+foto pengganti geotagging | t:Geotagging_saat_dinas_itu_bagaimana?
+konsultan ikut dinas golongan apa | t:Orang_di_luar_pegawai_boleh_dinas_pakai_APBN?
+transit 1 malam luar negeri uang harian full? | t:Transit_perlu_menginap,_uang_hariannya_berapa_persen?
+visa ditanggung? | t:Biaya_visa_boleh_dibayarkan?
+penerbangan pulang dari jepang dicancel | t:Dinasnya_batal,_biayanya_bagaimana?
+sakit di jepang | t:Sakit_atau_musibah_saat_dinas?
+spj luar negeri kapan | t:Batas_waktu_SPJ_perjalanan_dinas_luar_negeri?
+tiket ke london hangus bisa dibebankan | t:Dinas_luar_negeri_batal,_biaya_apa_yang_bisa_dibebankan?
+boleh ga sih rapat sama satker sebelah pake makan siang | t:Rapat_dengan_siapa_yang_boleh_ada_makan_dan_snack?
+rapat setengah jam ada kopi | t:Rapat_berapa_lama_baru_boleh_ada_konsumsi?
+konsumsi buat webinar | t:Rapat_online,_konsumsinya_bagaimana?
+bedain fullday sama halfday dong | t:Apa_bedanya_fullboard,_fullday,_dan_halfday?
+kapan rapat boleh di hotel bintang 5 | t:Kapan_boleh_rapat_di_luar_kantor_atau_di_hotel?
+kasubag jadi narsum di bagiannya sendiri | t:Narasumber_dari_kantor_sendiri_dapat_honor?
+narasumber tampil barengan 2 orang jamnya dihitung gimana | t:Satu_jam_narasumber_itu_berapa_menit?
+panitia seminar 8 orang peserta 60 | t:Panitia_yang_dapat_honor_paling_banyak_berapa_orang?
+narasumber dari kampus | t:Narasumber_dari_kantor_sendiri_dapat_honor?
+bendahara pegang dua satker honornya dobel ga | t:KPA_atau_PPK_pegang_lebih_dari_satu_DIPA,_honornya_bagaimana?
+pokja baru ngerjain 20 paket | t:Pokja_pemilihan_dapat_honor_setelah_berapa_paket?
+honor pengadaan mentok berapa setahun | t:Honor_pengadaan_setahun_paling_banyak_berapa?
+bmn yang dapat honor berapa pegawai | t:Pengurus_atau_penyimpan_barang_yang_dapat_honor_berapa_orang?
+eselon 2 boleh ikut berapa tim sebulan | t:Satu_orang_boleh_terima_berapa_honor_tim?
+tim adhoc yang boleh dibayar kayak apa | t:Syarat_tim_yang_boleh_diberi_honor_apa_saja?
+sekretariat tim presiden berapa orang | t:Sekretariat_tim_paling_banyak_berapa_orang?
+modul baru dapat honor? | t:Merevisi_modul_lama,_dapat_honor_modul?
+ngajar diklat dari luar kantor | t:Pengajar_diklat_dari_luar_satker_boleh?
+thr satpam | t:Satpam,_pengemudi,_dan_pramubakti_dapat_THR?
+satpam alih daya boleh naik honornya | t:Satpam_atau_petugas_kebersihan_lewat_pihak_ketiga,_honornya_boleh_ditambah?
+uang makan pns kalau tanggal merah | t:Uang_makan_ASN_dihitung_per_hari_apa?
+makan lembur sehari berapa kali | t:Lembur_berapa_jam_baru_dapat_uang_makan?
+seragam batik kantor izinnya gimana | t:Semua_kantor_boleh_menganggarkan_pakaian_dinas_pegawai?
+transport lokal dinas pake struk grab | t:Dinas_ke_beberapa_lokasi_di_kota_yang_sama,_transpor_lokalnya_bagaimana?
+taxi bandara kemahalan bisa at cost? | t:Taksi_ke_bandara_lebih_mahal_dari_SBM?
+kota tujuan ga ada di sbm darat | t:Kabupaten_tujuan_belum_ada_di_tabel_transpor_darat?
+rapat di lantai atas dapat transport? | t:Kegiatan_masih_satu_kompleks_kantor,_dapat_transpor?
+pulang pake mobil dinas masih dapat transport dalam kota | t:Naik_kendaraan_dinas,_dapat_transpor_dalam_kota?
+jakut ke jaksel | t:Jakarta_Selatan_ke_Jakarta_Pusat_dihitung_dalam_kota?
+hiace berapa kali lipat tarifnya | t:Sewa_mobil_lebih_dari_7_kursi_(Hiace,_Elf)?
+fotokopi sewaan tinta siapa yang beli | t:Sewa_mesin_fotokopi_sudah_termasuk_toner?
+kursi pegawai baru | t:Ganti_meja_kursi_pegawai_boleh_untuk_semua_orang?
+penerjemah pns | t:Biaya_penerjemah_untuk_siapa?
+uang magang wajib dikasih? | t:Magang_seperti_apa_yang_dapat_uang_harian?
+beasiswa buat yang kuliah pakai uang sendiri | t:Tugas_belajar_biaya_mandiri_dapat_bantuan_beasiswa_ini?
+sbm itu wajib atau patokan | t:Apa_bedanya_batas_tertinggi_dan_dapat_dilampaui?
+diperiksa apip soal sbm | t:Siapa_yang_mengawasi_penggunaan_SBM?
+telat balik dinas karena cuaca | t:Dinas_jadi_lebih_lama_dari_surat_tugas?
+dinas selesai duluan uangnya gimana | t:Pulang_lebih_cepat_dari_jadwal?
+nota makan hilang pas dinas | t:Bukti_hilang_atau_tidak_punya_kuitansi?
+driver bawa pejabat dinas dapat apa | t:Dinas_itu_dapat_apa_saja?
+anak tiri ikut pindah | t:Keluarga_yang_ikut_pindah,_siapa_saja_yang_ditanggung?
+pindah rumah dinas 60 km luar jawa | t:Pindah_jarak_dekat,_biaya_angkut_barangnya_berapa?
+pindah 90 km di jawa | t:Pindah_jarak_dekat,_biaya_angkut_barangnya_berapa?
+tiket dibeliin travel | t:Tiket_dan_hotel_boleh_lewat_travel_atau_EO?
+gps mati pas absen dinas | t:Lupa_atau_gagal_geotagging?
+dinas sejam di dalam kota perlu spd? | t:Kapan_surat_tugas_perlu_SPD?
+istri dampingi ke paris | t:Istri_atau_suami_boleh_ikut_dinas_ke_luar_negeri?
+uang harian selama di pesawat ke eropa | t:Transit_perlu_menginap,_uang_hariannya_berapa_persen?
+rawat inap di belanda | t:Sakit_saat_dinas_di_luar_negeri,_siapa_yang_menanggung?

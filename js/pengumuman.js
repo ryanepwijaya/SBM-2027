@@ -29,7 +29,8 @@ const butir = (l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const CONTOH = [
   ['Cari angka', ['nginep di jogja buat gol 3 brp ya', 'gaji ob jakarta', 'snack rapat bandung']],
   ['Hitung dinas', ['berapa duit dinas ke surabaya 3 hari', 'dinas ke tokyo 5 hari']],
-  ['Tanya aturan', ['tiket hilang gimana', 'boleh naik bisnis gak', 'gak nginep di hotel dapat berapa']],
+  ['Tanya aturan', ['tiket hilang gimana', 'rapat online boleh pesan snack', 'narasumber dari kantor sendiri dapat honor gak', 'mutasi jarak 40 km']],
+  ['Tanya arti', ['apa itu lumpsum', 'arti OJ']],
   ['Kalimat umum', ['uang rapat', 'servis mobil dinas']],
   ['Salah ketik', ['uang haryan surabya', 'penginpan bandng']],
 ];
@@ -69,7 +70,8 @@ const ISI = {
     <h3>Yang bisa dibacanya</h3>${butir([
     '<b>Tempat:</b> provinsi, kabupaten/kota, dan negara. Kota otomatis dicocokkan ke provinsinya.',
     '<b>Golongan, eselon, lama dinas, dan jumlah orang.</b> Isian ini ikut terbawa ke Hitung Perjalanan.',
-    '<b>Pertanyaan aturan:</b> dijawab dengan kutipan bunyi pasal PMK, tanpa tafsiran.',
+    '<b>Pertanyaan aturan:</b> dijawab singkat, lalu ditampilkan bunyi asli PMK atau KMK-nya beserta halaman PDF. Yang jadi pegangan tetap bunyi aslinya.',
+    '<b>Arti istilah dan satuan,</b> misalnya lumpsum, detasering, atau OJ.',
     '<b>Kalimat yang masih umum:</b> dia bertanya balik, tidak asal menebak.',
   ])}
     <h3>Perlu kamu tahu</h3>${butir([

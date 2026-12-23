@@ -8,6 +8,14 @@
 
 export const RILIS = [
   {
+    v: '1.13.0', d: '2026-12-23', kind: 'fitur',
+    items: [
+      '<b>Kotak cari bisa ditanya soal ketentuan,</b> bukan cuma angka. Coba <a href="#/cari?q=rapat%20online%20boleh%20pesan%20snack">rapat online boleh pesan snack</a> atau <a href="#/cari?q=tim%20sudah%20jalan%203%20tahun">tim sudah jalan 3 tahun</a>.',
+      'Jawabannya singkat, dan bunyi asli KMK atau PMK-nya selalu ada di bawahnya, lengkap dengan halaman PDF.',
+      'Bisa tanya arti istilah dan satuan, misalnya <a href="#/cari?q=apa%20itu%20lumpsum">apa itu lumpsum</a> atau <a href="#/cari?q=arti%20OJ">arti OJ</a>.',
+    ],
+  },
+  {
     v: '1.12.4', d: '2026-12-23', kind: 'lain',
     items: ['Perjadin (banyak asal): tabel jumlah per komponen tidak terpotong lagi di laptop dan HP.'],
   },

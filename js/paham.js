@@ -9,6 +9,8 @@ import { TINGKAT, KELAS_IV, autoMalam } from './hitung.js';
 import { kutip } from './pasal.js';
 import { ic } from './icons.js';
 import { GANTI, FRASA, KOTA_LN, AWAM, PILIHAN, MENUJU, ATURAN, UMUM } from './paham-kamus.js';
+import { TANYA, ISTILAH, RINGKAS, PMKSBM } from './paham-tanya.js';
+import { HALPEN } from './hal-pen.js';
 
 // Kata yang tidak menentukan isi pertanyaan
 const HAMPA = new Set(('di ke dari untuk yang dan atau berapa sbm biaya satuan besaran kmk pmk tahun 2027 2026 standar masukan nya apa apakah cara aturan ketentuan peraturan tarif harga '
@@ -85,9 +87,15 @@ function siapkan() {
   for (const [k, v] of tempat) { masuk(k); if (!v.kota) k.split(' ').forEach((w) => { if (w.length > 4) sasaran.add(w); }); }
   [...pilih.keys()].forEach((k) => masuk(k, true));
   [...DICT].forEach(([k, v]) => { masuk(k); masuk(v, true); });
+  // Tanya jawab: pola "a|b & c|!d" menjadi [{ y: [' a ', ' b '], t: true }, ...]; kata-katanya ikut dikenal pembetul salah ketik
+  const pola = (w) => w.split(' & ').map((g) => { const t = !g.startsWith('!'); return { t, y: [...new Set((t ? g : g.slice(1)).split('|').map((x) => bakuTxt(x)))].filter(Boolean) }; });
+  const tanya = TANYA.map((q) => ({ q, w: q.w.map(pola) }));
+  tanya.forEach((x) => x.w.flat().forEach((g) => g.y.forEach((a) => masuk(a)))); // dikenal, tetapi tidak jadi sasaran pembetulan
+  const istilah = new Map();
+  ISTILAH.forEach((x) => x.n.forEach((n) => { istilah.set(bakuTxt(n), x); istilah.set(norm(n), x); masuk(bakuTxt(n)); masuk(norm(n)); }));
   for (const b of S.data.butir) for (const x of [b.def, ...b.pen.map((z) => z.x)]) masuk(norm(x));
   ('hilang rusak batal bagasi boleh perpanjang perpanjangan delay keluarga kereta paspor asuransi geotagging pertanggungjawaban uang muka ditanggung penyelenggara representasi permintaan sendiri sakit meninggal kwitansi laporan dokumen syarat tanggal cuti kampung pajak perubahan unduh golongan eselon kecelakaan kembalikan dikembalikan fiktif lumpsum sekolah berkas menteri wamen siapa kapan bagaimana mahal melebihi').split(' ').forEach((w) => { kenal.add(w); sasaran.add(w); });
-  KM = { topik, df, tempat, pilih, kenal, pokok: sasaran, sasaran: [...sasaran], maxT: Math.max(...[...tempat.keys()].map((k) => k.split(' ').length)) };
+  KM = { tanya, istilah, topik, df, tempat, pilih, kenal, pokok: sasaran, sasaran: [...sasaran], maxT: Math.max(...[...tempat.keys()].map((k) => k.split(' ').length)) };
 }
 
 // Jarak salah ketik (sisip, hapus, ganti, tukar dua huruf)
@@ -365,11 +373,88 @@ function kartuKelas(c) {
   const d = PMKPD.p113;
   return { chips: ['Kelas pesawat', ...(c.tkN ? [c.tkN] : [])], t: 'Kelas pesawat perjalanan dinas dalam negeri', rows: TINGKAT.filter((x) => !c.tk || x.k === c.tk).map((x) => ({ l: x.n, v: KELAS_IV[x.k] === 'bis' ? 'Bisnis' : 'Ekonomi' })), src: 'Lampiran IV PMK 113/PMK.05/2012, Fasilitas Transpor.', acts: [{ t: 'Buka PDF Lampiran IV', h: `${d.doc}#page=33`, i: 'file-text', x: true }] };
 }
+const PEGANG = 'Kalimat di atas cuma ringkasan. Yang jadi pegangan tetap bunyi aslinya.';
+/* Tanya jawab ketentuan SBM: kutipan Penjelasan, pasal PMK SBM, atau pasal PMK perjalanan dinas. null bila tidak ada di tahun yang dipilih */
+// PMK 32/2025 menulis "Aparatur Sipil Negara" dan "satuan kerja", KMK 296/2026 "ASN" dan "satker"
+const samaBunyi = (s) => s.replace(/Aparatur Sipil Negara( \(ASN\))?/g, 'ASN').replace(/satuan kerja/gi, 'satker').replace(/\s*\/\s*/g, '/');
+export function kutipTanya(q) {
+  const out = [];
+  let lengkap = true;
+  for (const [id, ...pt] of q.x || []) {
+    const b = S.butir[id], idx = [...new Set(pt.map((s) => b.pen.findIndex((z) => samaBunyi(z.x).includes(samaBunyi(s)))))];
+    if (idx.some((i) => i < 0)) { lengkap = false; continue; }
+    const hal = (HALPEN[Y.y][id] || [])[idx[0]] || 0;
+    out.push({ t: `Penjelasan ${lampShort(b)} · ${Y.src}${hal ? `, hal. ${hal}` : ''}`, x: idx.map((i) => { const z = b.pen[i]; return `${z.m && z.t !== 'h' ? z.m + ' ' : ''}${z.x}`; }).join('\n'), pdf: `${Y.doc}${hal ? `#page=${hal}` : ''}` });
+  }
+  for (const [l, ...pt] of q.cu || []) {
+    const z = pt.map((s) => (S.data.catatan_umum[l] || []).find((y) => y.x.includes(s)));
+    if (z.some((y) => !y)) { lengkap = false; continue; }
+    out.push({ t: `Ketentuan umum Lampiran ${l === 'L1' ? 'I' : 'II'} · ${Y.src}`, x: z.map((y) => `${y.m || ''} ${y.x}`.trim()).join('\n'), pdf: Y.doc });
+  }
+  const ms = q.m && (Array.isArray(q.m) ? q.m : q.m[Y.y]);
+  if (q.m && !ms) lengkap = false;
+  for (const no of ms || []) { const P = PMKSBM[Y.y], a = P.b.find((y) => y[0] === no); if (a) out.push({ t: `Pasal ${no} ${P.s}, hal. ${a[1]}`, x: a[2], pdf: `${P.doc}#page=${a[1]}` }); else lengkap = false; }
+  for (const s of ['p', 'ln']) for (const y of q[s] || []) { const k = kutip(s === 'ln' ? 'ln' : 'dn', ...y); if (k) out.push(k); else lengkap = false; }
+  return lengkap && out.length ? out : null;
+}
+// "X itu untuk apa / untuk siapa / syaratnya apa": paragraf Penjelasan butirnya yang paling banyak memuat kata pertanyaannya
+const NIAT = /\b(untuk apa|untuk siapa|buat apa|apa itu|itu apa|apa sih|maksud(nya)?|arti(nya)?|pengertian|definisi|siapa|berhak|syarat(nya)?|ketentuan(nya)?|aturan(nya)?|penjelasan(nya)?|kapan|boleh|dapat apa|gimana|kenapa)\b/;
+export function kutipPen(b, c) {
+  const kata = [...new Set(c.isi)];
+  let best = null;
+  b.pen.forEach((z, i) => {
+    if (z.t === 'h' || z.x.length < 70) return;
+    const s = ` ${bakuTxt(z.x)} `, n = kata.filter((w) => s.includes(` ${w} `)).length;
+    if (!best || n > best.n) best = { i, n };
+  });
+  if (!best) return null;
+  const hal = (HALPEN[Y.y][b.id] || [])[best.i] || 0, z = b.pen[best.i];
+  return { t: `Penjelasan ${lampShort(b)} · ${Y.src}${hal ? `, hal. ${hal}` : ''}`, x: `${z.m ? z.m + ' ' : ''}${z.x}`, pdf: `${Y.doc}${hal ? `#page=${hal}` : ''}` };
+}
+function kartuTanya(q, c) {
+  const kt = kutipTanya(q); if (!kt) return null;
+  const e = q.e && ENTRIES.find((x) => x.key === q.e), wl = wilayah(c), j = typeof q.j === 'string' ? q.j : q.j[Y.y];
+  const r = e && wl && S.butir[e.butir].tables[e.table].rows.find((x) => x.v && x.p === wl.pid);
+  const acts = [{ t: 'Buka PDF', h: kt[0].pdf, i: 'file-text', x: true }];
+  if (e) acts.unshift({ t: 'Lihat tabelnya', h: href(e, r), i: 'list' });
+  else if (kt[0].no) acts.unshift({ t: 'Baca pasalnya', h: `#/pasal?q=${encodeURIComponent('pasal ' + kt[0].no)}${q.ln ? '&set=ln' : ''}`, i: 'scroll-text' });
+  return { chips: [e ? e.name : q.ln ? 'Perjalanan dinas luar negeri' : q.p ? 'Perjalanan dinas' : 'Standar Biaya Masukan'], t: q.q || q.t, j, kutip: kt, note: PEGANG, acts };
+}
+// Pola terbaik: semua kelompok ada dengan kata yang berbeda; makin banyak kelompok makin kuat
+function cariTanya(c) {
+  const t0 = ` ${c.teks}${c.negara ? ' luar negeri' : ''} `, s = t0 + '|' + t0.replace(/\d+/g, 'xx'); // xx = angka berapa pun, mis. "xx kursi"
+  let best = null;
+  for (const x of KM.tanya) for (const w of x.w) {
+    if (c.ln && x.q.p && !x.q.ln && !x.q.x) continue; // aturan dalam negeri tidak dipakai untuk pertanyaan luar negeri
+    let sc = 0, ok = true; const pakai = new Set();
+    for (const g of w) {
+      const kena = g.y.filter((a) => s.includes(` ${a} `));
+      if (!g.t) { if (kena.length) { ok = false; break; } continue; }
+      const baru = kena.filter((a) => !pakai.has(a) && ![...pakai].some((b) => ` ${b} `.includes(` ${a} `))).sort((a, b) => b.length - a.length);
+      if (!baru.length) { ok = false; break; }
+      pakai.add(baru[0]); sc += 1 + (baru[0].split(' ').length - 1) * 0.2 + baru[0].length * 0.01;
+    }
+    if (ok && (!best || sc > best.sc) && kutipTanya(x.q)) best = { q: x.q, sc };
+  }
+  return best;
+}
+// "apa itu lumpsum", "arti OH", "ppk itu apa"
+function cariIstilah(qRaw) {
+  const m = ` ${norm(qRaw)} `, tanya = / (itu siapa|siapa itu|apa itu|apa sih|apaan sih|itu apa|apa arti(nya)?|apa maksud(nya)?|yang dimaksud|arti(nya)?|maksud(nya)?|pengertian(nya)?|definisi(nya)?|kepanjangan(nya)?|singkatan(nya)?|adalah apa) /;
+  const singkat = /^ (satuan )?[a-z]{2,4} $/.test(m);
+  if (!tanya.test(m) && !singkat) return null;
+  const s = m.replace(tanya, ' ').replace(/ (apa|itu|sih|dari|ya|dong|kak|min|pak|bu|sbm|adalah|dengan|dimaksud|yang|dalam|satuan|kata|istilah|apa) /g, ' ').replace(/ (apa|itu|sih|dari|ya|dong|sbm|adalah|dengan|yang|dalam|satuan|kata|istilah) /g, ' ').trim();
+  const u = S.data.singkatan.find((x) => x[0].toLowerCase() === s);
+  if (u) return { chips: ['Satuan di tabel SBM'], t: `${u[0]} = ${u[1]}`, j: `Tarif bersatuan ${u[0]} dihitung ${u[1].toLowerCase().replace('/', ' per ').replace('orang', 'per orang')}.`, src: `Daftar singkatan satuan ${Y.src}.`, acts: [{ t: 'Semua singkatan', h: '#/singkatan', i: 'book-open' }] };
+  if (!tanya.test(m)) return null;
+  return KM.istilah.get(s) || KM.istilah.get(bakuTxt(s)) || null;
+}
 function kartuAturan(a, c) {
   const ln = (c.ln && a.ln) || a.set === 'ln';
   const kt = (ln ? a.ln : a.p).map((x) => kutip(ln ? 'ln' : 'dn', ...x)).filter(Boolean);
   if (!kt.length) return null;
-  return { chips: [a.n, ln ? 'Perjalanan dinas luar negeri' : 'Perjalanan dinas'], kutip: kt, note: 'Kutipan bunyi pasal, tanpa tafsiran dari aplikasi.', acts: [{ t: 'Baca pasalnya', h: `#/pasal?q=${encodeURIComponent('pasal ' + kt[0].no)}${ln ? '&set=ln' : ''}`, i: 'scroll-text' }, { t: 'Buka PDF', h: kt[0].pdf, i: 'file-text', x: true }] };
+  const rk = RINGKAS[a.n], j = rk && rk[ln ? 2 : 1];
+  return { chips: [a.n, ln ? 'Perjalanan dinas luar negeri' : 'Perjalanan dinas'], ...(j ? { t: rk[0], j } : {}), kutip: kt, note: j ? PEGANG : 'Kutipan bunyi pasal, tanpa tafsiran dari aplikasi.', acts: [{ t: 'Baca pasalnya', h: `#/pasal?q=${encodeURIComponent('pasal ' + kt[0].no)}${ln ? '&set=ln' : ''}`, i: 'scroll-text' }, { t: 'Buka PDF', h: kt[0].pdf, i: 'file-text', x: true }] };
 }
 
 /* ---------- pintu masuk ---------- */
@@ -389,14 +474,32 @@ export function paham(qRaw, alat) {
   const te = (k, t) => { const x = opsi(['e', k, t]); if (x) h.terkait.push(x); };
   if (/^pasal \d+[a-z]?$/.test(norm(qRaw)) || /^\d+(\.\d+)+$/.test(String(qRaw).trim())) return null;
 
-  // 1. Pertanyaan aturan
+  // 0. Arti istilah
+  const is = cariIstilah(qRaw);
+  if (is) { const k = is.acts ? is : kartuTanya(is, c); if (k) { h.kartu.push(k); if (is.e) te(is.e); h.jenis = 'istilah'; return h; } }
+
+  // 1. Pertanyaan ketentuan: tanya jawab Penjelasan SBM (makin rinci makin didahulukan) dan aturan perjalanan dinas
+  const pas0 = TANYA.find((x) => norm(x.q) === norm(qRaw)), pasT = pas0 && kutipTanya(pas0) ? { q: pas0, sc: 99 } : null; // judul pertanyaan yang diklik
+  let ty = pasT || cariTanya(c);
+  if (ty && ty.sc < 3 && c.hari && (c.ke || c.negara) && /\b(dinas|perjadin|spd|tugas)\b/.test(q)) ty = null; // tujuan dan lama sudah jelas: hitung dinasnya
   const at = ATURAN.filter((a) => a.re.test(q) && (a.set !== 'ln' || c.ln || /asuransi|paspor|exit permit|visa/.test(q)));
+  if (ty && (!at.length || ty.sc >= 3 || ty.q.u)) {
+    h.kartu.push(kartuTanya(ty.q, c)); h.jenis = 'aturan'; h.id = ty.q.q;
+    if (at.length && ty.sc < 4 && !ty.q.u) { const k = kartuAturan(at[0], c); if (k) h.kartu.push(k); }
+    if (ty.q.a) tk(ty.q.a);
+    if (/^honor/.test(ty.q.e || '')) tk('honor'); if (ty.q.e === 'rapat' || ty.q.e === 'konsumsi-rapat') tk('kegiatan');
+    // Pertanyaan lain di butir atau aturan yang sama
+    const ini = TANYA.indexOf(ty.q), sejenis = (x) => (ty.q.e ? x.e === ty.q.e : ty.q.m || ty.q.cu ? x.m || x.cu : ty.q.ln ? x.ln : x.p && !x.ln);
+    TANYA.map((x, i) => [x, (i - ini + TANYA.length) % TANYA.length]).filter(([x, i]) => i && sejenis(x)).sort((a, b) => a[1] - b[1]).some(([x]) => { if (kutipTanya(x)) h.terkait.push({ t: x.q, d: 'Pertanyaan lain', h: '#/cari?q=' + encodeURIComponent(x.q), i: 'search', k: 'Tanya' }); return h.terkait.length >= 3; });
+    return h;
+  }
   if (at.length) {
     const a = at[0];
     if (a.kelas && !c.ln) h.kartu.push(kartuKelas(c));
     const k = kartuAturan(a, c); if (k) h.kartu.push(k);
     if (a.lnKelas && c.ln) tk('luarnegeri', 'Kelas pesawat menurut golongan luar negeri');
-    if (at[1]) { const k2 = kartuAturan(at[1], c); if (k2 && !a.kelas) h.kartu.push(k2); }
+    const k2 = !a.kelas && (ty ? kartuTanya(ty.q, c) : at[1] ? kartuAturan(at[1], c) : null); if (k2) h.kartu.push(k2);
+    if (ty) h.id = ty.q.q;
     if (a.e) te(a.e); if (a.a) tk(a.a);
     h.jenis = 'aturan';
     if (h.kartu.length) return h;
@@ -469,7 +572,8 @@ export function paham(qRaw, alat) {
   if (top && (top.cak >= 0.34 || c.isi.length <= 1)) {
     const seri = skor.filter((x) => x.sc >= top.sc * 0.97 && x.cak === top.cak);
     if (seri.length > 1) { h.tanya = 'Maksudnya yang mana?'; h.pilihan = seri.slice(0, 6).map((x) => opsi(['e', x.e.key])); h.jenis = 'pilihan'; return h; }
-    h.kartu.push(jawabEntri(top.e, c)); h.jenis = 'entri';
+    const kj = jawabEntri(top.e, c), kp = NIAT.test(q) && kutipPen(S.butir[top.e.butir], c); if (kp) kj.kutip = [kp];
+    h.kartu.push(kj); h.jenis = 'entri';
     const lain = new Set([top.e.key]);
     for (const x of skor.slice(1)) { if (h.terkait.length >= 3) break; if (!lain.has(x.e.key) && x.sc >= top.sc * 0.45) { lain.add(x.e.key); te(x.e.key); } }
     if (c.ke && !lain.has('uh-dn') && top.e.key === 'penginapan') te('uh-dn');
@@ -481,6 +585,11 @@ export function paham(qRaw, alat) {
   const set = new Set(c.isi);
   h.saran = [...skor.map((x) => x.e.key), ...KM.topik.map((t) => ({ k: t.e.key, n: t.fr.reduce((m, f) => Math.max(m, f.filter((w) => set.has(w) && !['uang', 'biaya'].includes(w)).length / f.length), 0) })).filter((x) => x.n >= 0.5).sort((a, b) => b.n - a.n).map((x) => x.k)]
     .filter((k, i, a) => a.indexOf(k) === i).slice(0, 4).map((k) => opsi(['e', k]));
+  // Bertanya ketentuan satu jenis biaya yang cukup jelas: tampilkan bunyi Penjelasannya
+  if (top && NIAT.test(q) && c.isi.length > 1 && top.cak >= 0.2 && !(skor[1] && skor[1].sc > top.sc * 0.9)) {
+    const kp = kutipPen(S.butir[top.e.butir], c);
+    if (kp) { h.kartu.push({ chips: [top.e.name], t: top.e.name, kutip: [kp], acts: [{ t: 'Lihat tabelnya', h: href(top.e), i: 'list' }, { t: 'Buka PDF', h: kp.pdf, i: 'file-text', x: true }] }); h.saran.shift(); h.terkait = h.saran; h.saran = []; h.jenis = 'entri'; return h; }
+  }
   h.jenis = 'saran';
   return h;
 }
@@ -489,8 +598,8 @@ export function paham(qRaw, alat) {
 // Isi kartu; tautannya memakai data-pi berurutan mulai n agar ikut tombol panah di jendela cari
 export function kartuHtml(k, n = 0, chip = true) {
   const baris = k.rows && k.rows.length ? `<table class="jw-t">${k.rows.map((r) => `<tr><td>${esc(r.l)}${r.s ? `<small>${esc(r.s)}</small>` : ''}</td><td>${r.html ? r.v : esc(r.v)}</td></tr>`).join('')}</table>` : '';
-  const kt = (k.kutip || []).map((x) => `<h3>${esc(x.t)}</h3><blockquote>${esc(x.x)}</blockquote>`).join('');
+  const kt = (k.kutip || []).map((x) => `<h3${k.j ? ' class="jw-k"' : ''}>${esc(x.t)}</h3><blockquote>${esc(x.x)}</blockquote>`).join('');
   return `<article class="jw">${chip ? `<div class="jw-u"><span>Dipahami sebagai</span>${k.chips.map((x) => `<b>${esc(x)}</b>`).join('')}</div>` : ''}
-    <div class="jw-b">${k.t ? `<h3>${esc(k.t)}</h3>` : ''}${k.sub ? `<p class="jw-s">${esc(k.sub)}</p>` : ''}${k.big ? `<div class="jw-n">${esc(k.big)}${k.u ? `<small>${esc(k.u)}</small>` : ''}</div>` : k.u && baris ? `<p class="jw-s">${esc(k.u[0].toUpperCase() + k.u.slice(1))}</p>` : ''}${baris}${kt}${k.note ? `<p>${esc(k.note)}</p>` : ''}${k.src ? `<p class="jw-src">Sumber: ${esc(k.src)}</p>` : ''}</div>
+    <div class="jw-b">${k.t ? `<h3>${esc(k.t)}</h3>` : ''}${k.j ? `<p class="jw-j">${esc(k.j)}</p>` : ''}${k.sub ? `<p class="jw-s">${esc(k.sub)}</p>` : ''}${k.big ? `<div class="jw-n">${esc(k.big)}${k.u ? `<small>${esc(k.u)}</small>` : ''}</div>` : k.u && baris ? `<p class="jw-s">${esc(k.u[0].toUpperCase() + k.u.slice(1))}</p>` : ''}${baris}${kt}${k.note ? `<p>${esc(k.note)}</p>` : ''}${k.src ? `<p class="jw-src">Sumber: ${esc(k.src)}</p>` : ''}</div>
     <div class="jw-f">${k.acts.map((a, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(a.h)}" data-pi="${n + i}"${a.x ? ' target="_blank" rel="noopener"' : ''}>${ic(a.i)}${esc(a.t)}</a>`).join('')}</div></article>`;
 }

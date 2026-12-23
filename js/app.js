@@ -549,7 +549,7 @@ function renderPalette(q) {
     const h = paham(q, alatCari());
     const pas = h && h.jenis !== 'saran';
     if (pas) {
-      const op = (x) => item({ href: x.h, t: x.t, d: x.d, i: x.i, k: x.k });
+      const op = (x) => item({ href: x.h.startsWith('#/cari?q=') ? '#q:' + decodeURIComponent(x.h.slice(9)) : x.h, t: x.t, d: x.d, i: x.i, k: x.k });
       h.kartu.forEach((k) => secs.push({ kartu: k, items: k.acts.map((a) => ({ href: a.h })) }));
       if (h.pilihan.length) secs.push({ t: h.tanya, tanya: true, cat: h.cat, items: h.pilihan.map(op) });
       if (h.terkait.length) secs.push({ t: 'Terkait', items: h.terkait.slice(0, 3).map(op) });
@@ -1310,7 +1310,7 @@ function updateResults(q) {
   const host = $('#results');
   if (!host) return;
   const box = $('#q');
-  if (box && box.value !== q && document.activeElement !== box) box.value = q;
+  if (box && box.value !== q) box.value = q;
   if (!q.trim()) {
     const hist = store.get('qhist', []);
     host.innerHTML = `
