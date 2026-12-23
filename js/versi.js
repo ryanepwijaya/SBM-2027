@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.13.3', d: '2026-12-23', kind: 'lain',
+    items: ['Kartu sapaan di <b>Beranda</b> sekarang pakai foto, biar kenal.'],
+  },
+  {
     v: '1.13.2', d: '2026-12-23', kind: 'lain',
     items: [
       '<b>Tulisan di bagian bawah halaman</b> dirapikan: keterangan, bantuan, dan referensi sekarang terpisah.',

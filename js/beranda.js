@@ -127,7 +127,7 @@ function provHtml() {
 
 // Kartu pembuat, sengaja paling bawah
 function pembuatHtml(p) {
-  return `<section class="hm-by" aria-label="Pembuat aplikasi"><span class="hm-by-a" aria-hidden="true">R</span><div><small>Cek SBM dibuat oleh</small><b>${esc(p.handle)}</b><p>Punya ide atau nemu yang keliru? Sapa aja di Threads.</p></div>
+  return `<section class="hm-by" aria-label="Pembuat aplikasi"><img class="hm-by-a" src="icons/ryanepwijaya.jpg" alt="Foto ${esc(p.handle)}" width="60" height="60" loading="lazy"><div><small>Cek SBM dibuat oleh</small><b>${esc(p.handle)}</b><p>Punya ide atau nemu yang keliru? Sapa aja di Threads.</p></div>
     <a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Buka Threads ${ic('external-link')}</a></section>`;
 }
 
