@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.13.8', d: '2026-12-23', kind: 'lain',
+    items: ['<b>Judul bagian</b> di semua halaman sekarang satu gaya: ukuran sama, dengan ikon atau nomor dalam kotak biru muda.'],
+  },
+  {
     v: '1.13.7', d: '2026-12-23', kind: 'lain',
     items: [
       '<b>Warna diseragamkan:</b> catatan dan rujukan sekarang biru muda. Kuning khusus untuk total, tombol terpenting, dan tanda baru; peringatan tetap kuning.',

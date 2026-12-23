@@ -113,6 +113,8 @@ function cardHtml(g, tk) {
 }
 
 const qHref = (q, set) => `#/pasal?q=${encodeURIComponent(q)}${set === 'ln' ? '&set=ln' : ''}`;
+// "BAB I · Ketentuan Umum": nomor babnya masuk kotak, sisanya jadi judul
+const babHtml = (t) => { const m = /^BAB (\S+) · (.+)$/.exec(t); return m ? `<span class="ps-bn">Bab ${esc(m[1])}</span> ${esc(m[2])}` : `${ic('scroll-text')} ${esc(t)}`; };
 function browseHtml(set) {
   const DD = D[set], S = SETS[set];
   const groups = [];
@@ -121,8 +123,8 @@ function browseHtml(set) {
     if (!g || g.bab !== p.bab) { g = { bab: p.bab, items: [] }; groups.push(g); }
     g.items.push({ pi, p });
   }
-  return `<div class="ps-browse"><div class="card card-pad ps-idx">${groups.map((g) => `<section class="ps-bab"><h2>${esc(g.bab)}</h2><div class="ps-chips">${g.items.map(({ p }) => `<a href="${qHref('pasal ' + p.no.toLowerCase(), set)}" class="ps-chip${p.ubah ? ' chg' : ''}">${p.no === 'II' ? 'Pasal II' : p.no}</a>`).join('')}</div></section>`).join('')}</div>
-    <section class="card card-pad ps-bab"><h2>${esc(DD.lampT || S.lampT)}</h2><div class="ps-lamp">${DD.lamp.map((l) => `<a href="${pdfHref(set, l.src || S.base, l.page)}" target="_blank" rel="noopener"><b>Lampiran ${l.no}</b><span>${esc(l.t)}</span>${ic('external-link')}</a>`).join('')}</div></section></div>`;
+  return `<div class="ps-browse"><div class="card card-pad ps-idx">${groups.map((g) => `<section class="ps-bab"><h2>${babHtml(g.bab)}</h2><div class="ps-chips">${g.items.map(({ p }) => `<a href="${qHref('pasal ' + p.no.toLowerCase(), set)}" class="ps-chip${p.ubah ? ' chg' : ''}">${p.no === 'II' ? 'Pasal II' : p.no}</a>`).join('')}</div></section>`).join('')}</div>
+    <section class="card card-pad ps-bab"><h2>${ic('library')} ${esc(DD.lampT || S.lampT)}</h2><div class="ps-lamp">${DD.lamp.map((l) => `<a href="${pdfHref(set, l.src || S.base, l.page)}" target="_blank" rel="noopener"><b>Lampiran ${l.no}</b><span>${esc(l.t)}</span>${ic('external-link')}</a>`).join('')}</div></section></div>`;
 }
 
 export function viewPasal(ui, params) {

@@ -886,12 +886,12 @@ function entryRow(e) {
 // Gaya kotaknya sama dengan Alat Bantu dan Biaya Per Wilayah
 function viewJelajah() {
   const ubin = (h, i, t, d, cip = '') => `<a class="prov" href="${h}">${ic(i, 'al-art')}<b>${esc(t)}${cip}</b><small>${esc(d)}</small></a>`;
-  const blok = (t, n, isi, cls = '') => `<section class="prov-grp card${cls}"><h2 class="prov-gh">${t} <span>${n}</span></h2><div class="prov-grid">${isi}</div></section>`;
+  const blok = (i, t, n, isi, cls = '') => `<section class="prov-grp card${cls}"><h2 class="prov-gh">${ic(i)} ${t} <span>${n}</span></h2><div class="prov-grid">${isi}</div></section>`;
   const babs = BABS.map((b) => ubin('#/bab/' + b.key, b.icon, b.name, b.desc, ` <em class="jl-n">${b.active ? `${b.count} jenis` : 'Segera'}</em>`)).join('');
   const refs = REF_LINKS.map((r) => ubin(r.h, r.icon, refName(r), r.d)).join('');
   return `
   <div class="page-head"><h1 class="title">Jelajah</h1><p class="subtitle">Satuan biaya dikelompokkan per bab, mengikuti kelompok dalam ${Y.src}.</p></div>
-  <div class="prov-groups al-g">${blok('Bab satuan biaya', `${BABS.length} bab`, babs, ' tri')}${blok('Referensi', `${REF_LINKS.length} bacaan`, refs)}</div>`;
+  <div class="prov-groups al-g">${blok('book-open', 'Bab satuan biaya', `${BABS.length} bab`, babs, ' tri')}${blok('library', 'Referensi', `${REF_LINKS.length} bacaan`, refs)}</div>`;
 }
 
 /* ---------------- Halaman bab ---------------- */
@@ -1428,7 +1428,7 @@ function viewDaerah(mode, params) {
     <div id="provHint"></div>
     <div class="prov-groups" id="provGrid">${PULAU.map((g) => {
       const list = S.provList.filter((p) => g.ids.includes(p.id));
-      return list.length ? `<section class="prov-grp card"><h2 class="prov-gh">${esc(g.n)} <span>${list.length} provinsi</span></h2><div class="prov-grid">${list.map((p) => `<a class="prov" href="#/daerah/p/${p.id}" data-s="${esc(norm([p.nama, ...p.alias, ...p.kota].join(' ')))}">${provArt(p.id)}<b>${esc(p.nama)}</b><small>${esc(p.kota[0])}</small></a>`).join('')}</div></section>` : '';
+      return list.length ? `<section class="prov-grp card"><h2 class="prov-gh">${ic('map')} ${esc(g.n)} <span>${list.length} provinsi</span></h2><div class="prov-grid">${list.map((p) => `<a class="prov" href="#/daerah/p/${p.id}" data-s="${esc(norm([p.nama, ...p.alias, ...p.kota].join(' ')))}">${provArt(p.id)}<b>${esc(p.nama)}</b><small>${esc(p.kota[0])}</small></a>`).join('')}</div></section>` : '';
     }).join('')}</div>`;
     const after = () => {
       const pq = $('#pq');
@@ -1732,7 +1732,7 @@ function viewAlat() {
   const ubin = (x) => `<a class="prov" href="${x.h}" title="${esc(x.d)}">${ic(x.i, 'al-art')}<b>${esc(x.t)}${x.beta ? ' <em class="beta-tag sm">Beta</em>' : ''}</b><small>${esc(x.s)}</small>${isSaved('alat:' + x.k) ? `<span class="al-fav" title="Favorit">${ic('star')}</span>` : ''}</a>`;
   const blok = (t) => {
     const isi = t.flat ? [{ ...t, t: 'Dalam Negeri', s: `${S.provList.length} provinsi, bisa dibandingkan` }, ...t.sub] : t.sub;
-    return `<section class="prov-grp card${isi.length < 3 ? ' sdk' : ''}"><h2 class="prov-gh">${esc(t.t)} <span>${isi.length} alat</span></h2><div class="prov-grid">${isi.map(ubin).join('')}</div></section>`;
+    return `<section class="prov-grp card${isi.length < 3 ? ' sdk' : ''}"><h2 class="prov-gh">${ic(t.i)} ${esc(t.t)} <span>${isi.length} alat</span></h2><div class="prov-grid">${isi.map(ubin).join('')}</div></section>`;
   };
   return `<div class="page-head"><h1 class="title">Alat Bantu</h1><p class="subtitle">Alat untuk membaca dan menghitung dengan satuan biaya SBM. Angka diambil dari SBM TA ${Y.y} yang sedang dipilih.</p></div>
   <div class="prov-groups al-g">${['rute', 'pbj', 'provinsi', 'data'].map((k) => blok(TOOLS.find((t) => t.k === k))).join('')}</div>`;
@@ -1743,7 +1743,7 @@ function viewSaved() {
   const sv = all.filter((f) => f.e).map((f) => f.e);
   const toolRow = (t) => `<a class="li" href="${t.h}"><span class="li-ico">${ic(t.i)}</span><div class="grow"><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div></div>${ic('chev', 'chev')}</a>`;
   return `<div class="page-head"><h1 class="title">Favorit</h1><p class="subtitle">Alat bantu dan jenis satuan biaya yang Anda jadikan favorit, terbaru di atas. Di komputer, lima alat favorit terbaru tampil di bilah bawah; di HP, favorit tampil di Beranda. Tersimpan di perangkat ini.</p></div>
-  ${all.length ? `${tools.length ? `<h2 class="group-title">Alat bantu</h2><div class="card list">${tools.map(toolRow).join('')}</div>` : ''}${sv.length ? `<h2 class="group-title">Satuan biaya</h2><div class="card list">${sv.map(entryRow).join('')}</div>` : ''}`
+  ${all.length ? `${tools.length ? `<h2 class="group-title">${ic('calculator')} Alat bantu</h2><div class="card list">${tools.map(toolRow).join('')}</div>` : ''}${sv.length ? `<h2 class="group-title">${ic('list')} Satuan biaya</h2><div class="card list">${sv.map(entryRow).join('')}</div>` : ''}`
     : `<div class="empty">Belum ada favorit. Buka alat bantu atau jenis satuan biaya, lalu ketuk ${ic('star')} <b>Jadikan favorit</b>.</div>`}`;
 }
 
@@ -2037,7 +2037,7 @@ function viewMore(sub) {
     <a class="li" href="#/lainnya/masukan"><span class="li-ico">${ic('megaphone')}</span><div class="grow"><div class="t">Masukan &amp; Dukungan ${fbDot()}</div><div class="d">Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</div></div>${ic('chev', 'chev')}</a>
     <a class="li" href="#/pengumuman"><span class="li-ico">${ic('bell')}</span><div class="grow"><div class="t">Pengumuman ${pgmDot()}</div><div class="d">${esc(PENGUMUMAN[0].t)}, dan kabar lainnya.</div></div>${ic('chev', 'chev')}</a>
   </div>
-  <h2 class="group-title">Pengaturan</h2>
+  <h2 class="group-title">${ic('settings')} Pengaturan</h2>
   <div class="card set-list">
     <div class="set-row"><div class="set-h"><b>Tahun anggaran</b><small>TA 2027: PMK 54/2026 dan KMK 296/2026. TA 2026: PMK 32/2025. Pilihan disimpan di perangkat ini.</small></div>${yearSwitch('more')}</div>
     <div class="set-row"><div class="set-h"><b>Tampilan</b></div><div class="theme-pick">
@@ -2047,7 +2047,7 @@ function viewMore(sub) {
     </div></div>
     <div class="set-row">${isStandalone ? '<div class="set-h"><b>Pasang aplikasi</b><small>Aplikasi sudah terpasang di perangkat ini.</small></div>' : `<div class="set-inl"><div class="set-h"><b>Pasang aplikasi</b><small>Buka lebih cepat dan tetap bisa dipakai tanpa internet.</small></div><button class="btn primary" id="installBtn">${ic('smartphone')} Pasang</button></div><div class="muted small" id="installHelp" style="margin-top:10px;display:none">Di Chrome HP: ketuk menu ⋮ lalu pilih <b>Tambahkan ke layar utama</b> / <b>Instal aplikasi</b>. Di PC: klik ikon pasang di kolom alamat.</div>`}</div>
   </div>
-  <h2 class="group-title">Tentang</h2>
+  <h2 class="group-title">${ic('info')} Tentang</h2>
   <div class="card list">
     <a class="li" href="#/lainnya/aplikasi"><span class="li-ico">${ic('info')}</span><div class="grow"><div class="t">Tentang aplikasi</div><div class="d">Penafian, sumber data dan lisensi, versi</div></div>${ic('chev', 'chev')}</a>
   </div>`;
