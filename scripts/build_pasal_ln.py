@@ -112,7 +112,7 @@ FIX = [
     (r'\bmepgenai\b', 'mengenai'), (r'\bPerrtbayaran\b', 'Pembayaran'), (r'\bdaii\b', 'dari'), (r'\bPennit\b', 'Permit'), (r'\bperhbatalan\b', 'pembatalan'),
     (r'\bpembebanari\b', 'pembebanan'), (r'\bsatua\s*$', 'satuan'), (r'\bPerjalarian\b', 'Perjalanan'), (r'\bpelaksanaah\b', 'pelaksanaan'),
     (r'\bmelipuh\b', 'meliputi'), (r'\bdetaser ing\b', 'detasering'), (r'\bsetirigkat\b', 'setingkat'), (r'\btercantuni\b', 'tercantum'),
-    (r'\bPengertdalian\b', 'Pengendalian'), (r'\breftmd\b', 'refund'), (r'\bPendapatari\b', 'Pendapatan'), (r'\bs e bagaimana\b', 'sebagaimana'), (r'\bd i hotel\b', 'di hotel'), (r'\bM e n teri\b', 'Menteri'), (r'\bN e geri\b', 'Negeri'),
+    (r'\bPengertdalian\b', 'Pengendalian'), (r'\breftmd\b', 'refund'), (r'\bPendapatari\b', 'Pendapatan'), (r'\bs e bagaimana\b', 'sebagaimana'), (r'\b2 5 \(dua pul', '25 (dua pul'), (r'\bd i hotel\b', 'di hotel'), (r'\bM e n teri\b', 'Menteri'), (r'\bN e geri\b', 'Negeri'),
     (r'\bb e berapa\b', 'beberapa'), (r'\bp e ngundangan\b', 'pengundangan'), (r'\bB agi\b', 'Bagi'), (r'\bs aat\b', 'saat'), (r'\b9 7 ?/', '97/'),
     (r'\bDina s\b', 'Dinas'), (r'\bpe rjalanan\b', 'perjalanan'), (r'\btransp ortasi\b', 'transportasi'), (r'\baya t\b', 'ayat'),
     (r'\bperjala nan\b', 'perjalanan'), (r'\(Sa\)', '(5a)'), (r'\(la\)', '(1a)'), (r"\bayat' \(q\)", 'ayat (6)'), (r'\bclisetorkan\b', 'disetorkan'), (r'\bdanjabatan\b', 'dan jabatan'), (r'\bpe,\s*rjalanan\b', 'perjalanan'), (r'\bpenenma\b', 'penerima'), (r'\bpengmapan\b', 'penginapan'),

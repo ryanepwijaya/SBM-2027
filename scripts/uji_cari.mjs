@@ -6,7 +6,7 @@ const root = new URL('../', import.meta.url), TH = process.argv[2] === '2026' ? 
 const ls = new Map();
 Object.assign(globalThis, {
   localStorage: { getItem: (k) => ls.get(k) ?? null, setItem: (k, v) => ls.set(k, v), removeItem: (k) => ls.delete(k), key: () => null, length: 0 },
-  document: { documentElement: { dataset: {} }, createElement: () => ({}) }, window: globalThis,
+  document: { documentElement: { dataset: {} }, createElement: () => ({}), addEventListener() {} }, window: globalThis,
   location: { search: TH === 2026 ? '?tahun=2026' : '', hash: '', pathname: '/' }, history: { replaceState() {} },
   matchMedia: () => ({ matches: false }),
   fetch: async (u) => ({ ok: true, json: async () => JSON.parse(readFileSync(new URL(u, root), 'utf8')) }),
