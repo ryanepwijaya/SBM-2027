@@ -125,11 +125,17 @@ function provHtml() {
     <div class="hm-sky" aria-hidden="true">${['sumbar', 'dki', 'jateng', 'bali', 'papua'].map(provArt).join('')}</div><span class="btn">Biaya Per Wilayah ${ic('arrow-right')}</span></a>`;
 }
 
-export function viewBeranda(params = {}) {
+// Kartu pembuat, sengaja paling bawah
+function pembuatHtml(p) {
+  return `<section class="hm-by" aria-label="Pembuat aplikasi"><span class="hm-by-a" aria-hidden="true">R</span><div><small>Cek SBM dibuat oleh</small><b>${esc(p.handle)}</b><p>Punya ide atau nemu yang keliru? Sapa aja di Threads.</p></div>
+    <a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Buka Threads ${ic('external-link')}</a></section>`;
+}
+
+export function viewBeranda(params = {}, pembuat) {
   const k = VIDEO.findIndex((v) => v.id === params.video);
   if (k >= 0) { vi = k; history.replaceState(null, '', '#/'); }
   const html = `<h1 class="sr-only">Cek SBM, Standar Biaya Masukan TA ${Y.y}</h1>
-  <div class="hm${VIDEO.length ? '' : ' nov'}">${VIDEO.length ? videoHtml() : ''}<nav class="hm-favs" data-favs aria-label="Alat favorit"></nav>${papanHtml()}<div id="hmAng">${angkaHtml()}</div>${provHtml()}</div>`;
+  <div class="hm${VIDEO.length ? '' : ' nov'}">${VIDEO.length ? videoHtml() : ''}<nav class="hm-favs" data-favs aria-label="Alat favorit"></nav>${papanHtml()}<div id="hmAng">${angkaHtml()}</div>${provHtml()}${pembuatHtml(pembuat)}</div>`;
   const after = () => {
     initVideo();
     const host = document.getElementById('hmAng');

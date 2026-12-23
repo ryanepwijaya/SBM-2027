@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.13.1', d: '2026-12-23', kind: 'lain',
+    items: ['<b>Beranda</b> punya kartu sapaan di bagian bawah. Ada ide atau nemu yang keliru, tinggal sapa di Threads.'],
+  },
+  {
     v: '1.13.0', d: '2026-12-23', kind: 'fitur',
     items: [
       '<b>Kotak cari bisa ditanya soal ketentuan,</b> bukan cuma angka. Coba <a href="#/cari?q=rapat%20online%20boleh%20pesan%20snack">rapat online boleh pesan snack</a> atau <a href="#/cari?q=tim%20sudah%20jalan%203%20tahun">tim sudah jalan 3 tahun</a>.',

@@ -667,7 +667,7 @@ function route() {
   let topAct = '';
   try {
     switch (key) {
-      case 'beranda': setNav('beranda'); side = ['beranda']; ({ html, after } = viewBeranda(params)); break;
+      case 'beranda': setNav('beranda'); side = ['beranda']; ({ html, after } = viewBeranda(params, AUTHOR)); break;
       case 'jelajah': setNav('jelajah'); side = ['jelajah']; cr.push({ t: 'Jelajah' }); html = viewJelajah(); break;
       case 'bab': {
         setNav('jelajah');
