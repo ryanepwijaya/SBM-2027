@@ -1777,7 +1777,7 @@ function viewFeedback(params) {
     <p class="subtitle">Cek SBM disusun dari PMK dan KMK yang berlaku dan dikembangkan sendiri di waktu luang. Masukanmu membantu menjaga ketepatannya untuk semua pengguna, dan dukunganmu membantu aplikasi ini terus berjalan.</p></div>
   <div class="fb-big" role="tablist" aria-label="Bagian halaman">${[
     ['masukan', '#/lainnya/masukan', 'megaphone', 'Kasih masukan', 'Ada angka keliru, fitur yang kurang pas, atau ide baru'],
-    ['dukung', '#/lainnya/masukan?tab=dukung', 'hand-heart', 'Dukung Cek SBM', 'Bagikan ke rekan, atau bantu pengembangannya'],
+    ['dukung', '#/lainnya/masukan?tab=dukung', 'hand-heart', 'Dukung Cek SBM', 'Bagikan ke rekan, atau bantu biaya hosting dan langganan Claude'],
   ].map(([k, h, i, t, d]) => `<a href="${h}" role="tab" data-fbtab="${k}" class="${tab0 === k ? 'on' : ''}" aria-selected="${tab0 === k}"><span class="fb-bi">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}
   </div>
   <div data-fbp="masukan" role="tabpanel"${tab0 === 'masukan' ? '' : ' hidden'}>
@@ -1811,7 +1811,7 @@ function viewFeedback(params) {
   <div data-fbp="dukung" role="tabpanel"${tab0 === 'dukung' ? '' : ' hidden'}>
   ${SUPPORT.on ? `<h2 class="group-title sec-h">${ic('hand-heart')} Dukung Cek SBM</h2>
   <div class="card card-pad fb-sup fb-sup-hero">
-    <p class="fb-lead">Cek SBM gratis, tanpa iklan, dan tanpa login. Biaya terbesarnya ada di alat kerja, seperti langganan Claude dan hosting. Kalau aplikasi ini terasa membantu dan kamu berkenan, boleh ikut mendukung pengembangannya, seikhlasnya. Tidak ikut pun tidak apa-apa, semua fitur tetap terbuka untuk siapa pun.</p>
+    <p class="fb-lead">Cek SBM gratis, tanpa iklan, dan tanpa login. Kalau aplikasi ini terasa membantu dan kamu berkenan, boleh ikut mendukung seikhlasnya, untuk hosting dan langganan Claude. Tidak ikut pun tidak apa-apa, semua fitur tetap terbuka untuk siapa pun.</p>
     <a class="btn fb-gold" href="${SUPPORT.url}" target="_blank" rel="noopener">${ic('hand-heart')} Ikut mendukung ${ic('external-link')}</a>
     <p class="fb-how">Tombol ini membuka Saweria. Nominal dan cara bayar (termasuk QRIS) dipilih di sana.</p>
     <p class="fb-note">Dukungan bersifat pribadi kepada pengembang, tidak terkait instansi mana pun, dan tidak memberi akses atau perlakuan khusus apa pun.</p>

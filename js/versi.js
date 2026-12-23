@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.13.5', d: '2026-12-23', kind: 'lain',
+    items: ['Keterangan <b>Dukung Cek SBM</b> diperjelas: untuk hosting dan langganan Claude.'],
+  },
+  {
     v: '1.13.4', d: '2026-12-23', kind: 'lain',
     items: [
       '<b>Beri Masukan</b> sekarang bernama <a href="#/lainnya/masukan">Masukan &amp; Dukungan</a>, dengan dua pilihan yang lebih jelas di atas halamannya.',

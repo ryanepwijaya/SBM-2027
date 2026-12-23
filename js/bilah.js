@@ -12,7 +12,7 @@ const MENU = [
   ['flag', 'Laporkan angka keliru', 'Beda dengan lampiran PMK atau KMK', '#/lainnya/masukan?jenis=koreksi'],
   ['sparkles', 'Sampaikan ide', 'Fitur baru atau perbaikan tampilan', '#/lainnya/masukan?jenis=fitur'],
   ['share-2', 'Bagikan ke rekan', 'Klik untuk menyalin tautannya', ''],
-  ['hand-heart', 'Dukung Cek SBM', 'Kalau berkenan, seikhlasnya', '#/lainnya/masukan?tab=dukung'],
+  ['hand-heart', 'Dukung Cek SBM', 'Untuk hosting dan langganan Claude', '#/lainnya/masukan?tab=dukung'],
 ];
 export function bilahHtml({ search, dots }) {
   return `<div class="taskbar">
