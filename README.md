@@ -121,6 +121,7 @@ Satu tab, satu peran. Satu halaman memakai satu nama yang sama di menu, sidebar,
 - **Kuning**: hanya total, tombol terpenting, tanda baru (`.new-dot`), dan peringatan (`.warn`).
 - **Merah**: PDF, Reset, Batas Tertinggi.
 - **Judul bagian** satu gaya (blok "Judul bagian" di akhir `css/app.css`): 16px/700 dengan ikon atau nomor dalam kotak biru muda. Kelas: `.group-title`, `.prov-gh`, `.kp-h`, `.tx-gh`, `.qt-h h2`, `h2.sec`, `.ps-bab h2`, `.lq-n`.
+- **Sudut kotak**: kartu di halaman `--radius` (12px), jendela melayang 16px.
 - **Tombol pilihan** satu gaya: `.seg`, `.kp-seg`, `.tabs`, `.kol`, `.theme-pick`. Kapsul bulat hanya untuk saran kata kunci.
 
 ## Masukan & Dukungan

@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.13.9', d: '2026-12-23', kind: 'lain',
+    items: ['<b>Sudut kotak</b> di Beranda, Masukan &amp; Dukungan, dan hasil pencarian disamakan dengan halaman lain.'],
+  },
+  {
     v: '1.13.8', d: '2026-12-23', kind: 'lain',
     items: ['<b>Judul bagian</b> di semua halaman sekarang satu gaya: ukuran sama, dengan ikon atau nomor dalam kotak biru muda.'],
   },
