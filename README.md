@@ -114,6 +114,14 @@ Satu tab, satu peran. Satu halaman memakai satu nama yang sama di menu, sidebar,
 - **Lainnya**: Favorit, kartu Masukan & Dukungan (bingkai emas), Pengaturan (tahun anggaran, tampilan, pasang aplikasi), dan Tentang aplikasi (`#/lainnya/aplikasi`: penafian, sumber data dan lisensi, versi yang dibaca dari `VERSION` di `sw.js`). Link "Selengkapnya" di footer menuju Tentang aplikasi.
 - Sidebar PC: Beranda, Favorit, Alat bantu, Bab satuan biaya, Referensi (tautan langsung), Aplikasi (Pengaturan, Tentang aplikasi).
 
+## Bahasa desain
+
+- **Navy**: tombol utama dan pilihan aktif (di mode gelap: kuning).
+- **Biru muda** (`--info-bg`, `--info-line`, `--info-ink`): catatan (`.callout`, `.qt-note`, `.kp-foot`, `.tx-foot`), rujukan (`.chip.pmk`), label Beta, baris yang sedang diisi.
+- **Kuning**: hanya total, tombol terpenting, tanda baru (`.new-dot`), dan peringatan (`.warn`).
+- **Merah**: PDF, Reset, Batas Tertinggi.
+- **Tombol pilihan** satu gaya: `.seg`, `.kp-seg`, `.tabs`, `.kol`, `.theme-pick`. Kapsul bulat hanya untuk saran kata kunci.
+
 ## Masukan & Dukungan
 
 Di PC tombolnya ada di bilah bawah dan membuka menu kecil (`MENU` di `js/bilah.js`): laporkan angka, sampaikan ide, salin tautan, dukung. Halamannya punya dua kartu pilihan (`.fb-big`).

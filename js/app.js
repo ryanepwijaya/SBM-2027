@@ -1448,7 +1448,7 @@ function viewDaerah(mode, params) {
   const html = `
   <div class="page-head"><h1 class="title">Luar Negeri</h1><p class="subtitle">Uang harian per negara dan tiket pesawat per kota tujuan, dalam US$.</p></div>
   ${seg}
-  <div class="tabs"><button class="tab${tab === 'uh' ? ' on' : ''}" data-ln="uh">Uang harian per negara</button><button class="tab${tab === 'tiket' ? ' on' : ''}" data-ln="tiket">Tiket PP dari Jakarta per kota</button></div>
+  <div class="tabs"><button class="tab${tab === 'uh' ? ' on' : ''}" data-ln="uh">Uang harian<small> per negara</small></button><button class="tab${tab === 'tiket' ? ' on' : ''}" data-ln="tiket">Tiket PP<small> dari Jakarta per kota</small></button></div>
   <div class="tbl-tools"><label class="field">${ic('search')}<input id="lnq" type="search" placeholder="${tab === 'uh' ? 'Cari negara, mis. jepang, belanda…' : 'Cari kota, mis. tokyo, amsterdam…'}"></label><a class="btn" href="#/b/${b.id}">${ic('book')} Buka butir & penjelasan</a></div>
   <div class="chips" style="margin:-2px 0 10px">${sifatChip(b)}${refChip(b)}</div>
   <div id="lnHost"${rujAttr(b.id)}></div>`;
@@ -2034,9 +2034,9 @@ function viewMore(sub) {
   <div class="page-head"><h1 class="title">Lainnya</h1></div>
   <div class="card list">
     <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${favTxt || 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
+    <a class="li" href="#/lainnya/masukan"><span class="li-ico">${ic('megaphone')}</span><div class="grow"><div class="t">Masukan &amp; Dukungan ${fbDot()}</div><div class="d">Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</div></div>${ic('chev', 'chev')}</a>
+    <a class="li" href="#/pengumuman"><span class="li-ico">${ic('bell')}</span><div class="grow"><div class="t">Pengumuman ${pgmDot()}</div><div class="d">${esc(PENGUMUMAN[0].t)}, dan kabar lainnya.</div></div>${ic('chev', 'chev')}</a>
   </div>
-  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Masukan &amp; Dukungan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</small></span>${ic('chev', 'chev')}</a>
-  <a class="fb-card" href="#/pengumuman"><span class="fb-ico">${ic('bell')}</span><span class="grow"><b>Pengumuman ${pgmDot()}</b><small>${esc(PENGUMUMAN[0].t)}, dan kabar lainnya.</small></span>${ic('chev', 'chev')}</a>
   <h2 class="group-title">Pengaturan</h2>
   <div class="card set-list">
     <div class="set-row"><div class="set-h"><b>Tahun anggaran</b><small>TA 2027: PMK 54/2026 dan KMK 296/2026. TA 2026: PMK 32/2025. Pilihan disimpan di perangkat ini.</small></div>${yearSwitch('more')}</div>
