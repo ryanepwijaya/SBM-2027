@@ -52,7 +52,7 @@ export function viewInvoice(ui) {
   const html = `<div class="page-head"><h1 class="title">Hitung Invoice Barang/Jasa</h1><p class="subtitle">Isi daftar barang/jasa: volume, harga satuan, dan frekuensi. Urutan kolom bisa digeser mengikuti format invoice yang diterima. Semua bisa diisi tanpa mouse: tekan Tab untuk pindah kolom, dan Tab di kolom terakhir baris terakhir membuat baris baru. Totalnya bisa langsung dihitung pajaknya. Isian tidak disimpan: muat ulang atau tutup halaman untuk mulai dari kosong.</p>${resetBtn('ivReset')}</div>
   <div class="card iv">
     <div class="iv-bar">
-      <label class="iv-lock"><input type="checkbox" id="ivLock"${I.lock ? ' checked' : ''}><span>Kunci semua frekuensi = 1 <small>(kolom Frek dilewati saat Tab)</small></span></label>
+      <label class="iv-lock"><input type="checkbox" id="ivLock"${I.lock ? ' checked' : ''}><span>Kunci semua frekuensi = 1 <small class="tab-ket">(kolom Frek dilewati saat Tab)</small></span></label>
     </div>
     <div class="iv-ord" id="ivOrd"></div>
     <div class="iv-grid${I.lock ? ' locked' : ''}" id="ivGrid" role="table" aria-label="Daftar barang/jasa">
@@ -167,7 +167,7 @@ export function viewInvoice(ui) {
     head.addEventListener('dragleave', (e) => { const h = e.target.closest('[data-col]'); if (h && !h.contains(e.relatedTarget)) h.classList.remove('over'); });
     head.addEventListener('drop', (e) => { const h = e.target.closest('[data-col]'); if (!h || !dragK) return; e.preventDefault(); const k = dragK; dragK = null; moveCol(k, I.order.indexOf(h.dataset.col)); });
     head.addEventListener('dragend', () => { dragK = null; $$('.iv-hc', head).forEach((x) => x.classList.remove('drag', 'over')); });
-    $('#ivLock').onchange = (e) => { I.lock = e.target.checked; saveInv(I); drawRows(); toast(I.lock ? 'Frekuensi dikunci 1 dan dilewati saat Tab' : 'Frekuensi bisa diisi per baris'); };
+    $('#ivLock').onchange = (e) => { I.lock = e.target.checked; saveInv(I); drawRows(); toast(I.lock ? 'Frekuensi dikunci 1 untuk semua baris' : 'Frekuensi bisa diisi per baris'); };
     $('#ivAdd').onclick = () => addRow();
     let armed = 0;
     $('#ivReset').onclick = () => {
@@ -257,7 +257,7 @@ export function viewHonor(ui) {
   <div class="card iv hn">
     <div class="iv-bar">
       <div class="pb-opts"><label class="iv-lock"><input type="checkbox" id="hnNet"${H.netto ? ' checked' : ''}><span>Tarif yang diisi adalah netto <small>(dihitung balik ke bruto)</small></span></label>
-        <span class="hn-lock"><label class="iv-lock"><input type="checkbox" id="hnLock"${H.lock ? ' checked' : ''}><span>Kunci semua Vol =</span></label><input class="iv-in hn-lockv" id="hnLockV" inputmode="decimal" autocomplete="off" value="${esc(H.lockV)}" aria-label="Angka Vol yang dikunci"><small class="muted">kolom Vol dilewati saat Tab</small></span></div>
+        <span class="hn-lock"><label class="iv-lock"><input type="checkbox" id="hnLock"${H.lock ? ' checked' : ''}><span>Kunci semua Vol =</span></label><input class="iv-in hn-lockv" id="hnLockV" inputmode="decimal" autocomplete="off" value="${esc(H.lockV)}" aria-label="Angka Vol yang dikunci"><small class="muted tab-ket">kolom Vol dilewati saat Tab</small></span></div>
     </div>
     <div class="iv-grid hn-grid" id="hnGrid" role="table" aria-label="Daftar honorarium">
       <div class="iv-h hn-h" role="row"><span role="columnheader">No</span><span role="columnheader">Status</span><span role="columnheader">Orang</span><span role="columnheader">Vol</span><span role="columnheader" id="hnTh"></span><span role="columnheader" class="n">Bruto · PPh 21 · Netto</span><span role="columnheader"><span class="sr">Hapus</span></span></div>
@@ -287,7 +287,9 @@ export function viewHonor(ui) {
   };
   function totals() {
     const T = honorTotals(H);
-    $('#hnRek').innerHTML = `<div class="hn-rek-h">Rekap per status</div><div class="hn-rek-t">${Object.entries(STATUS).map(([k, s]) => { const b = T.by[k]; return `<div class="hn-rr${b.o ? '' : ' nil'}"><span class="hn-rn">${s.n} <em>${rateS(s)}</em></span><span>${b.o} orang</span><span class="n">${fmt(b.bruto)}</span><span class="n">PPh ${fmt(b.pph)}</span><span class="n">Netto ${fmt(b.netto)}</span></div>`; }).join('')}</div>`;
+    // Rekap hanya menampilkan status yang sudah terisi
+    const isi = Object.entries(STATUS).filter(([k]) => T.by[k].o && T.by[k].bruto);
+    $('#hnRek').innerHTML = isi.length ? `<div class="hn-rek-h">Rekap per status</div><div class="hn-rek-t">${isi.map(([k, s]) => { const b = T.by[k]; return `<div class="hn-rr"><span class="hn-rn">${s.n} <em>${rateS(s)}</em></span><span>${b.o} orang</span><span class="n">${fmt(b.bruto)}</span><span class="n">PPh ${fmt(b.pph)}</span><span class="n">Netto ${fmt(b.netto)}</span></div>`; }).join('')}</div>` : '';
     $('#hnSum').innerHTML = `<div class="hn-sk"><span>Total bruto</span><b class="iv-tot-v">${fmt(T.bruto)}</b></div><div class="hn-sk"><span>PPh 21 final (PNS/PPPK)</span><b>${fmt(T.fin)}</b></div><div class="hn-sk"><span>PPh 21 tidak final (Non-PNS)</span><b>${fmt(T.nonfin)}</b></div><div class="hn-sk"><span>Total netto diterima</span><b>${fmt(T.netto)}</b></div>`;
   }
   const refreshRow = (i) => {
@@ -334,7 +336,7 @@ export function viewHonor(ui) {
       const i = Number(d.dataset.del); if (H.rows.length > 1) H.rows.splice(i, 1); else H.rows[0] = newHon(); saveHon(H); drawRows();
     });
     $('#hnNet').onchange = (e) => { H.netto = e.target.checked; saveHon(H); drawRows(); toast(H.netto ? 'Tarif dianggap netto; bruto dihitung balik' : 'Tarif dianggap bruto'); };
-    $('#hnLock').onchange = (e) => { H.lock = e.target.checked; if (!parseDec(H.lockV)) H.lockV = '1'; $('#hnLockV').value = H.lockV; saveHon(H); drawRows(); toast(H.lock ? `Vol dikunci ${H.lockV} untuk semua baris dan dilewati saat Tab` : 'Vol bisa diisi per baris'); };
+    $('#hnLock').onchange = (e) => { H.lock = e.target.checked; if (!parseDec(H.lockV)) H.lockV = '1'; $('#hnLockV').value = H.lockV; saveHon(H); drawRows(); toast(H.lock ? `Vol dikunci ${H.lockV} untuk semua baris` : 'Vol bisa diisi per baris'); };
     const lv = $('#hnLockV');
     lv.addEventListener('input', () => { cleanDec(lv); H.lockV = lv.value; saveHon(H); if (H.lock) { $$('.hn-r [data-f="v"]').forEach((x) => { x.value = H.lockV; }); H.rows.forEach((_, i) => refreshRow(i)); totals(); } });
     lv.addEventListener('focus', () => lv.select());
@@ -468,7 +470,7 @@ export function viewPajak(ui, params) {
     </section>`;
     // PC: baris atas PPN dan pemotongan/pemungutan (paling sering dipakai), baris bawah konstruksi dan PPh 21
     $('#txOut').innerHTML = TAX.map(card).join('') + netCard(R);
-    $('#txBase').innerHTML = P.incl && N ? `Dasar hitung (sebelum PPN) <b>${fmt(R.base)}</b> · PPN di dalamnya <b>${fmt(R.ppn)}</b>` : 'Nilai dianggap belum termasuk PPN';
+    $('#txBase').innerHTML = P.incl && N ? `Dasar hitung (sebelum PPN) <b>${fmt(R.base)}</b> · PPN di dalamnya <b>${fmt(R.ppn)}</b>` : '';
   };
   const netCard = (R) => {
     const tagihan = R.total;

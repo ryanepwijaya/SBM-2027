@@ -443,7 +443,7 @@ a.li:hover { background: var(--surface-2); text-decoration: none; }
 .li.soon { opacity: .62; }
 .li .val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.group-title { font-size: 14px; color: var(--text); font-weight: 700; margin: 22px 2px 8px; display: flex; gap: 8px; align-items: center; }
+.group-title { font-size: 14px; color: var(--text); font-weight: 700; margin: 22px 0 8px; display: flex; gap: 8px; align-items: center; }
 .group-title .count { font-weight: 600; color: var(--faint); letter-spacing: 0; text-transform: none; }
 
 /* Poin penting */
@@ -1087,7 +1087,9 @@ h2.sec .sec-more { margin-left: auto; font-size: 13.5px; font-weight: 600; }
 .kp-seg button:disabled { cursor: not-allowed; opacity: .75; }
 .kp-seg em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--border-2); color: var(--muted); margin-left: 2px; }
 .kp .route-form { grid-template-columns: minmax(0, 1fr); }
-.kp .route-form .swap { justify-self: start; }
+/* kolom asal dan tujuan bertumpuk: tombol tukar duduk di kanan, sebaris dengan label "Ke" */
+.kp .route-form .swap { justify-self: end; width: 32px; height: 32px; margin: -4px 0 -36px; z-index: 1; transform: rotate(90deg); }
+.kp .route-form .swap svg { width: 17px; height: 17px; }
 .kp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
 .kp-row .kp-seg { margin: 0; }
 .kp-lbl { font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
@@ -1563,11 +1565,12 @@ table.t.ms-dt tr.miss td { color: var(--muted); }
 .hn-rr { display: grid; grid-template-columns: minmax(0, 1.6fr) 80px repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px 12px; font-size: 13.5px; border-top: 1px solid var(--border-2); font-variant-numeric: tabular-nums; }
 .hn-rr:first-child { border-top: 0; }
 .hn-rr .n { text-align: right; white-space: nowrap; }
-.hn-rr.nil { color: var(--faint); }
+.hn-rek:empty { display: none; }
 .hn-rn { font-weight: 650; }
 .hn-rn em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 4px; }
-.hn-sum { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 28px; align-items: end; }
-.hn-sk { display: flex; flex-direction: column; gap: 2px; }
+.hn-sum { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 28px; }
+/* label sejajar di atas, angka sejajar di garis dasarnya walau ukurannya beda */
+.hn-sk { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-items: last baseline; row-gap: 2px; }
 .hn-sk span { font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .hn-sk b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .hn-sk b.iv-tot-v { font-size: 26px; }
@@ -1895,7 +1898,7 @@ table.t.qt tr.miss td { color: var(--muted); }
 [data-theme="dark"] .chip.byr { background: rgba(120,200,130,.14); color: #9FD9A6; }
 [data-theme="dark"] .chip.byr.R { background: rgba(170,150,255,.14); color: #C9BEFF; }
 .kp-meta { flex-wrap: wrap; }
-.kp-mini { margin-top: 4px; text-align: right; }
+.kp-mini { margin-top: 4px; }
 .kp-fix { font-size: 14px; font-variant-numeric: tabular-nums; }
 .kp-q { margin-top: 8px; padding: 8px 12px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-2); }
 .kp-q .callout { margin-top: 10px; }
@@ -2094,8 +2097,8 @@ body.uj-noscroll { overflow: hidden; }
   .set-row:not(:has(.set-inl)) { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.4fr); align-items: center; gap: 24px; }
 }
 /* Judul seksi di halaman Dasar Hukum & PDF dan Tentang aplikasi */
-.group-title.sec-h { font-size: 15px; margin: 26px 2px 10px; scroll-margin-top: 80px; }
-.grid > .group-title.sec-h { margin: 14px 2px 0; }
+.group-title.sec-h { font-size: 15px; margin: 26px 0 10px; scroll-margin-top: 80px; }
+.grid > .group-title.sec-h { margin: 14px 0 0; }
 .page-head + .group-title.sec-h { margin-top: 6px; }
 .side-app { margin-top: 2px; }
 /* ===== Kalkulator melayang (js/calc.js) ===== */
@@ -3047,3 +3050,16 @@ table.t th.sortable { white-space: normal; }
 :is(.group-title, .prov-gh, h2.sec, .kp-h) > :is(span:not(.step), small, .count) { font-size: 13px; font-weight: 500; color: var(--muted); }
 .group-title, .prov-gh, .ps-bab h2 { margin-bottom: 11px; }
 .ps-bab h2 { margin-top: 0; }
+
+/* petunjuk tombol Tab hanya untuk yang memakai papan ketik */
+@media (hover: none), (max-width: 760px) { .tab-ket, .iv-add .muted { display: none; } }
+.tx-base:empty { display: none; }
+.lb-tarif { padding: 6px 8px 0; }
+.lb-tarif td { font-variant-numeric: tabular-nums; }
+.lb-tarif .n { text-align: right; }
+.lb-tarif tbody tr:last-child td { border-bottom: 0; }
+.lb-tarif p { margin: 0; padding: 10px; border-top: 1px solid var(--border-2); }
+@media (max-width: 719px) {
+  .route-form:not(.kp *) .swap { justify-self: end; width: 32px; height: 32px; margin: -4px 0 -36px; z-index: 1; }
+  .route-form:not(.kp *) .swap svg { width: 17px; height: 17px; }
+}

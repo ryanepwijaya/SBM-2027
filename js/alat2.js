@@ -94,7 +94,9 @@ export function viewLembur(ui) {
     <div class="hn-rek" id="lbRek"></div>
     <div class="iv-tot"><div class="hn-sum" id="lbSum"></div><div class="iv-tot-a">${copyBtn('lbCopy', 'Salin total')}</div></div>
   </div>
-  <div class="kp-foot muted small tx-foot">Tarif: ${Object.values(R).map((x) => `${x.s || x.n} ${fmt(x.l)}/jam, makan ${fmt(x.m)}/hari`).join('; ')}. Hari libur kerja: uang lembur 200% dari tarif.</div>`;
+  <h2 class="group-title sec-h">${ic('list')} Tarif SBM TA ${Y.y}</h2>
+  <div class="card lb-tarif"><table class="plain"><thead><tr><th>Status</th><th class="n">Uang lembur per jam</th><th class="n">Uang makan per hari</th></tr></thead><tbody>${Object.values(R).map((x) => `<tr><td>${esc(x.s || x.n)}</td><td class="n">${fmt(x.l)}</td><td class="n">${fmt(x.m)}</td></tr>`).join('')}</tbody></table>
+  <p class="muted small">Di hari libur kerja, uang lembur 200% dari tarif. Sumber: ${lampRef('L1-22')} dan ${lampRef('L1-30')}.</p></div>`;
   const { $, $$, toast } = ui;
   const res = (x) => `<span class="hn-x"><b>${fmt(x.total)}</b><small>Lembur ${fmt(x.lembur)}${x.lb ? ' <em>200%</em>' : ''}</small><small>Makan ${fmt(x.makan)}${x.j && x.j < 2 ? ' <em>kurang 2 jam</em>' : ''}</small></span>`;
   const rowHtml = (r, i) => `<div class="iv-r hn-r lb-r" role="row" data-i="${i}"${rujAttr(R[r.st].bid)}>
@@ -111,7 +113,8 @@ export function viewLembur(ui) {
     const by = {};
     let T = { o: 0, l: 0, m: 0 };
     for (const r of L.rows) { const x = lemburRow(R, r); if (!x.total) continue; const b = (by[r.st] ||= { o: 0, l: 0, m: 0 }); b.o += x.o; b.l += x.lembur; b.m += x.makan; T.o += x.o; T.l += x.lembur; T.m += x.makan; }
-    $('#lbRek').innerHTML = `<div class="hn-rek-h">Rekap per status</div><div class="hn-rek-t">${Object.entries(R).map(([k, x]) => { const b = by[k] || { o: 0, l: 0, m: 0 }; return `<div class="hn-rr lb-rr${b.o ? '' : ' nil'}"><span class="hn-rn">${esc(x.s || x.n)}</span><span>${b.o} orang</span><span class="n">Lembur ${fmt(b.l)}</span><span class="n">Makan ${fmt(b.m)}</span><span class="n">${fmt(b.l + b.m)}</span></div>`; }).join('')}</div>`;
+    const isi = Object.entries(R).filter(([k]) => by[k]);
+    $('#lbRek').innerHTML = isi.length ? `<div class="hn-rek-h">Rekap per status</div><div class="hn-rek-t">${isi.map(([k, x]) => { const b = by[k]; return `<div class="hn-rr lb-rr"><span class="hn-rn">${esc(x.s || x.n)}</span><span>${b.o} orang</span><span class="n">Lembur ${fmt(b.l)}</span><span class="n">Makan ${fmt(b.m)}</span><span class="n">${fmt(b.l + b.m)}</span></div>`; }).join('')}</div>` : '';
     $('#lbSum').innerHTML = `<div class="hn-sk"><span>Total</span><b class="iv-tot-v">${fmt(T.l + T.m)}</b></div><div class="hn-sk"><span>Uang lembur</span><b>${fmt(T.l)}</b></div><div class="hn-sk"><span>Uang makan lembur</span><b>${fmt(T.m)}</b></div><div class="hn-sk"><span>Orang</span><b>${T.o}</b></div>`;
     return T;
   };

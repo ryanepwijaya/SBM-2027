@@ -11,9 +11,9 @@ export const BABS = [
     desc: 'Uang harian, penginapan, tiket, transport, dan rapat di luar kantor',
     popular: ['uh-dn', 'penginapan', 'tiket-dn'],
     groups: [
-      { t: 'Dalam Negeri', items: [E('uh-dn', 'Uang Harian'), E('representasi', 'Representasi'), E('penginapan', 'Penginapan'), E('tiket-dn', 'Tiket Pesawat'), E('taksi', 'Taksi Bandara/Stasiun'), E('darat', 'Transport Darat'), E('bodetabek', 'Jakarta–Bodetabek'), E('dalam-kota', 'Transpor Dalam Kota'), E('rapat', 'Rapat Luar Kantor')] },
-      { t: 'Luar Negeri', items: [E('uh-ln', 'Uang Harian LN'), E('tiket-ln', 'Tiket Pesawat LN')] },
-      { t: 'Pindah', items: [E('pengepakan', 'Pengepakan & Angkutan'), E('tiket-pindah-ln', 'Tiket Pindah LN')] },
+      { t: 'Dalam Negeri', icon: 'map', items: [E('uh-dn', 'Uang Harian'), E('representasi', 'Representasi'), E('penginapan', 'Penginapan'), E('tiket-dn', 'Tiket Pesawat'), E('taksi', 'Taksi Bandara/Stasiun'), E('darat', 'Transport Darat'), E('bodetabek', 'Jakarta–Bodetabek'), E('dalam-kota', 'Transpor Dalam Kota'), E('rapat', 'Rapat Luar Kantor')] },
+      { t: 'Luar Negeri', icon: 'plane-takeoff', items: [E('uh-ln', 'Uang Harian LN'), E('tiket-ln', 'Tiket Pesawat LN')] },
+      { t: 'Pindah', icon: 'package-open', items: [E('pengepakan', 'Pengepakan & Angkutan'), E('tiket-pindah-ln', 'Tiket Pindah LN')] },
     ],
   },
   {
@@ -21,12 +21,12 @@ export const BABS = [
     desc: 'Pengelola keuangan, pengadaan, narasumber, tim pelaksana, ujian, dan lainnya',
     popular: ['L1-9', 'L2-1', 'L1-14'],
     groups: [
-      { t: 'Pengelola Keuangan & Aset', items: [B('L1-1', 'Pengelola Keuangan', 'briefcase-business'), B('L1-4', 'Pengelola PNBP', 'receipt'), B('L1-5', 'Pengelola SAI', 'file-spreadsheet'), B('L1-6', 'Pengurus/Penyimpan BMN', 'warehouse')] },
-      { t: 'Pengadaan', items: [B('L1-2', 'Pengadaan Barang/Jasa', 'shopping-cart'), B('L1-3', 'Perangkat UKPBJ', 'clipboard-check')] },
-      { t: 'Kegiatan', items: [B('L1-9', 'Narasumber, Moderator, MC, Panitia', 'presentation'), B('L2-1', 'Narasumber Pakar/Praktisi', 'mic'), B('L1-14', 'Tim Pelaksana & Sekretariat', 'users-round'), B('L1-16', 'Panitia Konferensi Internasional', 'earth'), B('L1-10', 'Saksi Ahli & Beracara', 'scale')] },
-      { t: 'Pendidikan & Ujian', items: [B('L1-11', 'Pendidikan Tinggi', 'school'), B('L1-17', 'Ujian & Vakasi', 'pencil-line'), B('L1-18', 'Seleksi Tingkat Nasional', 'list-checks'), B('L1-19', 'Diklat', 'book-open-check')] },
-      { t: 'Penelitian & Publikasi', items: [B('L1-7', 'Penunjang Penelitian', 'flask-conical'), B('L1-8', 'Komite Penelitian', 'microscope'), B('L1-15', 'Jurnal & Artikel', 'newspaper')] },
-      { t: 'Petugas', items: [B('L1-12', 'Penyuluh Non ASN', 'megaphone'), B('L1-13', 'Rohaniwan', 'hand-heart'), B('L1-20', 'Satpam, Pengemudi, Kebersihan, Pramubakti', 'shield')] },
+      { t: 'Pengelola Keuangan & Aset', icon: 'wallet', items: [B('L1-1', 'Pengelola Keuangan', 'briefcase-business'), B('L1-4', 'Pengelola PNBP', 'receipt'), B('L1-5', 'Pengelola SAI', 'file-spreadsheet'), B('L1-6', 'Pengurus/Penyimpan BMN', 'warehouse')] },
+      { t: 'Pengadaan', icon: 'shopping-cart', items: [B('L1-2', 'Pengadaan Barang/Jasa', 'shopping-cart'), B('L1-3', 'Perangkat UKPBJ', 'clipboard-check')] },
+      { t: 'Kegiatan', icon: 'calendar', items: [B('L1-9', 'Narasumber, Moderator, MC, Panitia', 'presentation'), B('L2-1', 'Narasumber Pakar/Praktisi', 'mic'), B('L1-14', 'Tim Pelaksana & Sekretariat', 'users-round'), B('L1-16', 'Panitia Konferensi Internasional', 'earth'), B('L1-10', 'Saksi Ahli & Beracara', 'scale')] },
+      { t: 'Pendidikan & Ujian', icon: 'graduation-cap', items: [B('L1-11', 'Pendidikan Tinggi', 'school'), B('L1-17', 'Ujian & Vakasi', 'pencil-line'), B('L1-18', 'Seleksi Tingkat Nasional', 'list-checks'), B('L1-19', 'Diklat', 'book-open-check')] },
+      { t: 'Penelitian & Publikasi', icon: 'microscope', items: [B('L1-7', 'Penunjang Penelitian', 'flask-conical'), B('L1-8', 'Komite Penelitian', 'microscope'), B('L1-15', 'Jurnal & Artikel', 'newspaper')] },
+      { t: 'Petugas', icon: 'id-card', items: [B('L1-12', 'Penyuluh Non ASN', 'megaphone'), B('L1-13', 'Rohaniwan', 'hand-heart'), B('L1-20', 'Satpam, Pengemudi, Kebersihan, Pramubakti', 'shield')] },
     ],
   },
   {
@@ -35,7 +35,7 @@ export const BABS = [
     popular: ['L1-21', 'L1-22', 'L1-23'],
     groups: [
       { t: '', items: [B('L1-21', 'Uang Makan & Lauk Pauk', 'utensils'), B('L1-22', 'Lembur & Makan Lembur ASN', 'clock'), B('L1-23', 'Pakaian Dinas', 'shirt')] },
-      { t: 'Lihat juga', items: [B('L1-30', 'Lembur Non ASN & Satpam', 'clock-alert', { also: true })] },
+      { t: 'Lihat juga', icon: 'arrow-up-right', items: [B('L1-30', 'Lembur Non ASN & Satpam', 'clock-alert', { also: true })] },
     ],
   },
   {
@@ -43,11 +43,11 @@ export const BABS = [
     desc: 'Konsumsi, kendaraan, sewa, perkantoran, dan operasional',
     popular: ['L1-36', 'L1-34', 'L2-15'],
     groups: [
-      { t: 'Konsumsi', items: [B('L1-36', 'Konsumsi Rapat', 'coffee'), B('L1-37', 'Konsumsi Diklat', 'sandwich'), B('L1-35', 'Makanan Penambah Daya Tahan', 'apple'), B('L2-13', 'Bahan Makanan', 'shopping-basket'), B('L2-14', 'Konsumsi Tahanan/Deteni/ABK', 'lock')] },
-      { t: 'Kendaraan & Sewa', items: [B('L1-33', 'Pengadaan Kendaraan Dinas', 'car-front'), B('L1-34', 'Sewa Kendaraan', 'key-round'), B('L2-17', 'Sewa Gedung Pertemuan', 'building-2'), B('L2-12', 'Sewa Mesin Fotokopi', 'printer')] },
-      { t: 'Perkantoran', items: [B('L2-15', 'Kebutuhan Dasar Perkantoran', 'paperclip'), B('L2-16', 'Inventaris Pegawai', 'armchair'), B('L2-11', 'Penerjemahan & Pengetikan', 'languages')] },
-      { t: 'Operasional', items: [B('L1-30', 'Lembur Non ASN & Satpam', 'clock-alert'), B('L1-31', 'Operasional Penyuluh', 'megaphone')] },
-      { t: 'Perwakilan RI', items: [B('L1-32', 'Operasional Kepala Perwakilan', 'landmark'), B('L2-18', 'Penyelenggaraan Perwakilan', 'flag')] },
+      { t: 'Konsumsi', icon: 'utensils', items: [B('L1-36', 'Konsumsi Rapat', 'coffee'), B('L1-37', 'Konsumsi Diklat', 'sandwich'), B('L1-35', 'Makanan Penambah Daya Tahan', 'apple'), B('L2-13', 'Bahan Makanan', 'shopping-basket'), B('L2-14', 'Konsumsi Tahanan/Deteni/ABK', 'lock')] },
+      { t: 'Kendaraan & Sewa', icon: 'car', items: [B('L1-33', 'Pengadaan Kendaraan Dinas', 'car-front'), B('L1-34', 'Sewa Kendaraan', 'key-round'), B('L2-17', 'Sewa Gedung Pertemuan', 'building-2'), B('L2-12', 'Sewa Mesin Fotokopi', 'printer')] },
+      { t: 'Perkantoran', icon: 'building-2', items: [B('L2-15', 'Kebutuhan Dasar Perkantoran', 'paperclip'), B('L2-16', 'Inventaris Pegawai', 'armchair'), B('L2-11', 'Penerjemahan & Pengetikan', 'languages')] },
+      { t: 'Operasional', icon: 'settings', items: [B('L1-30', 'Lembur Non ASN & Satpam', 'clock-alert'), B('L1-31', 'Operasional Penyuluh', 'megaphone')] },
+      { t: 'Perwakilan RI', icon: 'flag', items: [B('L1-32', 'Operasional Kepala Perwakilan', 'landmark'), B('L2-18', 'Penyelenggaraan Perwakilan', 'flag')] },
     ],
   },
   {

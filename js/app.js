@@ -907,7 +907,7 @@ function viewBab(bab) {
     </a>`;
   };
   let n = 0;
-  const groups = bab.groups.map((g) => `${g.t ? `<div class="group-title">${esc(g.t)} <span class="count">${g.items.length}</span></div>` : ''}<div class="ent-grid">${g.items.map((it) => card(it, n++)).join('')}</div>`).join('');
+  const groups = bab.groups.map((g) => `${g.t ? `<h2 class="group-title">${ic(g.icon || bab.icon)} ${esc(g.t)} <span class="count">${g.items.length} jenis</span></h2>` : ''}<div class="ent-grid">${g.items.map((it) => card(it, n++)).join('')}</div>`).join('');
   const tools = bab.key === 'perjadin' ? `<div class="bab-tools">
       <a href="#/rute">${ic('signpost')}<span><b>SBM perjalanan</b><small>Kota X ke kota Y</small></span></a>
       <a href="#/daerah">${ic('map')}<span><b>Biaya per wilayah</b><small>Per provinsi dan per negara</small></span></a>

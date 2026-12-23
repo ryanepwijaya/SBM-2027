@@ -8,6 +8,14 @@
 
 export const RILIS = [
   {
+    v: '1.13.11', d: '2026-12-23', kind: 'lain',
+    items: [
+      '<b>Keterangan yang berulang</b> dibuang, mis. di jenis perjalanan luar negeri. Tarif di Hitung Lembur sekarang berbentuk tabel.',
+      '<b>Rekap per status</b> di Hitung Honorarium dan Hitung Lembur hanya memuat status yang sudah diisi.',
+      '<b>Letak</b> tombol tukar kota, label total, dan judul bagian di Jelajah dirapikan.',
+    ],
+  },
+  {
     v: '1.13.10', d: '2026-12-23', kind: 'lain',
     items: ['<b>Pilihan bagian halaman</b> memakai kotak besar yang sama dengan Masukan &amp; Dukungan: Cari Pasal, Biaya Per Wilayah, dan tabel yang punya beberapa bagian, mis. pengadaan kendaraan dan bahan makanan.'],
   },

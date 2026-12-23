@@ -123,6 +123,7 @@ Satu tab, satu peran. Satu halaman memakai satu nama yang sama di menu, sidebar,
 - **Judul bagian** satu gaya (blok "Judul bagian" di akhir `css/app.css`): 16px/700 dengan ikon atau nomor dalam kotak biru muda. Kelas: `.group-title`, `.prov-gh`, `.kp-h`, `.tx-gh`, `.qt-h h2`, `h2.sec`, `.ps-bab h2`, `.lq-n`.
 - **Sudut kotak**: kartu di halaman `--radius` (12px), jendela melayang 16px.
 - **Pilihan yang mengganti isi halaman** (Dalam/Luar negeri, bagian tabel): kotak besar `.fb-big` lewat `kotakTab()` di `js/icons.js`. Tanpa keterangan, kotaknya otomatis ringkas (`.fb-sm`).
+- **Keterangan** hanya bila menambah informasi di luar judulnya. Bagian yang belum ada isinya (mis. rekap) tidak ditampilkan.
 - **Tombol pilihan di dalam isian** satu gaya: `.kp-seg`, `.kol`, `.theme-pick`. Kapsul bulat hanya untuk saran kata kunci.
 
 ## Masukan & Dukungan

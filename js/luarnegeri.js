@@ -290,7 +290,9 @@ export function golGuide() {
 
 /* ---------- Isi data: pertanyaan bertahap ---------- */
 // Nama singkat jenis perjalanan (nama lengkapnya tetap bunyi Lampiran A dan ditampilkan di kartu)
-const JSHORT = { tusi: 'Tugas dan fungsi jabatan', belajar: 'Tugas belajar', obat: 'Pengobatan', jenazah: 'Menjemput atau mengantar jenazah', magang: 'Magang', detasering: 'Detasering (pengumandahan)', konferensi: 'Konferensi, sidang, seminar', pameran: 'Pameran dan promosi', training: 'Training, diklat, kursus singkat' };
+// Judul kartu; keterangan (JKET) hanya bila menambah informasi di luar judul. Bunyi lengkap Lampiran A tetap dipakai di PDF (JENIS.n).
+const JKET = { belajar: 'S1, S2, S3, post doctoral', obat: 'Berdasarkan keputusan Menteri/Pimpinan Lembaga', jenazah: 'Yang meninggal di luar negeri karena tugas negara', konferensi: 'Termasuk lokakarya, studi banding, dan sejenisnya', training: 'Termasuk penelitian atau sejenisnya' };
+const JSHORT = { tusi: 'Tugas dan fungsi yang melekat pada jabatan', belajar: 'Tugas belajar', obat: 'Pengobatan', jenazah: 'Menjemput atau mengantar jenazah', magang: 'Magang', detasering: 'Detasering (pengumandahan)', konferensi: 'Konferensi/sidang internasional, seminar', pameran: 'Pameran dan promosi', training: 'Training, pendidikan dan pelatihan, kursus singkat' };
 const JORD = ['tusi', 'konferensi', 'training', 'pameran', 'magang', 'detasering', 'belajar', 'obat', 'jenazah'];
 let QOPEN = 'jenis';           // pertanyaan yang sedang terbuka (null = semua tertutup)
 const QDONE = new Set();       // pertanyaan yang sudah dijawab
@@ -318,7 +320,7 @@ function questions(T) {
   // 1. Jenis
   Q.push({
     id: 'jenis', t: 'Jenis Perjalanan Dinas', tip: 'Pilih sesuai surat tugas. Jenis menentukan berapa hari uang harian dibayarkan.',
-    body: `<div class="ln-jcs" role="radiogroup" aria-label="Jenis perjalanan dinas">${JORD.map((k) => { const x = jOf(k); const on = k === T.jenis; return `<button type="button" class="ln-jc${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-jen="${k}"><b>${esc(JSHORT[k])}</b><small>${esc(x.n)}</small><span class="ln-jc-h">${ic('calendar')}Uang harian ${esc(x.hari)}${x.maxOrg ? `, paling banyak ${x.maxOrg} orang` : ''}</span></button>`; }).join('')}</div>
+    body: `<div class="ln-jcs" role="radiogroup" aria-label="Jenis perjalanan dinas">${JORD.map((k) => { const x = jOf(k); const on = k === T.jenis; return `<button type="button" class="ln-jc${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-jen="${k}"><b>${esc(JSHORT[k])}</b>${JKET[k] ? `<small>${esc(JKET[k])}</small>` : ''}<span class="ln-jc-h">${ic('calendar')}Uang harian ${esc(x.hari)}${x.maxOrg ? `, paling banyak ${x.maxOrg} orang` : ''}</span></button>`; }).join('')}</div>
       <div class="kp-pd">${pdRef('lnKomp')}</div>`,
     more: `<p>Untuk konferensi, pameran, dan training yang akomodasinya disediakan pengundang atau penyelenggara, uang harian selama kegiatan paling tinggi 30%. Pilihannya ada di langkah <b>Ketentuan Khusus</b>. ${pdRef('lnKet')}</p>`,
     sum: `${JSHORT[T.jenis]} · uang harian ${J.hari}${J.maxOrg ? `, paling banyak ${J.maxOrg} orang` : ''}`, ok: true,
