@@ -101,7 +101,7 @@ const toolFav = (key) => (typeof key === 'string' && key.startsWith('alat:') ? T
 const barTool = (t) => (t.k === 'hitung' ? { ...t, i: 'route' } : t);
 // Alat yang bisa ditunjuk pencarian pintar (js/paham.js)
 const alatCari = () => new Map([...TOOL_FAV].map(([k, t]) => [k, t]));
-const laporCari = (q) => ({ href: '#/lainnya/masukan?' + new URLSearchParams({ jenis: 'lain', hal: `Pencarian: ${q.trim().slice(0, 120)}` }), t: 'Kurang pas? Laporkan pencarian ini', d: 'Membuka Beri Masukan. Tidak ada yang terkirim sebelum kamu mengirimnya.', i: 'megaphone' });
+const laporCari = (q) => ({ href: '#/lainnya/masukan?' + new URLSearchParams({ jenis: 'lain', hal: `Pencarian: ${q.trim().slice(0, 120)}` }), t: 'Kurang pas? Laporkan pencarian ini', d: 'Membuka Masukan & Dukungan. Tidak ada yang terkirim sebelum kamu mengirimnya.', i: 'megaphone' });
 const betaTools = () => TOOLS.flatMap((t) => t.sub || []).filter((x) => x.beta);
 const toolAt = (path) => [...TOOL_FAV.values()].find((t) => t.h === path);
 // Tinggi bilah di bawah layar (hanya PC)
@@ -322,6 +322,7 @@ function shell() {
   initPalette();
   initRujukan();
   initBilah({
+    salin: () => copy(SITE_URL, 'Tautan disalin. Tinggal tempel ke rekanmu.'),
     $, esc, isSaved, toggleSaved,
     tools: TOOLS.map((t) => ({ t: t.flat ? '' : t.t, items: (t.flat ? [TOOL_FAV.get(t.k)] : []).concat((t.sub || []).filter((x) => !x.soon)).map(barTool) })),
     favAll: () => favItems().map((f) => (f.tool ? barTool(f.tool) : { h: `#/b/${f.e.butir}?t=${f.e.table}`, t: f.e.name, i: f.e.icon })),
@@ -559,7 +560,7 @@ function renderPalette(q) {
     const nq = pas ? '' : norm(q);
     const tools = TOOLS.flatMap((t) => (t.sub ? t.sub : [t])).filter((t, i, a) => a.findIndex((x) => x.h === t.h) === i && nq.length >= 3 && norm(`${t.t} ${t.d}`).includes(nq));
     if (nq.length >= 3 && norm('pmk 113 119 2012 2023 164 227 181 2015 2016 2019 perjalanan dinas dalam negeri luar negeri tempat sah lampiran iv vi lumpsum biaya riil pindah').includes(nq)) tools.unshift({ h: '#/lainnya/perjadin', t: 'Dasar Hukum & PDF · Perjalanan Dinas', d: 'PMK perjalanan dinas dalam negeri dan luar negeri (PDF dan pasal yang dipakai)', i: 'scale' });
-    if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Beri Masukan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
+    if (nq.length >= 3 && norm('masukan saran kritik laporkan lapor koreksi angka salah keliru bug fitur baru usul dukungan dukung donasi').includes(nq)) tools.unshift({ h: '#/lainnya/masukan', t: 'Masukan & Dukungan', d: 'Koreksi angka, perbaikan fitur, atau usulan fitur baru', i: 'megaphone' });
     if (nq.length >= 3 && norm('pengumuman kabar terbaru pembaruan daftar penguji relawan volunteer uji coba beta tester').includes(nq)) tools.unshift({ h: '#/pengumuman', t: 'Pengumuman', d: 'Kabar terbaru Cek SBM dan ajakan menjadi penguji', i: 'bell' });
     if (tools.length) secs.push({ t: 'Alat bantu', items: tools.slice(0, 4).map((t) => item({ href: t.h, t: t.t, d: t.d, i: t.i, k: 'Alat' })) });
     if (r.best.length) secs.push({ t: 'Langsung ke', items: r.best.slice(0, 6).map((x) => item({ ...x, i: x.kind === 'Rute' ? 'route' : x.kind === 'Daerah' ? 'map' : x.kind === 'Bab' ? 'plane' : 'corner-down-left', k: x.kind })) });
@@ -741,7 +742,7 @@ function route() {
         if (ref) { setNav('jelajah'); cr.push(REF_CRUMB, { t: refName(ref) }); side = [null, 'ref:' + ref.h, null]; }
         else if (parts[1] === 'aplikasi') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Tentang aplikasi' }); side = ['aplikasi']; }
         else if (parts[1] === 'versi') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Tentang aplikasi', h: '#/lainnya/aplikasi' }, { t: 'Riwayat Versi' }); side = ['aplikasi']; ({ html, after } = viewVersi()); break; }
-        else if (parts[1] === 'masukan') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Beri Masukan' }); side = ['masukan']; ({ html, after } = viewFeedback(params)); break; }
+        else if (parts[1] === 'masukan') { setNav('lainnya'); cr.push({ t: 'Lainnya', h: '#/lainnya', i: 'menu' }, { t: 'Masukan & Dukungan' }); side = ['masukan']; ({ html, after } = viewFeedback(params)); break; }
         else { setNav('lainnya'); cr.push({ t: 'Lainnya' }); side = ['pengaturan']; }
         ({ html, after } = viewMore(ref || parts[1] === 'aplikasi' ? parts[1] : ''));
         if (toPd) { const a0 = after; after = () => { a0 && a0(); requestAnimationFrame(() => document.getElementById('pd')?.scrollIntoView({ block: 'start' })); }; }
@@ -1772,11 +1773,12 @@ function viewFeedback(params) {
   const fld = (id, label, ph, val = '', area = false) => `<label class="fb-f${area ? ' fb-wide' : ''}" data-f="${id}"><span>${label}</span>${area
     ? `<textarea class="fb-in" id="fb_${id}" rows="5" placeholder="${esc(ph)}">${esc(val)}</textarea>`
     : `<input class="fb-in" id="fb_${id}" type="text" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off">`}</label>`;
-  const html = `<div class="page-head"><div class="crumb"><a href="#/lainnya">Lainnya</a></div><h1 class="title">Beri Masukan</h1>
+  const html = `<div class="page-head"><div class="crumb"><a href="#/lainnya">Lainnya</a></div><h1 class="title">Masukan &amp; Dukungan</h1>
     <p class="subtitle">Cek SBM disusun dari PMK dan KMK yang berlaku dan dikembangkan sendiri di waktu luang. Masukanmu membantu menjaga ketepatannya untuk semua pengguna, dan dukunganmu membantu aplikasi ini terus berjalan.</p></div>
-  <div class="seg fb-seg" role="tablist" aria-label="Bagian halaman">
-    <a href="#/lainnya/masukan" role="tab" data-fbtab="masukan" class="${tab0 === 'masukan' ? 'on' : ''}" aria-selected="${tab0 === 'masukan'}">${ic('megaphone')} Masukan</a>
-    <a href="#/lainnya/masukan?tab=dukung" role="tab" data-fbtab="dukung" class="${tab0 === 'dukung' ? 'on' : ''}" aria-selected="${tab0 === 'dukung'}">${ic('hand-heart')} Dukungan</a>
+  <div class="fb-big" role="tablist" aria-label="Bagian halaman">${[
+    ['masukan', '#/lainnya/masukan', 'megaphone', 'Kasih masukan', 'Ada angka keliru, fitur yang kurang pas, atau ide baru'],
+    ['dukung', '#/lainnya/masukan?tab=dukung', 'hand-heart', 'Dukung Cek SBM', 'Bagikan ke rekan, atau bantu pengembangannya'],
+  ].map(([k, h, i, t, d]) => `<a href="${h}" role="tab" data-fbtab="${k}" class="${tab0 === k ? 'on' : ''}" aria-selected="${tab0 === k}"><span class="fb-bi">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}
   </div>
   <div data-fbp="masukan" role="tabpanel"${tab0 === 'masukan' ? '' : ' hidden'}>
   <h2 class="group-title sec-h">${ic('megaphone')} Masukanmu sangat penting</h2>
@@ -1809,9 +1811,9 @@ function viewFeedback(params) {
   <div data-fbp="dukung" role="tabpanel"${tab0 === 'dukung' ? '' : ' hidden'}>
   ${SUPPORT.on ? `<h2 class="group-title sec-h">${ic('hand-heart')} Dukung Cek SBM</h2>
   <div class="card card-pad fb-sup fb-sup-hero">
-    <p class="fb-lead">Cek SBM gratis, tanpa iklan, dan tanpa login. Biaya terbesarnya ada di alat kerja, seperti langganan Claude dan hosting. Kalau aplikasi ini membantu pekerjaanmu, kamu bisa mentraktir secangkir kopi. Sepenuhnya sukarela: semua fitur tetap terbuka untuk siapa pun.</p>
-    <a class="btn fb-gold" href="${SUPPORT.url}" target="_blank" rel="noopener">${ic('coffee')} Traktir lewat Saweria ${ic('external-link')}</a>
-    <p class="fb-how">Nominal dan cara bayar (termasuk QRIS) dipilih di halaman Saweria.</p>
+    <p class="fb-lead">Cek SBM gratis, tanpa iklan, dan tanpa login. Biaya terbesarnya ada di alat kerja, seperti langganan Claude dan hosting. Kalau aplikasi ini terasa membantu dan kamu berkenan, boleh ikut mendukung pengembangannya, seikhlasnya. Tidak ikut pun tidak apa-apa, semua fitur tetap terbuka untuk siapa pun.</p>
+    <a class="btn fb-gold" href="${SUPPORT.url}" target="_blank" rel="noopener">${ic('hand-heart')} Ikut mendukung ${ic('external-link')}</a>
+    <p class="fb-how">Tombol ini membuka Saweria. Nominal dan cara bayar (termasuk QRIS) dipilih di sana.</p>
     <p class="fb-note">Dukungan bersifat pribadi kepada pengembang, tidak terkait instansi mana pun, dan tidak memberi akses atau perlakuan khusus apa pun.</p>
   </div>` : ''}
   <h2 class="group-title sec-h">${ic('share-2')} Bantu sebarkan</h2>
@@ -2033,7 +2035,7 @@ function viewMore(sub) {
   <div class="card list">
     <a class="li" href="#/tersimpan"><span class="li-ico">${ic('star')}</span><div class="grow"><div class="t">Favorit</div><div class="d">${favTxt || 'Belum ada favorit'}</div></div>${ic('chev', 'chev')}</a>
   </div>
-  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Beri Masukan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</small></span>${ic('chev', 'chev')}</a>
+  <a class="fb-card" href="#/lainnya/masukan"><span class="fb-ico">${ic('megaphone')}</span><span class="grow"><b>Masukan &amp; Dukungan ${fbDot()}</b><small>Ada angka yang keliru, fitur yang perlu diperbaiki, atau ide baru? Sampaikan di sini${SUPPORT.on ? ', atau dukung pengembangannya' : ''}.</small></span>${ic('chev', 'chev')}</a>
   <a class="fb-card" href="#/pengumuman"><span class="fb-ico">${ic('bell')}</span><span class="grow"><b>Pengumuman ${pgmDot()}</b><small>${esc(PENGUMUMAN[0].t)}, dan kabar lainnya.</small></span>${ic('chev', 'chev')}</a>
   <h2 class="group-title">Pengaturan</h2>
   <div class="card set-list">

@@ -2325,9 +2325,22 @@ textarea.fb-in { height: auto; min-height: 120px; padding: 10px 12px; resize: ve
 .btn.fb-gold svg:last-child { width: 15px; height: 15px; opacity: .8; }
 .fb-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 @media (max-width: 600px) { .btn.fb-gold { width: 100%; justify-content: center; } }
-.fb-seg a { display: inline-flex; align-items: center; gap: 7px; }
-.fb-seg a svg { width: 16px; height: 16px; }
-.fb-seg + [data-fbp] > .sec-h:first-child, [data-fbp] > .sec-h:first-child { margin-top: 4px; }
+.fb-big { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 20px; }
+.fb-big a { display: flex; align-items: center; gap: 14px; padding: 15px 18px; border-radius: 16px; border: 1px solid var(--border); box-shadow: inset 0 0 0 1px transparent; background: var(--surface); color: var(--text); text-decoration: none; transition: border-color .15s, background .15s; }
+.fb-big a > span:last-child { min-width: 0; }
+.fb-big b { display: block; font-size: 16.5px; line-height: 1.3; }
+.fb-big small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.fb-bi { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px; background: #FEF3CC; color: #6B5000; }
+.fb-bi svg { width: 21px; height: 21px; }
+.fb-big a:hover { border-color: #222D63; }
+.fb-big a.on { border-color: #222D63; box-shadow: inset 0 0 0 1px #222D63; background: #EEF1FB; }
+.fb-big a.on .fb-bi { background: #222D63; color: #F4BE16; }
+[data-theme="dark"] .fb-bi { background: rgba(244, 190, 22, .14); color: #FFD65A; }
+[data-theme="dark"] .fb-big a:hover { border-color: rgba(244, 190, 22, .6); }
+[data-theme="dark"] .fb-big a.on { border-color: #F4BE16; box-shadow: inset 0 0 0 1px #F4BE16; background: rgba(244, 190, 22, .1); }
+[data-theme="dark"] .fb-big a.on .fb-bi { background: #F4BE16; color: #1B2453; }
+@media (max-width: 640px) { .fb-big { gap: 10px; } .fb-big a { flex-direction: column; align-items: flex-start; gap: 10px; padding: 13px; } .fb-big b { font-size: 15px; } }
+.fb-big + [data-fbp] > .sec-h:first-child, [data-fbp] > .sec-h:first-child { margin-top: 4px; }
 [data-fbp][hidden] { display: none; }
 .fb-sup-hero { background: linear-gradient(135deg, #FFF8E1, #FFFDF5); border: 1.5px solid var(--gold); }
 [data-theme="dark"] .fb-sup-hero { background: linear-gradient(135deg, rgba(244, 190, 22, .14), rgba(244, 190, 22, .04)); }
@@ -2663,7 +2676,7 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .bdlg-vol svg:last-child { width: 16px; height: 16px; color: var(--muted); }
 
 /* ===== Bilah bawah (PC), seperti taskbar: sidebar, favorit, cari, tema, kalkulator (js/bilah.js) ===== */
-.tb-pick { display: none; }
+.tb-pick, .tb-menu { display: none; }
 @media (min-width: 1024px) {
   :root { --taskbar: 56px; }
   html { scroll-padding-bottom: calc(var(--taskbar) + 12px); }
@@ -2712,6 +2725,13 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
   .topbar #themeBtn { display: none; }
   /* Daftar pilihan favorit */
   .tb-pick:not([hidden]) { display: flex; flex-direction: column; position: fixed; bottom: calc(var(--taskbar) + 10px); width: 340px; max-height: min(560px, calc(100vh - var(--taskbar) - 40px)); z-index: 70; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-float); overflow: hidden; }
+  .tb-menu:not([hidden]) { display: block; position: fixed; bottom: calc(var(--taskbar) + 10px); width: 300px; padding: 7px; z-index: 70; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-float); }
+  .tb-menu > * { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .tb-menu > *:hover, .tb-menu > *:focus-visible { background: var(--border-2); text-decoration: none; }
+  .tb-menu svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: #222D63; }
+  .tb-menu b { display: block; font-size: 14.5px; font-weight: 650; line-height: 1.35; }
+  .tb-menu small { display: block; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+  [data-theme="dark"] .tb-menu svg { color: #F4BE16; }
   /* Kalkulator: tombol bulat besar yang menonjol dari bilah, selalu di ujung kanan */
   .calc-root { --calc-base: calc(36px + var(--taskbar)); }
   .calc-root[data-corner][data-mode] .calc-fab { display: inline-flex; inset: auto 14px 6px auto; width: 66px; height: 66px; z-index: 41; background: #F4BE16; color: #222D63; box-shadow: 0 0 0 5px var(--tb-bg), 0 10px 24px rgba(27, 36, 83, .3); }
@@ -2748,7 +2768,7 @@ html[data-rail="1"] .side-link .side-beta { display: none; }
 .tb-list button.on svg:last-child { color: #C98F00; fill: #F4BE16; }
 .tb-x { display: grid; place-items: center; width: 34px; height: 34px; margin: -6px -8px -6px 0; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
 .tb-x svg { width: 18px; height: 18px; }
-@media print { .taskbar, .tb-pick { display: none !important; } }
+@media print { .taskbar, .tb-pick, .tb-menu { display: none !important; } }
 
 /* ===== Beranda (js/beranda.js) ===== */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

@@ -39,7 +39,7 @@ const ISI = {
     <p><a class="btn primary" href="#/?video=tampilan-baru">${ic('presentation')} Tonton videonya</a></p>
     <h3>Tampilan</h3>${butir([
     '<b>Beranda baru:</b> video, papan pengumuman, dan angka pemakaian minggu lalu.',
-    '<b>Bilah bawah di komputer:</b> tombol sidebar, Favorit, kotak cari, Beri Masukan, Pengumuman, mode gelap, dan kalkulator jadi satu baris.',
+    '<b>Bilah bawah di komputer:</b> tombol sidebar, Favorit, kotak cari, Masukan &amp; Dukungan, Pengumuman, mode gelap, dan kalkulator jadi satu baris.',
     '<b>Lima tempat favorit</b> di bilah bawah. Klik <b>+</b>, pilih alatnya, selesai. Di HP, favorit ada di Beranda.',
     '<b>Kalkulator</b> di komputer sekarang selalu ada di pojok kanan bawah.',
   ])}
@@ -62,7 +62,7 @@ const ISI = {
     '<b>Halaman Pengumuman,</b> yang sedang kamu baca ini.',
     'Perbaikan salah ketik pada beberapa bunyi pasal di Cari Pasal.',
   ])}
-    <div class="pgm-soc">${ic('megaphone')}<div><b>Ada yang hilang atau bikin bingung?</b><p>Bilang aja lewat <a href="#/lainnya/masukan">Beri Masukan</a>. Tata letaknya masih bisa disesuaikan.</p></div></div>`,
+    <div class="pgm-soc">${ic('megaphone')}<div><b>Ada yang hilang atau bikin bingung?</b><p>Bilang aja lewat <a href="#/lainnya/masukan">Masukan &amp; Dukungan</a>. Tata letaknya masih bisa disesuaikan.</p></div></div>`,
   'pencarian-pintar': () => `<p>Dulu kamu harus tahu istilah resminya. Sekarang cukup ketik seperti nanya ke teman, lalu angkanya muncul langsung di kotak cari, lengkap dengan sumbernya.</p>
     <p><a class="btn primary" href="#/?video=pencarian-pintar">${ic('presentation')} Tonton videonya</a></p>
     <h3>Coba klik salah satu</h3>

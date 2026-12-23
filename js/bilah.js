@@ -7,6 +7,13 @@ const SLOTS = 5;
 let D = null; // { $, esc, tools, savedTools, isSaved, toggleSaved, onClose }
 let changed = false;
 
+// Menu kecil tombol Masukan & Dukungan. Tanpa alamat = salin tautan aplikasi
+const MENU = [
+  ['flag', 'Laporkan angka keliru', 'Beda dengan lampiran PMK atau KMK', '#/lainnya/masukan?jenis=koreksi'],
+  ['sparkles', 'Sampaikan ide', 'Fitur baru atau perbaikan tampilan', '#/lainnya/masukan?jenis=fitur'],
+  ['share-2', 'Bagikan ke rekan', 'Klik untuk menyalin tautannya', ''],
+  ['hand-heart', 'Dukung Cek SBM', 'Kalau berkenan, seikhlasnya', '#/lainnya/masukan?tab=dukung'],
+];
 export function bilahHtml({ search, dots }) {
   return `<div class="taskbar">
     <div class="tb-l">
@@ -17,12 +24,13 @@ export function bilahHtml({ search, dots }) {
     </div>
     <div class="tb-m" role="search">${search}</div>
     <div class="tb-r">
-      <a class="tb-b tb-msk" href="#/lainnya/masukan" data-side="masukan" aria-label="Beri Masukan" data-tt="Beri Masukan">${ic('megaphone')}<span>Beri Masukan</span>${dots.masukan}</a>
+      <button class="tb-b tb-msk" id="tbMsk" type="button" data-side="masukan" aria-expanded="false" aria-controls="tbMenu" aria-label="Masukan dan dukungan" data-tt="Masukan &amp; Dukungan">${ic('megaphone')}<span>Masukan &amp; Dukungan</span>${dots.masukan}</button>
       <a class="tb-b" href="#/pengumuman" data-side="pengumuman" aria-label="Pengumuman" data-tt="Pengumuman">${ic('bell')}${dots.pengumuman}</a>
       <button class="tb-b" id="barTheme" type="button" data-theme-ico data-tt="" aria-label="Ganti tema"></button>
     </div>
   </div>
-  <section class="tb-pick" id="tbPick" role="dialog" aria-labelledby="tbPickT" hidden></section>`;
+  <section class="tb-pick" id="tbPick" role="dialog" aria-labelledby="tbPickT" hidden></section>
+  <nav class="tb-menu" id="tbMenu" aria-label="Masukan dan dukungan" hidden>${MENU.map(([i, t, d, h]) => (h ? `<a href="${h}">` : '<button type="button" data-sebar>') + `${ic(i)}<span><b>${t}</b><small>${d}</small></span>` + (h ? '</a>' : '</button>')).join('')}</nav>`;
 }
 
 // Lima favorit terbaru; yang baru masuk di sebelah kanan supaya ikon lama tidak bergeser
@@ -50,6 +58,19 @@ export function drawFavs() {
   const add = Array.from({ length: SLOTS - list.length }, (_, i) => `<button class="tb-b tb-add" type="button" data-favadd aria-haspopup="dialog" aria-expanded="${open}" aria-label="Tambahkan favorit" data-tt="Tambahkan favorit"${i ? ' tabindex="-1"' : ''}>${ic('plus')}</button>`);
   if (!add.length) add.push(`<button class="tb-b tb-more" type="button" data-favadd aria-haspopup="dialog" aria-expanded="${open}" aria-label="Ubah favorit" data-tt="Ubah favorit">${ic('chevron-up')}</button>`);
   box.innerHTML = fav.concat(add).join('');
+}
+
+/* ---------- menu Masukan & Dukungan ---------- */
+function setMenu(open, focusBack) {
+  const m = D.$('#tbMenu'), b = D.$('#tbMsk');
+  if (!m || m.hidden === !open) return;
+  m.hidden = !open;
+  b.setAttribute('aria-expanded', String(open));
+  if (open) {
+    const r = b.getBoundingClientRect();
+    m.style.left = Math.max(12, Math.min(r.left + r.width / 2 - m.offsetWidth / 2, innerWidth - m.offsetWidth - 16)) + 'px';
+    m.firstElementChild.focus({ preventScroll: true });
+  } else if (focusBack) b.focus();
 }
 
 /* ---------- daftar pilihan ---------- */
@@ -95,6 +116,18 @@ export function initBilah(deps) {
     }
     if (!e.target.closest('.tb-pick, .calc-root')) closePick(false);
   });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#tbMsk')) { setMenu(D.$('#tbMenu').hidden); return; }
+    if (e.target.closest('[data-sebar]')) { D.salin(); setMenu(false, true); return; }
+    if (e.target.closest('#tbMenu a') || !e.target.closest('#tbMenu')) setMenu(false);
+  });
+  D.$('#tbMenu').addEventListener('keydown', (e) => {
+    const l = [...e.currentTarget.children], n = l.indexOf(document.activeElement), k = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (k) { e.preventDefault(); l[(n + k + l.length) % l.length].focus(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setMenu(false, true); }
+  });
+  D.$('#tbMenu').addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget.id !== 'tbMsk') setMenu(false); });
+  window.addEventListener('resize', () => setMenu(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pickOpen()) { e.preventDefault(); closePick(true); } });
   // Tab keluar dari daftar = tutup
   pick().addEventListener('focusout', (e) => { if (e.relatedTarget && !pick().contains(e.relatedTarget) && !e.relatedTarget.closest('[data-favadd]')) closePick(false); });

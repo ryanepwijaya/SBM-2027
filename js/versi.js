@@ -8,6 +8,13 @@
 
 export const RILIS = [
   {
+    v: '1.13.4', d: '2026-12-23', kind: 'lain',
+    items: [
+      '<b>Beri Masukan</b> sekarang bernama <a href="#/lainnya/masukan">Masukan &amp; Dukungan</a>, dengan dua pilihan yang lebih jelas di atas halamannya.',
+      'Di komputer, tombolnya membuka menu kecil: laporkan angka keliru, sampaikan ide, bagikan ke rekan, atau dukung Cek SBM.',
+    ],
+  },
+  {
     v: '1.13.3', d: '2026-12-23', kind: 'lain',
     items: ['Kartu sapaan di <b>Beranda</b> sekarang pakai foto, biar kenal.'],
   },
