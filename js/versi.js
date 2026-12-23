@@ -8,6 +8,10 @@
 
 export const RILIS = [
   {
+    v: '1.14.2', d: '2026-12-23', kind: 'lain',
+    items: ['<b>Di layar laptop kecil</b>, nama tingkat pelaksana tidak lagi terjepit dan kolom Selisih di Uji Perjalanan tidak lagi menimpa kolom Riil.'],
+  },
+  {
     v: '1.14.1', d: '2026-12-23', kind: 'lain',
     items: ['<b>Tabel tarif di Hitung Lembur</b> tidak lagi terpotong di HP.'],
   },

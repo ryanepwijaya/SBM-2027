@@ -1930,12 +1930,12 @@ table.t.qt tr.miss td { color: var(--muted); }
 /* ===== Alur dua halaman: Isi data → Estimasi biaya ===== */
 .kp.wz { grid-template-columns: minmax(0, 1fr) !important; }
 .kp.wz > .wz-steps, .kp.wz > .kp-form, .kp.wz > .wz-bar { width: 100%; }
-@media (min-width: 1100px) {
+@media (min-width: 1240px) {
   .kp-form.kp-2c { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; align-items: stretch; }
   .kp-form.kp-2c > .kp-col:first-child { padding-right: 32px; }
   .kp-form.kp-2c > .kp-col + .kp-col { padding-left: 32px; border-left: 1px solid var(--border-2); }
 }
-@media (max-width: 1099px) { .kp-col + .kp-col > .kp-step:first-child { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-2); } }
+@media (max-width: 1239px) { .kp-col + .kp-col > .kp-step:first-child { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-2); } }
 .wz-steps { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; margin-bottom: 0; }
 .wz-steps .ms-st:disabled { opacity: .55; cursor: not-allowed; }
 .kp.wz[data-wz="1"] > #kpHost, .kp.wz[data-wz="1"] > #tjHost, .kp.wz[data-wz="1"] > #pdHost, .kp.wz[data-wz="1"] > #ujHost, .kp.wz[data-wz="1"] > #lnHost { display: none; }
@@ -3089,3 +3089,25 @@ table.t th.sortable { white-space: normal; }
 @media (max-width: 639px) { .kp-ptab:not(.nk) > :is(.kp-ph, .kp-p) { grid-template-columns: minmax(0, 1fr) 76px 120px; gap: 8px; } .kp-ptab.nk > :is(.kp-ph, .kp-p) { grid-template-columns: minmax(0, 1fr) 120px; } }
 @media (max-width: 639px) { .lb-tarif { padding: 4px 4px 0; } .lb-tarif :is(th, td) { padding: 8px 6px; } .lb-tarif th { font-size: 11px; letter-spacing: 0; } .lb-tarif .n { width: 27%; } .lb-tarif td.n { white-space: nowrap; } }
 @media (max-width: 639px) { .ln .kp-p .kp-pn { gap: 2px; overflow: visible; } }
+/* Jendela PC sempit (laptop kecil): tabel pelaksana dirapatkan menurut lebar kotaknya sendiri, kolom uji dibagi pas */
+@media (min-width: 640px) {
+  .kp-ptab { container-type: inline-size; }
+  @container (max-width: 450px) { .kp-ptab:not(.nk) > :is(.kp-ph, .kp-p) { grid-template-columns: minmax(0, 1fr) 100px 112px; gap: 8px; } }
+}
+@media (min-width: 900px) {
+  .uj-w td[data-l="Riil"], .uj-w .uj-in { min-width: 0; }
+  table.t.uj-w thead th:nth-child(4) { width: clamp(134px, 20vw - 80px, 200px); }
+  table.t.uj-w thead th:nth-child(5) { width: 116px; }
+  table.t.uj-w thead th:nth-child(6) { width: clamp(104px, 15vw - 60px, 170px); }
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  table.t.uj-w :is(th, td) { padding-left: 8px; padding-right: 8px; }
+  table.t.uj-w thead th:nth-child(2) { width: 98px; }
+  table.t.uj-w thead th:nth-child(3) { width: 108px; }
+  table.t.uj-w thead th:nth-child(4) { width: 122px; }
+  table.t.uj-w thead th:nth-child(5) { width: 112px; }
+  table.t.uj-w thead th:nth-child(6) { width: 98px; }
+  .uj-w .uj-in { padding-left: 6px; padding-right: 8px; }
+  .uj-w .uj-in input { padding-left: 0; padding-right: 0; font-size: 14px; }
+  .uj-w .uj-in > :not(input) { display: none; }
+}
