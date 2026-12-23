@@ -7,12 +7,12 @@
 import { S, Y, esc, fmt, store, tip, pdRef, pdTxt, resetBtn, resetGuard, fold } from './store.js';
 import { resolve, computeRoute, rowBy } from './rute.js';
 import { ic } from './icons.js';
-import { plain, adder, finish, manualLine, resTable, buildPdf, kursTxt, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols, lnCapitals, fmtUsd } from './hitung.js';
+import { plain, adder, finish, manualLine, resTable, buildPdf, kursTxt, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols, lnCapitals, fmtUsd, peopleTable, resetTampil, lipat, lipatKet } from './hitung.js';
 import { tiketTable, uhTable, cityRow, negRow, negList, negOfCity, cityOfNeg, lnSuggest } from './ln.js';
 
 let WZ = 1;
-// set() dipanggil saat isian dimuat dari tautan berbagi atau contoh kasus: semua pertanyaan dianggap sudah dijawab
-export const lnjWz = { get: () => WZ, set: (n) => { WZ = n === 2 ? 2 : 1; QALL = true; } };
+// set() dipanggil saat isian dimuat dari tautan berbagi atau contoh kasus
+export const lnjWz = { get: () => WZ, set: (n) => { WZ = n === 2 ? 2 : 1; JBUKA = false; resetTampil('ln'); } };
 export const MAX_NEG = 3;
 const KEY = 'luarnegeri';
 
@@ -108,8 +108,6 @@ export function fixLN(T) {
 }
 function load() {
   const d = store.get(KEY, null);
-  // Kunjungan pertama di sesi ini dengan isian tersimpan: tampilkan sebagai ringkasan yang sudah dijawab
-  if (!QINIT) { QINIT = true; if (d && typeof d === 'object') QALL = true; }
   const T = DEF();
   if (d && typeof d === 'object') for (const k of Object.keys(T)) if (d[k] != null) T[k] = d[k];
   for (const k of ['org', 'kelas', 'naik', 'pasOrg']) if (!T[k] || typeof T[k] !== 'object' || Array.isArray(T[k])) T[k] = DEF()[k];
@@ -208,7 +206,7 @@ export function computeLNJ(T, kurs = 0) {
       for (let i = 1; i < n; i++) {
         const g = `Tiket ruas ${i + 1}: ${ruasName(T, i)}`;
         const v = num(T.antar[i - 1]);
-        if (!v) { lines.push({ g, cat: 'tiketln', cur: 'USD', n: null, unit: null, amount: null, qty: 0, label: 'Tiket antarnegara', vol: 'Isi perkiraan tarif per orang di langkah 2', missing: true, t: null, ref: null, byr: 'R' }); continue; }
+        if (!v) { lines.push({ g, cat: 'tiketln', cur: 'USD', n: null, unit: null, amount: null, qty: 0, label: 'Tiket antarnegara', vol: 'Isi perkiraan tarif per orang di Waktu Perjalanan', missing: true, t: null, ref: null, byr: 'R' }); continue; }
         manualLine(lines, { g, cat: 'tiketln', cur: 'USD', label: 'Tiket antarnegara (perkiraan pengguna)', n: v, unit: v, qty: tot, amount: v * tot, vol: `${tot} orang`, perAll: 1, only: tps.map((p) => p.k), byr: 'R' });
       }
       tiketLeg(T.dest[n - 1], 0.5, `Tiket ruas ${n + 1}: ${ruasName(T, n)}`);
@@ -258,7 +256,7 @@ export function computeLNJ(T, kurs = 0) {
   if (J.max && hari > J.max) warn.push(`Jumlah hari uang harian ${hari} hari, melebihi batas ${J.max} hari untuk jenis ini (${pdTxt('lnKomp')}).`);
   const org = people.reduce((a, p) => a + p.c, 0);
   if (J.maxOrg && org > J.maxOrg) warn.push(`Uang harian dan biaya transportasi jenis ini diberikan paling banyak untuk ${J.maxOrg} orang (${pdTxt('lnKomp')}); isian ${org} orang.`);
-  if (J.noKeg && !hJ) warn.push('Tugas belajar: uang harian dibayarkan untuk lama perjalanan. Isi jam perjalanan di langkah 2.');
+  if (J.noKeg && !hJ) warn.push('Tugas belajar: uang harian dibayarkan untuk lama perjalanan. Isi jam perjalanan di Waktu Perjalanan.');
   return finish({ lingkup: 'lnj', alt, notes, warn, hK, hJ, hasTiket: tot > 0 }, lines, people, kurs);
 }
 
@@ -288,17 +286,14 @@ export function golGuide() {
   return fold(`${ic('circle-help')} Golongan saya apa?`, golGuideBody(), { meta: 'Lampiran B PMK 181/2019' });
 }
 
-/* ---------- Isi data: pertanyaan bertahap ---------- */
+/* ---------- Isi data: semua langkah dalam satu halaman, polanya sama dengan Hitung Perjalanan ---------- */
 // Nama singkat jenis perjalanan (nama lengkapnya tetap bunyi Lampiran A dan ditampilkan di kartu)
 // Judul kartu; keterangan (JKET) hanya bila menambah informasi di luar judul. Bunyi lengkap Lampiran A tetap dipakai di PDF (JENIS.n).
 const JKET = { belajar: 'S1, S2, S3, post doctoral', obat: 'Berdasarkan keputusan Menteri/Pimpinan Lembaga', jenazah: 'Yang meninggal di luar negeri karena tugas negara', konferensi: 'Termasuk lokakarya, studi banding, dan sejenisnya', training: 'Termasuk penelitian atau sejenisnya' };
 const JSHORT = { tusi: 'Tugas dan fungsi yang melekat pada jabatan', belajar: 'Tugas belajar', obat: 'Pengobatan', jenazah: 'Menjemput atau mengantar jenazah', magang: 'Magang', detasering: 'Detasering (pengumandahan)', konferensi: 'Konferensi/sidang internasional, seminar', pameran: 'Pameran dan promosi', training: 'Training, pendidikan dan pelatihan, kursus singkat' };
 const JORD = ['tusi', 'konferensi', 'training', 'pameran', 'magang', 'detasering', 'belajar', 'obat', 'jenazah'];
-let QOPEN = 'jenis';           // pertanyaan yang sedang terbuka (null = semua tertutup)
-const QDONE = new Set();       // pertanyaan yang sudah dijawab
-let QINIT = false, QALL = false;
+let JBUKA = false;              // daftar jenis perjalanan sedang dibuka
 const KBO = new Set();         // baris kebijakan yang sedang dibuka untuk diubah
-export const lnjQ = { all: () => { QALL = true; } };
 const LANJUT = (body) => fold(`${ic('circle-help')} Penjelasan lanjutan`, body);
 const dnName = (T) => (T.dn === 'tidak' ? 'Tidak dihitung' : T.dn === 'jkt' ? 'Berangkat dari Jakarta (taksi ke/dari bandara)' : `Dari ${lnCapitals().find((c) => c.id === T.asal)?.n || 'kota lain'}`);
 
@@ -308,6 +303,10 @@ function kbLine(id, label, v, max, tipTxt, editor, refs) {
   return `<div class="ln-kb${open ? ' open' : ''}"><div class="ln-kb-r"><span class="ln-kb-l">${label} ${tip(tipTxt)}</span><span class="ln-kb-v"><b>${v}%</b><small>${v === max ? 'batas tertinggi' : `diubah (batas ${max}%)`}</small></span><button type="button" class="btn sm" data-kbo="${id}" aria-expanded="${open}">${open ? 'Selesai' : 'Ubah'}</button></div>
     ${open ? `<div class="ln-kb-e">${editor}<div class="kp-pd">${KB()} ${refs}</div></div>` : ''}</div>`;
 }
+
+const jenisIsi = (k) => { const x = jOf(k); return `<b>${esc(JSHORT[k])}</b>${JKET[k] ? `<small>${esc(JKET[k])}</small>` : ''}<span class="ln-jc-h">${ic('calendar')}Uang harian ${esc(x.hari)}${x.maxOrg ? `, paling banyak ${x.maxOrg} orang` : ''}</span>`; };
+const jenisKartu = (k, on) => `<button type="button" class="ln-jc${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-jen="${k}">${jenisIsi(k)}</button>`;
+const jenisTerpilih = (k) => `<div class="ln-jc on ln-jc1"><span>${jenisIsi(k)}</span><button type="button" class="btn sm" data-jbuka>Ganti</button></div>`;
 
 function questions(T) {
   const J = jOf(T.jenis);
@@ -320,38 +319,30 @@ function questions(T) {
   // 1. Jenis
   Q.push({
     id: 'jenis', t: 'Jenis Perjalanan Dinas', tip: 'Pilih sesuai surat tugas. Jenis menentukan berapa hari uang harian dibayarkan.',
-    body: `<div class="ln-jcs" role="radiogroup" aria-label="Jenis perjalanan dinas">${JORD.map((k) => { const x = jOf(k); const on = k === T.jenis; return `<button type="button" class="ln-jc${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-jen="${k}"><b>${esc(JSHORT[k])}</b>${JKET[k] ? `<small>${esc(JKET[k])}</small>` : ''}<span class="ln-jc-h">${ic('calendar')}Uang harian ${esc(x.hari)}${x.maxOrg ? `, paling banyak ${x.maxOrg} orang` : ''}</span></button>`; }).join('')}</div>
+    body: `${JBUKA ? `<div class="ln-jcs" role="radiogroup" aria-label="Jenis perjalanan dinas">${JORD.map((k) => jenisKartu(k, k === T.jenis)).join('')}</div>` : jenisTerpilih(T.jenis)}
       <div class="kp-pd">${pdRef('lnKomp')}</div>`,
     more: `<p>Untuk konferensi, pameran, dan training yang akomodasinya disediakan pengundang atau penyelenggara, uang harian selama kegiatan paling tinggi 30%. Pilihannya ada di langkah <b>Ketentuan Khusus</b>. ${pdRef('lnKet')}</p>`,
-    sum: `${JSHORT[T.jenis]} · uang harian ${J.hari}${J.maxOrg ? `, paling banyak ${J.maxOrg} orang` : ''}`, ok: true,
+    sum: `${JSHORT[T.jenis]} · uang harian ${J.hari}${J.maxOrg ? `, paling banyak ${J.maxOrg} orang` : ''}`,
   });
 
   // 2. Negara tujuan
   const dests = T.dest.map((d, i) => `<div class="tj-d" data-i="${i}">
-      <div class="tj-dh"><span class="tj-n">${i + 1}</span><b>${n > 1 ? `Negara tujuan ${i + 1}` : 'Negara tujuan'}</b>${i === 0 ? tip('Ketik nama kota atau negara. <b>Kota</b> dipakai untuk tiket pesawat: SBM memuat tiket pergi-pulang dari Jakarta ke kota tertentu. <b>Negara</b> terisi otomatis untuk tarif uang harian. Kota tidak ada di tabel tiket? Pilih negaranya saja, lalu isi tiketnya di <b>Biaya Riil Lainnya</b>.') : ''}${n > 1 ? `<button type="button" class="icon-btn sm tj-del" data-del="${i}" aria-label="Hapus tujuan ${i + 1}">${ic('x')}</button>` : ''}</div>
+      ${n > 1 ? `<div class="tj-dh"><span class="tj-n">${i + 1}</span><b>Negara tujuan ${i + 1}</b><button type="button" class="icon-btn sm tj-del" data-del="${i}" aria-label="Hapus tujuan ${i + 1}">${ic('x')}</button></div>` : ''}
       <div class="route-form">${fieldAC('lnD' + i, 'Kota atau negara', d.kota || d.neg, 'Ketik kota atau negara, mis. Tokyo, Belanda…')}</div>
       <label class="kp-fld"><span>Negara untuk uang harian ${i === 0 ? tip('Terisi otomatis dari kota dan bisa diganti. Negara yang tidak tercantum di SBM mengikuti negara tempat Perwakilan RI yang membawahinya berkedudukan (penjelasan SBM uang harian luar negeri).') : ''}</span><select class="sel" data-neg="${i}"><option value="">Pilih negara…</option>${negList().map((x) => `<option${x === d.neg ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+      ${J.noKeg ? '' : `<div class="kp-row"><span class="kp-lbl">Hari kegiatan ${i === 0 ? tip(`Isi hari pelaksanaan kegiatan saja. Hari di perjalanan diisi di langkah Waktu Perjalanan. Uang harian untuk ${esc(JSHORT[T.jenis].toLowerCase())} dibayarkan ${esc(J.hari)}.`) : ''}</span>${stp('h:' + i, d.h, 1, 365, `Hari kegiatan di ${destName(d)}`)}</div>`}
     </div>`).join('');
   const missNeg = T.dest.map((d, i) => (d.neg ? null : n > 1 ? `negara tujuan ${i + 1}` : 'negara tujuan')).filter(Boolean);
   Q.push({
-    id: 'tujuan', t: 'Negara Tujuan', tip: `1 sampai ${MAX_NEG} negara, diurutkan sesuai rute perjalanan.`,
+    id: 'tujuan', t: 'Negara Tujuan', tip: `1 sampai ${MAX_NEG} negara, diurutkan sesuai rute perjalanan. Ketik nama kota atau negara. <b>Kota</b> dipakai untuk tiket pesawat: SBM memuat tiket pergi-pulang dari Jakarta ke kota tertentu. <b>Negara</b> terisi otomatis untuk tarif uang harian. Kota tidak ada di tabel tiket? Pilih negaranya saja, lalu isi tiketnya di <b>Biaya Riil Lainnya</b>.`,
     body: `<div class="tj-list">${dests}</div>
       ${n < MAX_NEG ? `<button type="button" class="btn sm tj-add" id="lnAdd">${ic('plus')} Tambah negara tujuan <small>(maks. ${MAX_NEG})</small></button>` : `<div class="muted small">Paling banyak ${MAX_NEG} negara tujuan.</div>`}
       <div class="tj-route muted small">${ic('route')}<span id="lnRoute">${esc(routeTxt(T))}</span></div>`,
     more: `<p>Bila lebih dari satu negara, urutkan sesuai rute. SBM hanya memuat tiket pergi-pulang dari Jakarta, sehingga aplikasi memperkirakan tiket ruas pertama dan terakhir sebesar ½ tarif pergi-pulang SBM. Tiket antarnegara diisi perkiraannya di langkah <b>Waktu Perjalanan</b>.</p>`,
-    sum: routeTxt(T), ok: !missNeg.length, miss: missNeg,
+    sum: routeTxt(T) + (J.noKeg ? '' : ` · ${T.dest.map((d) => `${destName(d)} ${d.h} hari kegiatan`).join(', ')}`),
   });
 
-  // 3. Lama kegiatan
-  if (!J.noKeg) Q.push({
-    id: 'hari', t: 'Lama Kegiatan', tip: 'Jumlah hari pelaksanaan kegiatan di tiap negara sesuai jadwal acara.',
-    body: `<p class="lq-note">${ic('info')}<span>Isi hari pelaksanaan kegiatan saja. Hari di perjalanan <b>tidak dihitung di sini</b>; diisi di langkah <b>Waktu Perjalanan</b>.</span></p>
-      ${T.dest.map((d, i) => `<div class="kp-row"><span class="kp-lbl">${esc(destName(d))}${d.kota && d.neg ? ` <small class="muted">${esc(d.neg)}</small>` : ''}</span>${stp('h:' + i, d.h, 1, 365, `Hari kegiatan di ${destName(d)}`)}</div>`).join('')}
-      <div class="muted small kp-note">Uang harian untuk ${esc(JSHORT[T.jenis].toLowerCase())} dibayarkan ${esc(J.hari)}. ${pdRef('lnKomp')}</div>`,
-    sum: T.dest.map((d) => `${destName(d)} ${d.h} hari`).join(' · '), ok: true,
-  });
-
-  // 4. Waktu perjalanan
+  // 3. Waktu perjalanan
   const ruas = T.jam.map((j, r) => {
     const mid = r > 0 && r < n;
     return `<div class="ln-ruas">
@@ -368,38 +359,44 @@ function questions(T) {
       `<div class="kp-row"><span class="kp-lbl">Persen uang harian</span><span class="ln-jam">${stp('pct', T.pct, 0, 40, 'Persen uang harian waktu perjalanan')}<small class="muted">% (paling tinggi 40%)</small></span></div>`,
       `${pdRef('lnUh40')} ${pdRef('lnUh100')}`)
       + `<div class="kp-pd">${pdRef('lnJam')}</div>`,
-    sum: `${T.jam.map((j, r) => `ruas ${r + 1}: ${j} jam = ${jamHari(j)} hari${T.inap[r] ? ' (menginap)' : ''}`).join(' · ')} · uang harian ${T.pct}%`, ok: true,
+    sum: `${T.jam.map((j, r) => `ruas ${r + 1}: ${j} jam = ${jamHari(j)} hari${T.inap[r] ? ' (menginap)' : ''}`).join(' · ')} · uang harian ${T.pct}%`,
   });
 
-  // 5. Pelaksana SPD
-  const tot = GOLN.reduce((a, g) => a + T.org[g.k], 0);
+  // 4. Pelaksana SPD: golongan, kelas pesawat, jumlah orang
+  const kelasCell = ({ k }) => {
+    const g = gOf(k), boleh = KLS.filter(([x]) => KORD[x] <= KORD[g.max]);
+    return boleh.length > 1
+      ? `<select class="sel kp-kelas" data-kelas="${k}" aria-label="Kelas pesawat ${esc(g.s)}">${boleh.map(([x, t]) => `<option value="${x}"${T.kelas[k] === x ? ' selected' : ''}>${t}</option>`).join('')}</select>`
+      : `<span class="kp-kc eko" title="Batas tertinggi ${esc(g.s)}">${ic('lock')}${boleh[0][1]}</span>`;
+  };
   Q.push({
-    id: 'org', t: 'Pelaksana SPD', tip: 'Jumlah orang per golongan. Golongan menentukan tarif uang harian dan batas kelas pesawat.',
-    body: `<div class="kp-ptab nk" role="table" aria-label="Pelaksana per golongan">
-        <div class="kp-ph" role="row"><span role="columnheader">Golongan</span><span role="columnheader" class="r">Jumlah orang</span></div>
-        ${GOLN.map((g) => `<div class="kp-p" role="row"><span class="kp-pn" role="cell"><b>${esc(g.s)}</b> ${tip(`<b>${esc(g.s)}</b>: ${esc(g.who)}<br>Pesawat paling tinggi: <i>${esc(g.pes)}</i>.`, 'Siapa saja ' + g.s)}</span><span role="cell" class="r">${stp('org:' + g.k, T.org[g.k], 0, 999, 'Pelaksana ' + g.s)}</span></div>`).join('')}
-      </div>
-      <div class="kp-pd">${pdRef('lnGol')}</div>`,
+    id: 'org', t: 'Pelaksana SPD', tip: 'Jumlah orang per golongan. Golongan menentukan tarif uang harian dan batas kelas pesawat. Kelas terisi yang tertinggi untuk golongannya; kelas yang lebih rendah tetap boleh.',
+    body: `${peopleTable(GOLN.map((g) => ({ k: g.k, s: g.s, n: g.s })), kelasCell, (g) => stp('org:' + g.k, T.org[g.k], 0, 999, 'Pelaksana ' + g.s), {
+      id: 'ln', org: T.org, kolom: 'Golongan', tambah: 'Tambah golongan',
+      extra: ({ k }) => { const g = gOf(k); return ` ${tip(`<b>${esc(g.s)}</b>: ${esc(g.who)}<br>Pesawat paling tinggi: <i>${esc(g.pes)}</i>.`, 'Siapa saja ' + g.s)}`; },
+    })}
+      <div class="kp-pd">${KB()} ${pdRef('lnGol')}</div>`,
     more: `<ul class="ln-hint small">
       <li>Pejabat Eselon I dan pejabat negara lainnya yang setara: <b>Gol. A (1.b)</b>.</li>
       <li>Pejabat Eselon II dan PNS golongan IV/c ke atas: <b>Gol. B</b>.</li>
       <li>PNS golongan III/c sampai IV/b: <b>Gol. C</b>. PNS lainnya (III/b ke bawah): <b>Gol. D</b>.</li>
       <li>Pejabat Eselon III dan IV tidak disebut tersendiri, jadi golongannya mengikuti pangkat PNS-nya (mis. IV/a: C; III/b: D).</li>
       <li>Golongan ditetapkan PPK dalam penerbitan SPD. ${pdRef('lnPpk')} Bagi PPPK dan Pihak Lain, penyetaraan ditetapkan KPA; istri/suami disamakan dengan suami/istrinya. ${pdRef('lnPihak')}</li>
+      <li>Klasifikasi moda transportasi ditetapkan PPK dalam penerbitan SPD. Angkutan darat dan air untuk semua golongan: <i>Business</i>, dalam batas terendah.</li>
     </ul>`,
-    sum: orgs.length ? orgs.map((g) => `${g.s}: ${T.org[g.k]} orang`).join(' · ') : 'Belum ada', ok: tot > 0 || (T.loc && T.locN > 0), miss: ['jumlah pelaksana'],
+    sum: orgs.length ? orgs.map((g) => `${g.s}: ${T.org[g.k]} orang, ${KNM[T.kelas[g.k]]}`).join(' · ') : 'Belum ada',
   });
 
-  // 6. Kelas pesawat (hanya golongan yang berangkat)
-  if (orgs.length) Q.push({
-    id: 'kelas', t: 'Kelas Pesawat', tip: 'Terisi kelas tertinggi yang boleh dipakai tiap golongan. Kelas yang lebih rendah tetap boleh.',
-    body: orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">${esc(g.s)} <small class="muted">${T.org[g.k]} orang</small> ${tip(`Batas tertinggi ${esc(g.s)}: <i>${esc(g.pes)}</i> (Lampiran B PMK 181/2019). Kelas yang lebih rendah tetap boleh.`, 'Kelas ' + g.s)}</span><select class="sel kp-kelas" data-kelas="${g.k}" aria-label="Kelas pesawat ${esc(g.s)}">${KLS.filter(([k]) => KORD[k] <= KORD[g.max]).map(([k, t]) => `<option value="${k}"${T.kelas[g.k] === k ? ' selected' : ''}>${t}${k === g.max ? ' (batas tertinggi)' : ''}</option>`).join('')}</select></div>`).join('')
-      + `<div class="kp-pd">${KB()} ${pdRef('lnGol')}</div>`,
-    more: `<p>Klasifikasi moda transportasi ditetapkan PPK dalam penerbitan SPD. ${pdRef('lnPpk')} Angkutan darat dan air untuk semua golongan: <i>Business</i>, dalam batas terendah.</p>`,
-    sum: orgs.map((g) => `${g.s}: ${KNM[T.kelas[g.k]]}`).join(' · '), ok: true,
+  // 5. Tempat berangkat (ruas dalam negeri)
+  Q.push({
+    id: 'asal', t: 'Tempat Berangkat', tip: 'Untuk perkiraan biaya ruas dalam negeri sebelum terbang ke luar negeri.',
+    body: `<div class="kp-opt"><div class="kp-row"><span class="kp-lbl">Berangkat dari ${tip('Tiket luar negeri SBM dihitung pergi-pulang dari Jakarta. <b>Jakarta</b>: yang dihitung taksi ke/dari bandara. <b>Kota lain</b>: perjalanan ke Jakarta dan kembali diperkirakan dengan SBM perjalanan dinas dalam negeri (tiket atau transport darat, plus taksi; kelas pesawat Lampiran IV PMK 113/2012). Cara menghitung ruas dalam negeri ini mengikuti kebijakan satker.')}</span>${seg('dn', [['jkt', 'Jakarta'], ['prov', 'Kota lain'], ['tidak', 'Tidak dihitung']], T.dn)}</div>
+        ${T.dn === 'prov' ? `<label class="kp-fld"><span>Kota asal (ibu kota provinsi)</span><select class="sel" id="lnAsal">${caps.map((c) => `<option value="${esc(c.id)}"${c.id === T.asal ? ' selected' : ''}>${esc(c.n)} · ${esc(c.prov)}</option>`).join('')}</select></label>` : ''}
+        <div class="kp-pd">${KB()} ${pdRef('lnTrans')}${T.dn === 'prov' ? ' ' + pdRef('lamp4') : ''}</div></div>`,
+    sum: dnName(T),
   });
 
-  // 7. Ketentuan khusus
+  // 6. Ketentuan khusus
   const naikSel = (g) => `<select class="sel kp-kelas" data-naik="${g.k}" aria-label="Tarif uang harian ${esc(g.s)}">${GL.slice(0, GL.indexOf(g.g) + 1).map((x) => `<option value="${x}"${T.naik[g.k] === x ? ' selected' : ''}>Tarif Gol. ${x}</option>`).join('')}</select>`;
   const uhkOpts = [['biasa', 'Penuh'], ...(J.akom ? [['akom', 'Akomodasi disediakan']] : []), ['ktt', 'Kegiatan Kepala Negara']];
   const khusus = [];
@@ -408,7 +405,7 @@ function questions(T) {
   if (T.loc) khusus.push(`${T.locN} pegawai setempat (${T.locP}%)`);
   if (T.uhk !== 'biasa') khusus.push(`${T.uhk === 'akom' ? 'akomodasi disediakan' : 'kegiatan Kepala Negara'} (${T.pk}%)`);
   Q.push({
-    id: 'khusus', t: 'Ketentuan Khusus', tip: 'Lewati bila tidak ada. Rincian muncul setelah dicentang.', opt: true,
+    id: 'khusus', t: 'Ketentuan Khusus', tip: 'Lewati bila tidak ada. Rincian muncul setelah dicentang.', opt: 'Rombongan, suami/istri ikut, pegawai setempat, akomodasi disediakan', ada: khusus.length > 0,
     body: `<div class="kp-opt">
         ${chk(`<label class="iv-lock"><input type="checkbox" id="lnRomb"${T.romb ? ' checked' : ''}><span>Perjalanan rombongan</span></label>`, 'Perjalanan rombongan yang tidak terpisahkan: golongan uang harian dapat ditetapkan mengikuti salah satu golongan supaya semua menginap di satu tempat. Bila tidak memungkinkan, golongan yang lebih rendah dapat dinaikkan 1 tingkat, atau lebih bila tidak mencukupi (Pasal 15 ayat (4) dan (5) PMK 164/2015).')}
         ${T.romb ? `<div class="ln-sub">${orgs.map((g) => `<div class="kp-row"><span class="kp-lbl">${esc(g.s)}</span>${naikSel(g)}</div>`).join('') || '<div class="muted small">Isi dulu Pelaksana SPD.</div>'}<div class="kp-pd">${KB()} ${pdRef('lnRomb')}</div></div>` : ''}
@@ -430,19 +427,10 @@ function questions(T) {
           `<div class="kp-row"><span class="kp-lbl">Persen uang harian</span><span class="ln-jam">${stp('pk', T.pk, 0, 30, 'Persen uang harian kegiatan')}<small class="muted">% (paling tinggi 30%)</small></span></div>`,
           T.uhk === 'akom' ? pdRef('lnKet') : '<a class="chip ref" href="#/b/L1-26">Ketentuan uang harian luar negeri (SBM)</a>')}
       </div>`,
-    sum: khusus.length ? khusus.join(' · ') : 'Tidak ada', ok: true,
+    sum: khusus.length ? khusus.join(' · ') : 'Tidak ada',
   });
 
-  // 8. Tempat berangkat (ruas dalam negeri)
-  Q.push({
-    id: 'asal', t: 'Tempat Berangkat', tip: 'Untuk perkiraan biaya ruas dalam negeri sebelum terbang ke luar negeri.',
-    body: `<div class="kp-opt"><div class="kp-row"><span class="kp-lbl">Berangkat dari ${tip('Tiket luar negeri SBM dihitung pergi-pulang dari Jakarta. <b>Jakarta</b>: yang dihitung taksi ke/dari bandara. <b>Kota lain</b>: perjalanan ke Jakarta dan kembali diperkirakan dengan SBM perjalanan dinas dalam negeri (tiket atau transport darat, plus taksi; kelas pesawat Lampiran IV PMK 113/2012). Cara menghitung ruas dalam negeri ini mengikuti kebijakan satker.')}</span>${seg('dn', [['jkt', 'Jakarta'], ['prov', 'Kota lain'], ['tidak', 'Tidak dihitung']], T.dn)}</div>
-        ${T.dn === 'prov' ? `<label class="kp-fld"><span>Kota asal (ibu kota provinsi)</span><select class="sel" id="lnAsal">${caps.map((c) => `<option value="${esc(c.id)}"${c.id === T.asal ? ' selected' : ''}>${esc(c.n)} · ${esc(c.prov)}</option>`).join('')}</select></label>` : ''}
-        <div class="kp-pd">${KB()} ${pdRef('lnTrans')}${T.dn === 'prov' ? ' ' + pdRef('lamp4') : ''}</div></div>`,
-    sum: dnName(T), ok: true,
-  });
-
-  // 9. Biaya riil lainnya
+  // 7. Biaya riil lainnya
   const riilRows = T.riil.map((r, i) => `<div class="ln-riil-r">
       ${r.k === 'lain' ? `<input class="inp" type="text" data-ru="${i}" maxlength="80" value="${esc(r.u)}" aria-label="Uraian biaya">` : `<span class="ln-ru">${esc(r.u)}</span>`}
       <select class="sel" data-rc="${i}" aria-label="Mata uang"><option value="IDR"${r.cur === 'IDR' ? ' selected' : ''}>Rp</option><option value="USD"${r.cur === 'USD' ? ' selected' : ''}>US$</option></select>
@@ -451,7 +439,7 @@ function questions(T) {
   const pills = RIIL.filter(([k]) => (k !== 'jenazah' || J.jenazah) && (k === 'lain' || !T.riil.some((r) => r.k === k))).map(([k, u]) => `<button type="button" class="uj-xp" data-addriil="${k}"><span>${esc(u)}</span>${ic('plus')}</button>`).join('');
   const filled = T.riil.filter((r) => num(r.v));
   Q.push({
-    id: 'riil', t: 'Biaya Riil Lainnya', tip: 'Lewati bila belum diketahui. Komponen ini dibayar sesuai bukti, bukan tarif SBM.', opt: true,
+    id: 'riil', t: 'Biaya Riil Lainnya', tip: 'Lewati bila belum diketahui. Komponen ini dibayar sesuai bukti, bukan tarif SBM.', opt: 'Visa, airport tax, asuransi, uang representasi, dan lainnya', ada: T.riil.length > 0,
     body: `<div class="ln-riil">${riilRows}</div>
       ${T.riil.length < 12 ? `<div class="uj-xpills ln-pills" role="group" aria-label="Tambah biaya riil">${pills}</div>` : ''}
       <div class="kp-pd">${pdRef('lnTrans')}</div>`,
@@ -460,7 +448,7 @@ function questions(T) {
       <li><b>Uang representasi</b>: untuk pejabat yang ditugaskan sebagai ketua Misi/Delegasi RI. ${pdRef('lnRep')}</li>
       <li>Tiket SBM sudah termasuk asuransi selama di pesawat, tetapi tidak termasuk airport tax.</li>
     </ul>`,
-    sum: filled.length ? filled.map((r) => r.u).join(' · ') : 'Tidak ada', ok: true,
+    sum: filled.length ? filled.map((r) => r.u).join(' · ') : 'Tidak ada',
   });
   return Q;
 }
@@ -468,31 +456,18 @@ function questions(T) {
 // Jawaban ringkas tiap pertanyaan (dipakai halaman contoh kasus)
 export const lnAnswers = (T) => questions(T).map((q) => ({ t: q.t, sum: q.sum }));
 
+const ketOf = (q) => (q.ada ? `Dipakai: ${q.sum}` : q.opt);
 function formHtml(T) {
-  const Q = questions(T);
-  const ids = Q.map((q) => q.id);
-  if (QALL) { ids.forEach((id) => QDONE.add(id)); QOPEN = null; QALL = false; }
-  if (QOPEN && !ids.includes(QOPEN)) QOPEN = ids.find((id) => !QDONE.has(id)) || null;
-  let reach = true;
-  const cards = Q.map((q, i) => {
-    const done = QDONE.has(q.id), open = QOPEN === q.id;
-    const canOpen = reach || done;
-    if (!done) reach = false;
-    const st = open ? 'open' : done ? 'done' : canOpen ? 'next' : 'lock';
-    const head = `<div class="lq-h"><span class="lq-n">${done && !open ? ic('check') : i + 1}</span>
-      <div class="lq-t"><h3>${esc(q.t)}${q.opt ? ' <small class="muted">opsional</small>' : ''} ${tip(q.tip)}</h3>${done && !open ? `<p class="lq-sum">${esc(q.sum)}</p>` : ''}</div>
-      ${!open && canOpen ? `<button type="button" class="btn sm" data-qopen="${q.id}">${done ? `${ic('pencil-line')} Ubah` : 'Isi'}</button>` : ''}</div>`;
-    const last = i === Q.length - 1;
-    const body = open ? `<div class="lq-b">${q.body}${q.more ? LANJUT(q.more) : ''}
-      <div class="lq-f">${q.ok ? '' : `<span class="lq-miss">${ic('info')}Isi dulu ${esc((q.miss || []).join(', '))}.</span>`}<button type="button" class="btn primary" data-qnext="${q.id}"${q.ok ? '' : ' disabled'}>${last ? 'Selesai' : q.opt && q.sum === 'Tidak ada' ? 'Lewati' : 'Lanjut'} ${ic('chevron-right')}</button></div></div>` : '';
-    return `<section class="lq ${st}" data-q="${q.id}">${head}${body}</section>`;
-  }).join('');
-  return `<div class="card card-pad kp-form ln-qs">${cards}</div>`;
+  return `<div class="card card-pad kp-form">${questions(T).map((q, i) => {
+    const isi = `${q.body}${q.more ? LANJUT(q.more) : ''}`;
+    return q.opt ? lipat('ln:' + q.id, i + 1, q.t, ketOf(q), q.ada, isi)
+      : `<div class="kp-step"><h2 class="kp-h"><span class="step">${i + 1}</span>${esc(q.t)} ${tip(q.tip)}</h2>${isi}</div>`;
+  }).join('')}</div>`;
 }
 
 function resultHtml(T, res, effNotice) {
   if (!res.ready) return '<div class="empty small">Pilih negara untuk semua tujuan untuk menghitung perkiraan biaya.</div>';
-  if (!res.total) return '<div class="empty small">Tambahkan minimal satu pelaksana di langkah 3.</div>';
+  if (!res.total) return '<div class="empty small">Tambahkan minimal satu pelaksana di langkah 4.</div>';
   const { table, per } = resTable(res);
   const notes = [...res.notes];
   if (res.alt.length) notes.push(`Rute tiket dalam negeri lain yang juga tercantum: ${res.alt.map(esc).join('; ')}.`);
@@ -542,9 +517,7 @@ export function viewLuarNegeri(ui) {
       $('.wz-s1', root).textContent = miss.length ? 'Belum lengkap' : `${T.dest.length} negara · ${res.total} orang`;
       if (miss.length && WZ === 2) { WZ = 1; wizGo(root, 1); }
       const rt = $('#lnRoute'); if (rt) rt.textContent = routeTxt(T);
-      // tombol Lanjut pertanyaan yang terbuka ikut isian terbaru (saat angka sedang diketik)
-      const oq = QOPEN && questions(T).find((q) => q.id === QOPEN), nb = QOPEN && $(`[data-qnext="${QOPEN}"]`, root);
-      if (oq && nb) nb.disabled = !oq.ok;
+      questions(T).filter((q) => q.opt).forEach((q) => lipatKet('ln:' + q.id, ketOf(q)));
       T.jam.forEach((j, r) => { const el = $(`[data-stp="jam:${r}"]`, root); if (el) el.nextElementSibling.textContent = `= ${jamHari(j)} hari`; });
       $('#lnHost').innerHTML = resultHtml(T, res, effNotice);
       const pdf = $('#lnPdf');
@@ -592,6 +565,7 @@ export function viewLuarNegeri(ui) {
       root.innerHTML = wizHead(WZ, 'Jenis, tujuan, pelaksana', 'Rincian dan PDF') + formHtml(T) + wizBar()
         + `<div class="card card-pad ln-kursbox"><label class="kp-fld"><span>Kurs (Rp per US$) <small class="muted">opsional</small> ${tip('Angka SBM luar negeri dalam dolar AS. Isi kurs yang dipakai satker untuk melihat perkiraan total dalam Rupiah.')}</span><span class="kp-kurs"><b>Rp</b><input id="lnKurs" type="text" inputmode="decimal" autocomplete="off" placeholder="Kosongkan bila cukup US$" value="${kursTxt(kurs)}"></span></label></div>`
         + '<div id="lnHost"></div>';
+      wizCols($('.kp-form', root), 3);
       T.dest.forEach((d, i) => $('#lnD' + i, root) && attachAC('lnD' + i, (it) => {
         if (it.kind === 'kota') { T.dest[i].kota = it.n; T.dest[i].neg = negOfCity(it.n) || T.dest[i].neg; }
         else { T.dest[i].neg = it.n; T.dest[i].kota = cityOfNeg(it.n) || ''; }
@@ -630,22 +604,11 @@ export function viewLuarNegeri(ui) {
       draw();
     };
     root.addEventListener('click', (e) => {
-      const qo = e.target.closest('[data-qopen]');
-      if (qo) { QOPEN = qo.dataset.qopen; render(); scrollQ(QOPEN); return; }
-      const qn = e.target.closest('[data-qnext]');
-      if (qn) {
-        if (qn.disabled) return;
-        QDONE.add(qn.dataset.qnext);
-        const ids = questions(T).map((q) => q.id);
-        QOPEN = ids.find((id) => !QDONE.has(id)) || null;
-        render();
-        if (QOPEN) scrollQ(QOPEN); else $('.wz-bar', root)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
+      if (e.target.closest('[data-jbuka]')) { JBUKA = true; render(); $('.ln-jc.on', root)?.focus(); return; }
       const kb = e.target.closest('[data-kbo]');
       if (kb) { const id = kb.dataset.kbo; if (KBO.has(id)) KBO.delete(id); else KBO.add(id); render(); return; }
       const jn = e.target.closest('[data-jen]');
-      if (jn) { T.jenis = jn.dataset.jen; save(); render(); return; }
+      if (jn) { T.jenis = jn.dataset.jen; JBUKA = false; save(); render(); $('[data-jbuka]', root)?.focus(); return; }
       const w = e.target.closest('button[data-wz]');
       if (w) { if (!w.disabled) { WZ = Number(w.dataset.wz); wizGo(root, WZ); } return; }
       const b = e.target.closest('.stp button');
@@ -686,9 +649,8 @@ export function viewLuarNegeri(ui) {
     });
     root.addEventListener('focusin', (e) => { const inp = e.target.closest('.stp-in'); if (inp) inp.select(); });
     root.addEventListener('keydown', (e) => { const inp = e.target.closest('.stp-in'); if (inp && e.key === 'Enter') inp.blur(); });
-    const scrollQ = (id) => setTimeout(() => { const el = $(`[data-q="${id}"]`, root); if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({ top: y, behavior: 'smooth' }); }, 30);
     const guard = resetGuard(toast);
-    $('#lnReset').onclick = () => guard(() => { Object.assign(T, DEF()); WZ = 1; QDONE.clear(); KBO.clear(); QOPEN = 'jenis'; root.dataset.wz = '1'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Isian dikembalikan ke awal'); });
+    $('#lnReset').onclick = () => guard(() => { Object.assign(T, DEF()); WZ = 1; KBO.clear(); JBUKA = false; resetTampil('ln'); root.dataset.wz = '1'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Isian dikembalikan ke awal'); });
     render();
   };
   return { html, after };

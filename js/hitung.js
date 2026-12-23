@@ -56,10 +56,10 @@ export function wizGo(root, step) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 // Form selebar halaman: langkah dibagi ke dua kolom di layar lebar (paruh pertama kiri, sisanya kanan)
-export function wizCols(form) {
+export function wizCols(form, kiri = 0) {
   if (!form || form.querySelector(':scope > .kp-col')) return;
   const steps = [...form.querySelectorAll(':scope > .kp-step')];
-  const n = Math.ceil(steps.length / 2);
+  const n = kiri || Math.ceil(steps.length / 2);
   const a = document.createElement('div'), b = document.createElement('div');
   a.className = 'kp-col'; b.className = 'kp-col';
   steps.slice(0, n).forEach((x) => a.appendChild(x));
@@ -266,10 +266,14 @@ const stepper = (id, val, min, max, label) => `<div class="stp" data-stp="${id}"
 export const autoMalam = (h) => Math.max(1, h - 1);
 export const KP_DEFAULT = JSON.parse(JSON.stringify(KP));
 // Reset mengembalikan isian, tapi lingkup dan kurs tetap
-export function resetKP() { const keep = { lingkup: KP.lingkup, kurs: KP.kurs }; Object.assign(KP, JSON.parse(JSON.stringify(KP_DEFAULT)), keep); }
+export function resetKP() { resetTampil('dn'); const keep = { lingkup: KP.lingkup, kurs: KP.kurs }; Object.assign(KP, JSON.parse(JSON.stringify(KP_DEFAULT)), keep); }
 
 const seg = (name, opts, cur) => `<div class="kp-seg" role="radiogroup">${opts.map((o) => `<button type="button" role="radio" aria-checked="${o.v === cur}" class="${o.v === cur ? 'on' : ''}" data-${name}="${o.v}"${o.soon ? ' disabled' : ''}>${esc(o.t)}${o.soon ? ' <em>Segera</em>' : ''}</button>`).join('')}</div>`;
 export const kursTxt = (k) => (k ? k.toLocaleString('id-ID', { maximumFractionDigits: 2 }) : '');
+
+// Isi "Ketentuan tambahan" yang sedang dipakai; tampil sebagai keterangan saat bagiannya dilipat
+const isiTambahan = () => [KP.inap === 'non' && 'Tidak di hotel (30%)', KP.sah && 'Tempat Sah', KP.layanan && `Biaya layanan ${fmt(Number(KP.layanan))}`].filter(Boolean);
+export const ketTambahan = () => (isiTambahan().length ? `Dipakai: ${isiTambahan().join(', ')}` : 'Tidak di hotel, Tempat Sah, biaya layanan');
 
 // ui: { routeForm, placeField, placeLabel }
 export function formHtml(ui) {
@@ -285,8 +289,7 @@ export function formHtml(ui) {
   const kelasCell = (t) => kelasCellIV(t, KP.kelasA);
   const note = L === 'dk' ? '' : `Kelas pesawat sesuai ${pdRef('lamp4')}.`;
   const segP = (name, opts, cur) => `<div class="kp-seg" role="radiogroup">${opts.map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}" data-${name}="${v}">${esc(t)}</button>`).join('')}</div>`;
-  const extra = L !== 'dn' ? '' : `<div class="kp-step"><h2 class="kp-h"><span class="step">4</span>Ketentuan tambahan <small class="muted">opsional</small></h2>
-      <div class="kp-opt">
+  const extra = L !== 'dn' ? '' : lipat('dn:tambahan', 4, 'Ketentuan tambahan', ketTambahan(), !!isiTambahan().length, `<div class="kp-opt">
         <div class="kp-row"><span class="kp-lbl">Penginapan ${tip('Bila pelaksana tidak menginap di hotel atau tempat menginap lainnya, diberikan biaya penginapan 30% dari tarif hotel di kota tujuan, dibayar lumpsum (Pasal 8 ayat (5) PMK 113/PMK.05/2012).')}</span>${segP('inap', [['hotel', 'Di hotel'], ['non', 'Tidak di hotel (30%)']], KP.inap)}</div>
         <div class="kp-pd">${pdRef('inap30')}</div>
       </div>
@@ -299,13 +302,11 @@ export function formHtml(ui) {
       <div class="kp-opt">
         <label class="kp-fld"><span>Biaya layanan, bagasi, dan sejenisnya ${tip('Biaya layanan yang tidak dapat dihindari pada pengadaan tiket, moda transportasi, dan penginapan (biaya platform/penyedia layanan, bagasi, dan lainnya yang tidak termasuk harga tiket). Dapat diberikan sepanjang ada pernyataan Pelaksana SPD, tertulis atau melalui sistem, setelah mendapat persetujuan PPK. SBM tidak menetapkan angkanya; diisi sesuai biaya riil.')}</span><span class="kp-kurs"><b>Rp</b><input id="kpLay" type="text" inputmode="numeric" autocomplete="off" placeholder="Kosongkan bila tidak ada" value="${KP.layanan ? esc(Number(KP.layanan).toLocaleString('id-ID')) : ''}"></span></label>
         <div class="kp-pd">${pdRef('layanan')}</div>
-      </div>
-    </div>`;
+      </div>`);
   return `<div class="card card-pad kp-form">
     <div class="kp-step"><h2 class="kp-h"><span class="step">1</span>Tujuan surat tugas</h2>
       ${seg('lingkup', [{ v: 'dn', t: 'Luar kota' }, { v: 'dk', t: 'Dalam kota' }], L)}
       ${tujuan}
-      <a class="kp-lnlink muted small" href="#/luarnegeri">${ic('plane-takeoff')}<span>Perjalanan dinas luar negeri ada di menu <b>Perjadin Luar Negeri</b></span>${ic('chevron-right')}</a>
     </div>
     <div class="kp-step"><h2 class="kp-h"><span class="step">2</span>Lama perjalanan</h2>
       ${tglRow('kpTgl', KP.tgl)}
@@ -313,20 +314,65 @@ export function formHtml(ui) {
       ${L === 'dn' ? `<div class="kp-row"><span class="kp-lbl">Malam menginap ${tip('Bawaan 1 malam untuk 1 hari, lalu jumlah hari dikurangi satu (2 hari 1 malam, 3 hari 2 malam, dan seterusnya). Bisa diubah dari 0 sampai sama dengan jumlah hari.')}</span>${stepper('malam', KP.malam, 0, KP.hari, 'malam')}</div>` : ''}
     </div>
     <div class="kp-step"><h2 class="kp-h"><span class="step">3</span>Pelaksana</h2>
-      ${peopleTable(TINGKAT, L === 'dk' ? null : kelasCell, (t) => stepper('org:' + t.k, KP.org[t.k], 0, 999, 'pelaksana ' + t.n))}
+      ${peopleTable(TINGKAT, L === 'dk' ? null : kelasCell, (t) => stepper('org:' + t.k, KP.org[t.k], 0, 999, 'pelaksana ' + t.n), { id: 'dn', org: KP.org })}
       ${note ? `<div class="muted small kp-note">${note}</div>` : ''}
     </div>
     ${extra}
   </div>`;
 }
 
-// Tabel pelaksana: kolom tingkat, kelas (opsional), jumlah orang — dengan judul kolom dan garis pembatas
-export function peopleTable(list, kelasCell, countCell, nameExtra = null, kelasHead = 'Kelas pesawat') {
-  return `<div class="kp-ptab${kelasCell ? '' : ' nk'}" role="table" aria-label="Pelaksana per tingkat">
-    <div class="kp-ph" role="row"><span role="columnheader">Tingkat</span>${kelasCell ? `<span role="columnheader">${esc(kelasHead)}</span>` : ''}<span role="columnheader" class="r">Jumlah orang</span></div>
-    ${list.map((t) => `<div class="kp-p" role="row"><span class="kp-pn" role="cell" title="${esc(t.n)}">${tkName(t.s)}${nameExtra ? nameExtra(t) : ''}</span>${kelasCell ? `<span role="cell" class="kp-kcell">${kelasCell(t)}</span>` : ''}<span role="cell" class="r">${countCell(t)}</span></div>`).join('')}
-  </div>`;
+// Tabel pelaksana: hanya tingkat yang berangkat yang tampil; tingkat lain ditambahkan lewat tombol di bawahnya.
+// Semua baris tetap ada di halaman (hidden), jadi pendengar event tiap alat tidak perlu tahu mana yang tampil.
+// Mengurangi sampai 0 menyembunyikan barisnya lagi, kecuali tinggal satu baris. o.id = nama tabel, o.org = jumlah per tingkat.
+const TAMPIL = {};
+export function peopleTable(list, kelasCell, countCell, o) {
+  const lihat = (TAMPIL[o.id] ||= new Set());
+  list.forEach((t) => { if (o.org[t.k] > 0) lihat.add(t.k); });
+  const sisa = list.filter((t) => !lihat.has(t.k));
+  const kata = o.tambah || 'Tambah tingkat';
+  return `<div class="kp-ptab${kelasCell ? '' : ' nk'}" role="table" aria-label="Pelaksana per ${(o.kolom || 'Tingkat').toLowerCase()}" data-tabel="${o.id}">
+    <div class="kp-ph" role="row"><span role="columnheader">${o.kolom || 'Tingkat'}</span>${kelasCell ? '<span role="columnheader">Kelas pesawat</span>' : ''}<span role="columnheader" class="r">Jumlah orang</span></div>
+    ${list.map((t) => `<div class="kp-p" role="row" data-tk="${t.k}" data-nm="${esc(t.s)}"${lihat.has(t.k) ? '' : ' hidden'}><span class="kp-pn" role="cell" title="${esc(t.n)}">${tkName(t.s)}${o.extra ? o.extra(t) : ''}</span>${kelasCell ? `<span role="cell" class="kp-kcell">${kelasCell(t)}</span>` : ''}<span role="cell" class="r">${countCell(t)}</span></div>`).join('')}
+    <div class="kp-p0 muted small"${lihat.size ? ' hidden' : ''}>Belum ada pelaksana.</div>
+  </div>
+  <label class="btn sm kp-tbh"${sisa.length ? '' : ' hidden'}>${ic('plus')}<span>${kata}</span><select data-tambah="${o.id}" aria-label="${kata}"><option value="">${kata}</option>${sisa.map((t) => `<option value="${t.k}">${esc(t.s)}</option>`).join('')}</select></label>`;
 }
+export const resetTampil = (id) => { delete TAMPIL[id]; for (const k of [...LIPAT.keys()]) if (k.split(':')[0] === id) LIPAT.delete(k); };
+function segarkanTabel(id) {
+  const tab = document.querySelector(`[data-tabel="${id}"]`), sel = document.querySelector(`[data-tambah="${id}"]`);
+  if (!tab || !sel) return;
+  const rows = [...tab.querySelectorAll('[data-tk]')];
+  rows.forEach((r) => { r.hidden = !TAMPIL[id].has(r.dataset.tk); });
+  tab.querySelector('.kp-p0').hidden = TAMPIL[id].size > 0;
+  const sisa = rows.filter((r) => r.hidden);
+  sel.length = 1; sisa.forEach((r) => sel.add(new Option(r.dataset.nm, r.dataset.tk)));
+  sel.value = ''; sel.parentElement.hidden = !sisa.length;
+}
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest?.('[data-tambah]'); if (!sel || !sel.value) return;
+  const id = sel.dataset.tambah, k = sel.value;
+  TAMPIL[id].add(k);
+  segarkanTabel(id);
+  document.querySelector(`[data-tabel="${id}"] [data-tk="${k}"] [data-d="1"]`)?.click(); // langsung 1 orang
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-tabel] [data-d="-1"]'); if (!b) return;
+  const id = b.closest('[data-tabel]').dataset.tabel, r = b.closest('[data-tk]');
+  if (r.querySelector('input').value !== '0' || TAMPIL[id].size < 2) return;
+  TAMPIL[id].delete(r.dataset.tk);
+  segarkanTabel(id);
+});
+
+// Langkah opsional yang terlipat. Terbuka sendiri bila sudah ada isinya; pilihan buka/tutup pengguna diingat selama halaman terbuka.
+const LIPAT = new Map();
+export function lipat(id, no, title, ket, ada, body) {
+  return `<details class="kp-step kp-lipat" data-lipat="${id}"${LIPAT.get(id) ?? ada ? ' open' : ''}><summary><h2 class="kp-h"><span class="step">${no}</span>${title} <small class="muted">opsional</small></h2>${ic('chevron-down')}<p class="kp-lipat-k">${esc(ket)}</p></summary><div class="kp-lipat-b">${body}</div></details>`;
+}
+export const lipatKet = (id, ket) => { const p = document.querySelector(`[data-lipat="${id}"] .kp-lipat-k`); if (p) p.textContent = ket; };
+document.addEventListener('click', (e) => {
+  const d = e.target.closest?.('.kp-lipat > summary')?.parentElement;
+  if (d) LIPAT.set(d.dataset.lipat, !d.open);
+});
 
 export const sifatChip = (s) => `<span class="chip ${s === 'BT' ? 'bt' : 'dl'}">${s === 'BT' ? 'Batas Tertinggi' : 'Dapat Dilampaui'}</span>`;
 export const byrChip = (l) => `<span class="chip byr ${l.byr}" title="${esc(`${BYR[l.byr]}, ${pdTxt(l.byrRef || 'lumpsum')}`)}">${BYR[l.byr]}</span>`;

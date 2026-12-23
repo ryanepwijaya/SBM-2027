@@ -5,7 +5,7 @@
 import { S, Y, esc, fmt, store, tip, valueCols, pdRef, pdTxt, resetBtn, resetGuard } from './store.js';
 import { resolve, computeRoute, rowBy, placeLabel } from './rute.js';
 import { ic } from './icons.js';
-import { TINGKAT, plain, adder, finish, peopleOf, resTable, buildPdf, autoMalam, KELAS_IV, kelasOf, kelasCellIV, peopleTable, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols } from './hitung.js';
+import { TINGKAT, plain, adder, finish, peopleOf, resTable, buildPdf, autoMalam, KELAS_IV, kelasOf, kelasCellIV, peopleTable, resetTampil, wizHead, wizBar, wizUpdate, wizGo, editBtn, wizCols } from './hitung.js';
 
 let WZ = 1; // halaman alur: 1 isi data, 2 estimasi
 export const tujuanWz = { get: () => WZ, set: (n) => { WZ = n === 2 ? 2 : 1; } };
@@ -116,7 +116,7 @@ function formHtml(T, ui) {
       <div class="kp-pd">${pdRef('inap30')}</div>
     </div>
     <div class="kp-step"><h2 class="kp-h"><span class="step">2</span>Pelaksana</h2>
-      ${peopleTable(TINGKAT, (t) => kelasCellIV(t, T.kelasA), (t) => stp('org:' + t.k, T.org[t.k], 0, 999, 'Pelaksana ' + t.n))}
+      ${peopleTable(TINGKAT, (t) => kelasCellIV(t, T.kelasA), (t) => stp('org:' + t.k, T.org[t.k], 0, 999, 'Pelaksana ' + t.n), { id: 'tj', org: T.org })}
       <div class="muted small kp-note">Kelas pesawat sesuai ${pdRef('lamp4')}.</div>
     </div>
   </div>`;
@@ -237,7 +237,7 @@ export function viewTujuan(ui) {
     });
     root.addEventListener('focusout', (e) => { const inp = e.target.closest('.stp-in'); if (!inp) return; const el = inp.closest('.stp'); apply(el, inp.value === '' ? get(el.dataset.stp) : Number(inp.value)); });
     const guard = resetGuard(toast);
-    $('#tjReset').onclick = () => guard(() => { Object.assign(T, DEF()); WZ = 1; root.dataset.wz = '1'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Isian dikembalikan ke awal'); });
+    $('#tjReset').onclick = () => guard(() => { resetTampil('tj'); Object.assign(T, DEF()); WZ = 1; root.dataset.wz = '1'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Isian dikembalikan ke awal'); });
     root.addEventListener('focusin', (e) => { const inp = e.target.closest('.stp-in'); if (inp) inp.select(); });
     root.addEventListener('change', (e) => { const s = e.target.closest('[data-kelasa]'); if (s) { T.kelasA[s.dataset.kelasa] = s.value; save(); draw(); } });
     root.addEventListener('keydown', (e) => { const inp = e.target.closest('.stp-in'); if (inp && e.key === 'Enter') inp.blur(); });

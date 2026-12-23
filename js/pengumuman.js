@@ -48,7 +48,7 @@ const ISI = {
     '<b><a href="#/pasal">Cari Pasal Perjalanan Dinas</a>:</b> cari bunyi PMK perjalanan dinas dalam negeri dan luar negeri, lengkap dengan halaman PDF-nya.',
   ])}
     <h3>Alat baru</h3>${butir([
-    '<b><a href="#/luarnegeri">Perjadin Luar Negeri</a></b> (Beta): isian bertahap untuk 1 sampai 3 negara, dengan penjelasan di tiap langkah dan <a href="#/luarnegeri/contoh">contoh kasus</a>.',
+    '<b><a href="#/luarnegeri">Perjadin Luar Negeri</a></b> (Beta): perkiraan biaya untuk 1 sampai 3 negara, dengan penjelasan di tiap isian dan <a href="#/luarnegeri/contoh">contoh kasus</a>.',
     '<b><a href="#/pindah">Dinas Pindah</a></b> (Beta): sekarang bisa untuk pindah ke, dari, dan antarperwakilan di luar negeri.',
   ])}
     <h3>Alat yang disempurnakan</h3>${butir([

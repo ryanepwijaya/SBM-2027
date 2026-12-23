@@ -8,6 +8,14 @@
 
 export const RILIS = [
   {
+    v: '1.14.0', d: '2026-12-23', kind: 'lain',
+    items: [
+      '<b>Isian perjalanan lebih ringkas:</b> hanya tingkat atau golongan yang berangkat yang tampil, sisanya lewat tombol Tambah. Bagian opsional dilipat. Berlaku di Hitung Perjalanan, Perjadin (banyak tujuan), dan Perjadin Luar Negeri.',
+      '<b>Perjadin Luar Negeri</b> sekarang satu halaman, sama dengan Hitung Perjalanan. Hari kegiatan diisi langsung di negaranya dan kelas pesawat di baris golongannya.',
+      '<b>Tabel berkolom banyak di HP</b> jadi daftar: ketuk satu baris untuk melihat semua angkanya, tanpa geser ke samping.',
+    ],
+  },
+  {
     v: '1.13.11', d: '2026-12-23', kind: 'lain',
     items: [
       '<b>Keterangan yang berulang</b> dibuang, mis. di jenis perjalanan luar negeri. Tarif di Hitung Lembur sekarang berbentuk tabel.',

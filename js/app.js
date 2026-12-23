@@ -4,7 +4,7 @@ import { search, buildIndex, SEARCH_HINTS } from './search.js';
 import { paham, kartuHtml } from './paham.js';
 import { ic, kotakTab } from './icons.js';
 import { loadWilayah, suggest, resolve, routeHtml, placeLabel, routeHints, W } from './rute.js';
-import { KP, compute, formHtml, resultHtml, buildPdf, resetKP, autoMalam, summaryTxt, wizHead, wizBar, wizUpdate, wizGo, wizCols } from './hitung.js';
+import { KP, compute, formHtml, resultHtml, buildPdf, resetKP, autoMalam, summaryTxt, wizHead, wizBar, wizUpdate, wizGo, wizCols, ketTambahan, lipatKet } from './hitung.js';
 import { viewMassal } from './massal.js';
 import { viewInvoice, viewPajak, viewHonor } from './pbj.js';
 import { viewPerubahan, viewUnduh } from './perubahan.js';
@@ -956,12 +956,16 @@ function cityToProv(toks) {
   const provExact = S.provList.some((pv) => [pv.nama, ...(pv.alias || [])].some((x) => norm(x) === q));
   return out.some((x) => x.exact) || provExact ? out.filter((x) => x.exact) : out;
 }
+// Kelompok tanpa nomor di lampiran diberi kode bantu (mis. 29.g0); kode itu tidak ditampilkan
+const kodeGrup = (c) => (/\.g\d+$/.test(c) ? '' : `<span class="gc">${esc(c)}</span>`);
 function renderTable(t, opt = {}) {
   const vc = new Set(valueCols(t));
   const uc = unitCol(t);
   const hideCols = new Set();
   if (uc && uc.unit) hideCols.add(uc.i);
-  if (vc.has(opt.only)) for (const i of vc) if (i !== opt.only) hideCols.add(i);
+  // HP: tabel dengan 4 kolom nilai atau lebih jadi daftar; ketuk satu baris untuk melihat semua angkanya
+  const rinci = opt.kk && HP.matches && vc.size > 3;
+  if (!rinci && vc.has(opt.only)) for (const i of vc) if (i !== opt.only) hideCols.add(i);
   const cols = t.cols.map((c, i) => ({ c, i })).filter((x) => !hideCols.has(x.i));
   let rows = opt.rows || t.rows;
   const f = norm(opt.filter || '');
@@ -1006,7 +1010,7 @@ function renderTable(t, opt = {}) {
   const unitIdx = new Set(t.cols.map((c, i) => (/satuan/i.test(c) ? i : -1)).filter((i) => i >= 0));
   const UN = Object.fromEntries((S.data.singkatan || []).map((x) => [x[0], x[1]]));
   const body = rows.length ? rows.map((r) => {
-    if (r.g) return `<tr class="grp g${Math.min(3, r.c.split('.').length - gMin)}"><td colspan="${nCols}"><span class="grp-in"><span class="gc">${esc(r.c)}</span>${esc(r.g)}</span></td></tr>`;
+    if (r.g) return `<tr class="grp g${Math.min(3, r.c.split('.').length - gMin)}"><td colspan="${nCols}"><span class="grp-in">${kodeGrup(r.c)}${esc(r.g)}</span></td></tr>`;
     const hl = opt.hl && r.c === opt.hl ? ' class="hl" id="hlrow"' : '';
     return `<tr${hl} data-code="${esc(r.c)}">${cols.map((x, k) => {
       if (x.i === 0 && hasCode) return `<td class="code">${esc(r.v[0] || '–')}</td>`;
@@ -1022,9 +1026,32 @@ function renderTable(t, opt = {}) {
   const dataRows = rows.filter((r) => r.v).length;
   meta.push(`${dataRows} baris`);
   const hint = cityHits.length ? `<div class="city-hint">${ic('map-pin')}<div>${cityHits.slice(0, 4).map((x) => `<b>${esc(x.n)}</b> ada di <b>${esc(S.prov[x.p].nama)}</b>`).join('; ')}${cityHits.length > 4 ? `; dan ${cityHits.length - 4} lainnya` : ''}. Baris provinsinya ditampilkan.</div></div>` : '';
-  return `${hint}<div class="tbl-meta">${meta.join('<span>·</span>')}</div>
+  const metaH = `${hint}<div class="tbl-meta">${meta.join('<span>·</span>')}</div>`;
+  if (rinci) return metaH + daftarRinci(t, rows, { cols, vc, hasCode, sortable, gMin, dataRows, opt });
+  return `${metaH}
   <div class="tbl-wrap"><table class="t${hasCode ? '' : ' nocode'}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
+
+// Daftar rincian untuk HP: nama dan satu angka utama (bisa diganti di kepala daftar), angka lain muncul saat barisnya diketuk
+function daftarRinci(t, rows, { cols, vc, hasCode, sortable, gMin, dataRows, opt }) {
+  const lab = cols.filter((x) => !vc.has(x.i) && !(x.i === 0 && hasCode)), nilai = cols.filter((x) => vc.has(x.i));
+  const utama = vc.has(opt.only) ? opt.only : nilai[0].i;
+  const arah = opt.sort && opt.sort.i === utama ? (opt.sort.dir > 0 ? ' sorted-asc' : ' sorted-desc') : '';
+  const isi = rows.map((r) => {
+    if (r.g) return `<div class="rc-g g${Math.min(3, r.c.split('.').length - gMin)}">${kodeGrup(r.c)}${esc(r.g)}</div>`;
+    const hl = opt.hl && r.c === opt.hl;
+    return `<details class="rc${hl ? ' hl' : ''}"${hl ? ' id="hlrow"' : ''}${hl || dataRows === 1 ? ' open' : ''}><summary><span class="rc-n">${esc(r.v[lab[0].i])}${lab.slice(1).map((x) => `<small>${esc(r.v[x.i])}</small>`).join('')}</span><span class="rc-v">${cellVal(t, r, utama)}</span>${ic('chevron-down')}</summary>
+      <dl>${nilai.map((x) => `<div><dt>${esc(shortCol(x.c))}</dt><dd data-k="${x.i}">${cellVal(t, r, x.i)}</dd></div>`).join('')}</dl></details>`;
+  }).join('') || '<div class="empty">Tidak ada baris yang cocok.</div>';
+  return `<div class="tbl-wrap rc-wrap"><div class="rc-h"><span>${esc(shortCol(lab[0].c))}</span><label><select data-rcol="${esc(opt.kk)}" aria-label="Angka yang ditampilkan di daftar">${nilai.map((x) => `<option value="${x.i}"${x.i === utama ? ' selected' : ''}>${esc(shortCol(x.c))}</option>`).join('')}</select>${ic('chevron-down')}</label>${sortable ? `<button type="button" class="icon-btn sm sortable${arah}" data-col="${utama}" aria-label="Urutkan menurut angka ini" title="Urutkan">${ic('arrow-up-down')}</button>` : ''}</div>${isi}</div>`;
+}
+document.addEventListener('change', (e) => {
+  const s = e.target.closest?.('[data-rcol]'); if (!s) return;
+  const i = Number(s.value), w = s.closest('.rc-wrap');
+  kolomPilih.set(s.dataset.rcol, i);
+  w.querySelectorAll('.rc').forEach((d) => { d.querySelector('.rc-v').innerHTML = d.querySelector(`dd[data-k="${i}"]`).innerHTML; });
+  const u = w.querySelector('.sortable'); if (u) { u.dataset.col = i; u.classList.remove('sorted-asc', 'sorted-desc'); }
+});
 
 const keKet = () => $('#ket').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 // Tabel yang muat selebar layar ikut gulir halaman (satu gulir saja); kotak cari dan judul kolom menempel di atas.
@@ -1156,9 +1183,9 @@ function viewButir(id, params, anchor) {
     const vcs = valueCols(t), kk = `${Y.y}:${id}:${b.tables.indexOf(t)}`;
     const only = HP.matches && vcs.length > 1 ? kolomPilih.get(kk) : undefined;
     if (state.sort && only !== undefined && vcs.includes(state.sort.i) && state.sort.i !== only) state.sort = null;
-    const pilih = HP.matches && vcs.length > 1 ? `<div class="kol" role="group" aria-label="Kolom yang ditampilkan"><button type="button" data-kol="" class="${only === undefined ? 'on' : ''}" aria-pressed="${only === undefined}">Semua</button>${vcs.map((i) => `<button type="button" data-kol="${i}" class="${only === i ? 'on' : ''}" aria-pressed="${only === i}">${esc(shortCol(t.cols[i]))}</button>`).join('')}</div>` : '';
+    const pilih = HP.matches && vcs.length > 1 && vcs.length < 4 ? `<div class="kol" role="group" aria-label="Kolom yang ditampilkan"><button type="button" data-kol="" class="${only === undefined ? 'on' : ''}" aria-pressed="${only === undefined}">Semua</button>${vcs.map((i) => `<button type="button" data-kol="${i}" class="${only === i ? 'on' : ''}" aria-pressed="${only === i}">${esc(shortCol(t.cols[i]))}</button>`).join('')}</div>` : '';
     const geser = $('.kol', host)?.scrollLeft || 0;
-    host.innerHTML = effNote + pilih + renderTable(t, { rows, filter, sort: state.sort, hl: params.r, only, cityToProv: !['L2-2', 'L2-3', 'L2-6'].includes(id) });
+    host.innerHTML = effNote + pilih + renderTable(t, { rows, filter, sort: state.sort, hl: params.r, only, kk, cityToProv: !['L2-2', 'L2-3', 'L2-6'].includes(id) });
     const kol = $('.kol', host);
     if (kol) {
       kol.scrollLeft = geser;
@@ -1169,7 +1196,7 @@ function viewButir(id, params, anchor) {
     if (rs) rs.onclick = () => { setEffPct(t, 100); draw(); toast('Kembali ke 100%'); };
     scrollHint(host);
     if (HP.matches && big) { $('.tbl-meta', host)?.insertAdjacentHTML('beforeend', '<button type="button" class="ket-l">Penjelasan ↓</button>'); const kl = $('.ket-l', host); if (kl) kl.onclick = keKet; }
-    $$('th.sortable', host).forEach((th) => th.onclick = () => {
+    $$('.sortable', host).forEach((th) => th.onclick = () => {
       const i = Number(th.dataset.col);
       state.sort = state.sort && state.sort.i === i ? { i, dir: -state.sort.dir } : { i, dir: 1 };
       draw();
@@ -1467,7 +1494,7 @@ function viewDaerah(mode, params) {
   <div class="chips" style="margin:-2px 0 10px">${sifatChip(b)}${refChip(b)}</div>
   <div id="lnHost"${rujAttr(b.id)}></div>`;
   const after = () => {
-    const draw = (f) => { $('#lnHost').innerHTML = renderTable(b.tables[0], { filter: f, sortable: false }); scrollHint($('#lnHost')); fitTable($('#lnHost')); };
+    const draw = (f) => { $('#lnHost').innerHTML = renderTable(b.tables[0], { filter: f, sortable: false, kk: `${Y.y}:${b.id}:0`, only: kolomPilih.get(`${Y.y}:${b.id}:0`) }); scrollHint($('#lnHost')); fitTable($('#lnHost')); };
     draw('');
     $('#lnq').oninput = (ev) => draw(ev.target.value);
     $$('[data-ln]').forEach((bt) => bt.onclick = () => { location.hash = `#/daerah/ln?tab=${bt.dataset.ln}`; });
@@ -1625,6 +1652,7 @@ function viewHitung() {
       $('.kp-form').classList.toggle('no-tiket', !(res.ready && res.hasTiket));
       const miss = missingOf(res);
       wizUpdate(root, miss);
+      lipatKet('dn:tambahan', ketTambahan());
       if (res.dalamKota) { const m = $('.wz-miss', root); m.insertAdjacentHTML('beforeend', ' <button type="button" class="btn sm" data-to-dk>Hitung sebagai dalam kota</button>'); }
       $('.wz-s1', root).textContent = miss.length ? 'Belum lengkap' : summaryTxt(res);
       if (miss.length && KP.wz === 2) { KP.wz = 1; wizGo(root, 1); }
